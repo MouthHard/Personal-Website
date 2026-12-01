@@ -1,102 +1,153 @@
 <template>
   <div class="result-grid">
-    <div
+    <article
       v-for="(item, index) in visibleItems"
       :key="item.id"
       class="result-item"
       :class="item.type"
       :style="{ '--item-index': index }"
+      @click="$emit('open-detail', item)"
     >
-      <div class="item-image" @click="$emit('open-detail', item)">
+      <!-- 视频卡顶上的拍板条；压在画面最上沿 -->
+      <span v-if="item.type === 'video'" class="clapper" aria-hidden="true">
+        <i class="clap-hinge"></i>
+      </span>
+
+      <!-- 画面：只放照片本身，不加任何浮层或遮挡 -->
+      <div class="card-media">
         <LandscapeImage
           :src="item.thumbnail"
           :alt="item.title"
           loading="lazy"
           @load="onImageLoad"
         />
-        <div class="type-badge" :class="item.type">
-          <ImageIcon v-if="item.type === 'image'" :stroke-width="2" />
-          <PlayIcon v-else :stroke-width="2" fill="none" />
-          <span>{{ item.type === 'image' ? '图片' : '视频' }}</span>
+
+        <!-- 表面质感：相纸的暗角 / 取景画面的屏幕压暗 -->
+        <span class="media-texture" aria-hidden="true"></span>
+        <!-- 相纸的光泽：只在照片上扫过 -->
+        <span
+          v-if="item.type === 'image'"
+          class="media-sheen"
+          aria-hidden="true"
+        ></span>
+
+        <!-- 图片：右上角一枚压印标签，只标类型 -->
+        <span v-if="item.type === 'image'" class="type-badge image">
+          <ImageIcon :stroke-width="2.2" />
+          <span>图片</span>
+        </span>
+
+        <!-- 视频：播放键 + 时长，没有别的贴纸 -->
+        <template v-else>
+          <span v-if="item.duration" class="timecode">
+            <ClockIcon :stroke-width="2" />
+            {{ item.duration }}
+          </span>
+          <span class="play-key" aria-hidden="true">
+            <PlayIcon :stroke-width="1.8" fill="none" />
+          </span>
+        </template>
+      </div>
+
+      <!-- 图片卡：一截和纸胶带，把照片贴在相册页上 -->
+      <span
+        v-if="item.type === 'image'"
+        class="tape tape-head"
+        aria-hidden="true"
+      ></span>
+
+      <!-- 说明区：相册页的手写标题 / 场记板的粉笔字 -->
+      <div class="card-plate">
+        <h3 :title="item.title">
+          <span>{{ item.title }}</span>
+        </h3>
+        <p class="plate-meta">
+          <span class="meta-loc">
+            <LocationIcon :stroke-width="2" />
+            {{ item.location }}
+          </span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span class="meta-date">{{ item.date }}</span>
+        </p>
+      </div>
+
+      <!-- 互动区：照片之外的一块专门地方，标签与按钮都住在这里 -->
+      <div class="card-dock">
+        <div class="card-tags">
+          <span v-for="tag in item.tags?.slice(0, 3)" :key="tag" class="tag">
+            {{ tag }}
+          </span>
         </div>
-        <div
-          v-if="item.type === 'video' && item.duration"
-          class="duration-badge"
-        >
-          <ClockIcon :stroke-width="2" />
-          <span>{{ item.duration }}</span>
-        </div>
-        <div class="image-overlay" :class="item.type">
-          <div class="overlay-content">
-            <h3>
-              {{ item.title }}
-              <span class="item-date">{{ item.date }}</span>
-            </h3>
-            <p>
-              <LocationIcon :stroke-width="2" />
-              {{ item.location }}
-            </p>
-            <div class="item-tags">
-              <span
-                v-for="tag in item.tags?.slice(0, 3)"
-                :key="tag"
-                class="tag"
-                :class="item.type"
-              >
-                {{ tag }}
-              </span>
-            </div>
-            <div class="item-actions" :class="item.type">
-              <span class="act-chip act-views" @click.stop>
-                <EyeIcon :stroke-width="2" />
-                {{ formatNumber(getCount(item.id).views) }}
-              </span>
-              <button
-                class="act-chip act-like"
-                type="button"
-                :class="{ active: isLiked(item.id) }"
-                @click.stop="handleToggleLike($event, item)"
-              >
-                <ThumbUpIcon :stroke-width="2" :filled="isLiked(item.id)" />
-                {{ formatNumber(getCount(item.id).likes) }}
-              </button>
-              <button
-                class="act-chip act-love"
-                type="button"
-                :class="{ active: isLoved(item.id) }"
-                @click.stop="handleToggleLove($event, item)"
-              >
-                <HeartIcon :stroke-width="2" :filled="isLoved(item.id)" />
-                {{ formatNumber(getCount(item.id).loves) }}
-              </button>
-              <button
-                class="act-chip act-bookmark"
-                type="button"
-                :class="{ active: isFavorited(item.id) }"
-                @click.stop="handleToggleFavorite($event, item)"
-              >
-                <BookmarkIcon
-                  :stroke-width="2"
-                  :filled="isFavorited(item.id)"
-                />
-                {{ formatNumber(getCount(item.id).favorites) }}
-              </button>
-              <button
-                class="act-chip act-share"
-                type="button"
-                @click.stop="handleShare(item)"
-              >
-                <ShareIcon :stroke-width="2" />
-                {{ formatNumber(getCount(item.id).shares) }}
-              </button>
-              <button class="act-chip act-download" type="button" @click.stop>
-                <DownloadIcon :stroke-width="2" />
-              </button>
-            </div>
-          </div>
+
+        <div class="card-actions">
+          <span class="act-chip act-views" @click.stop>
+            <span class="chip-face">
+              <EyeIcon :stroke-width="2" />
+            </span>
+            <span class="chip-num">
+              {{ formatNumber(getCount(item.id).views) }}
+            </span>
+          </span>
+          <button
+            class="act-chip act-like"
+            type="button"
+            :class="{ active: isLiked(item.id) }"
+            @click.stop="handleToggleLike($event, item)"
+          >
+            <span class="chip-face">
+              <ThumbUpIcon :stroke-width="2" :filled="isLiked(item.id)" />
+            </span>
+            <span class="chip-num">
+              {{ formatNumber(getCount(item.id).likes) }}
+            </span>
+          </button>
+          <button
+            class="act-chip act-love"
+            type="button"
+            :class="{ active: isLoved(item.id) }"
+            @click.stop="handleToggleLove($event, item)"
+          >
+            <span class="chip-face">
+              <HeartIcon :stroke-width="2" :filled="isLoved(item.id)" />
+            </span>
+            <span class="chip-num">
+              {{ formatNumber(getCount(item.id).loves) }}
+            </span>
+          </button>
+          <button
+            class="act-chip act-bookmark"
+            type="button"
+            :class="{ active: isFavorited(item.id) }"
+            @click.stop="handleToggleFavorite($event, item)"
+          >
+            <span class="chip-face">
+              <BookmarkIcon :stroke-width="2" :filled="isFavorited(item.id)" />
+            </span>
+            <span class="chip-num">
+              {{ formatNumber(getCount(item.id).favorites) }}
+            </span>
+          </button>
+          <button
+            class="act-chip act-share"
+            type="button"
+            @click.stop="handleShare(item)"
+          >
+            <span class="chip-face">
+              <ShareIcon :stroke-width="2" />
+            </span>
+            <span class="chip-num">
+              {{ formatNumber(getCount(item.id).shares) }}
+            </span>
+          </button>
+          <button class="act-chip act-download" type="button" @click.stop>
+            <span class="chip-face">
+              <DownloadIcon :stroke-width="2" />
+            </span>
+          </button>
         </div>
       </div>
-    </div>
+    </article>
+
     <div
       v-if="visibleItems.length < items.length"
       ref="loadMoreRef"

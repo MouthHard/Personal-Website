@@ -87,10 +87,7 @@
         </div>
       </div>
 
-      <FeaturedSidebar
-        :items="featuredItems"
-        @open-detail="selectedDetail = $event"
-      />
+      <FeaturedSidebar :items="items" @open-detail="selectedDetail = $event" />
     </div>
 
     <CategoryDetailModal
@@ -176,7 +173,6 @@
     expandedCategories,
     currentFilterTitle,
     filteredItems,
-    featuredItems,
     resetFilters,
   } = useCategoryFilter(itemsRef);
 

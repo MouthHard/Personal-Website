@@ -13,12 +13,11 @@ interface UseCategoryFilterReturn {
   expandedCategories: Ref<string[]>;
   currentFilterTitle: ComputedRef<string>;
   filteredItems: ComputedRef<LandscapeItem[]>;
-  featuredItems: ComputedRef<LandscapeItem[]>;
   resetFilters: () => void;
 }
 
 export function useCategoryFilter(
-  items: Ref<LandscapeItem[]>
+  items: Ref<LandscapeItem[]>,
 ): UseCategoryFilterReturn {
   const activeDimension = ref('theme');
   const selectedCategory = ref<Category | null>(null);
@@ -70,7 +69,9 @@ export function useCategoryFilter(
     }
 
     if (activeFilter.value === 'latest') {
-      result.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      result.sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      );
     } else if (activeFilter.value === 'most-views') {
       result.sort((a, b) => b.views - a.views);
     } else if (activeFilter.value === 'most-likes') {
@@ -84,36 +85,6 @@ export function useCategoryFilter(
     }
 
     return result;
-  });
-
-  const featuredItems = computed(() => {
-    let base = items.value.filter((item) => item.likes > 500);
-
-    if (selectedSubCategory.value || selectedCategory.value) {
-      base = base.filter((item) => {
-        if (selectedSubCategory.value && selectedCategory.value) {
-          return item.categoryTags?.some(
-            (tag) =>
-              tag.dimension === activeDimension.value &&
-              tag.category === selectedCategory.value!.id
-          );
-        }
-        if (selectedCategory.value) {
-          return item.categoryTags?.some(
-            (tag) =>
-              tag.dimension === activeDimension.value &&
-              tag.category === selectedCategory.value!.id
-          );
-        }
-        return true;
-      });
-    }
-
-    if (mediaType.value !== 'all') {
-      base = base.filter((item) => item.type === mediaType.value);
-    }
-
-    return base.slice(0, 8);
   });
 
   const resetFilters = () => {
@@ -131,8 +102,6 @@ export function useCategoryFilter(
     expandedCategories,
     currentFilterTitle,
     filteredItems,
-    featuredItems,
     resetFilters,
   };
 }
-
