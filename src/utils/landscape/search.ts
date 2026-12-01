@@ -134,11 +134,126 @@ const categoryTagLabels: Record<string, string> = {
 
 /** 把分类维度的英文子分类键转换成可检索的中文标签 */
 export function getCategoryTagLabels(
-  categoryTags?: { subCategory: string }[],
+  categoryTags?: { subCategory?: string }[],
 ): string[] {
-  return (categoryTags || []).map(
-    (tag) => categoryTagLabels[tag.subCategory] || tag.subCategory,
-  );
+  return (categoryTags || [])
+    .map((tag) => {
+      const key = tag.subCategory || '';
+      return (key && categoryTagLabels[key]) || key;
+    })
+    .filter(Boolean);
+}
+
+/** 参与检索的纯文本字段（图片 / 视频 / 攻略 / 摄影师 的并集） */
+const HAYSTACK_TEXT_FIELDS = [
+  'title',
+  'name',
+  'location',
+  'category',
+  'description',
+  'excerpt',
+  'content',
+  'author',
+  'authorTitle',
+  'camera',
+  'resolution',
+  'specialty',
+  'bio',
+  'experience',
+  'difficulty',
+  'season',
+  'bestTime',
+  'travelMode',
+  'sceneryTheme',
+  'transport',
+  'audience',
+] as const;
+
+/** 参与检索的数组字段 */
+const HAYSTACK_LIST_FIELDS = ['tags', 'highlights', 'awards'] as const;
+
+/** 可被检索的实体：所有字段可选，便于各类数据结构共用 */
+export interface SearchableSource {
+  title?: string;
+  location?: string;
+  category?: string;
+  description?: string;
+  excerpt?: string;
+  content?: string;
+  author?: string;
+  authorTitle?: string;
+  camera?: string;
+  resolution?: string;
+  specialty?: string;
+  bio?: string;
+  difficulty?: string;
+  season?: string;
+  bestTime?: string;
+  travelMode?: string;
+  sceneryTheme?: string;
+  transport?: string;
+  audience?: string;
+  tags?: string[];
+  highlights?: string[];
+  awards?: string[];
+  categoryTags?: { category?: string; subCategory?: string }[];
+}
+
+/**
+ * 把一条实体压平成可检索的小写字符串。
+ * 分类维度同时收录中文标签与英文 key，避免「中文搜不到、英文才搜到」。
+ */
+export function buildHaystack(source: SearchableSource): string {
+  const parts: string[] = [];
+
+  for (const key of HAYSTACK_TEXT_FIELDS) {
+    const value = (source as Record<string, unknown>)[key];
+    if (typeof value === 'string' && value) parts.push(value);
+  }
+
+  for (const key of HAYSTACK_LIST_FIELDS) {
+    const value = (source as Record<string, unknown>)[key];
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (typeof item === 'string' && item) parts.push(item);
+      }
+    }
+  }
+
+  if (source.categoryTags?.length) {
+    parts.push(...getCategoryTagLabels(source.categoryTags));
+    for (const tag of source.categoryTags) {
+      if (tag.category) parts.push(tag.category);
+      if (tag.subCategory) parts.push(tag.subCategory);
+    }
+  }
+
+  return parts.join(' ').toLowerCase();
+}
+
+/** 按空白切词（含全角空格），多个词为「同时命中」语义 */
+export function tokenizeQuery(query: string): string[] {
+  return query
+    .trim()
+    .toLowerCase()
+    .split(/[\s\u3000]+/)
+    .filter(Boolean);
+}
+
+/** 所有词都出现在 haystack 中才算命中 */
+export function matchesQuery(haystack: string, tokens: string[]): boolean {
+  if (tokens.length === 0) return true;
+  return tokens.every((token) => haystack.includes(token));
+}
+
+/** 单条实体是否命中查询词 */
+export function matchesSearchSource(
+  source: SearchableSource,
+  query: string,
+): boolean {
+  const tokens = tokenizeQuery(query);
+  if (tokens.length === 0) return true;
+  return matchesQuery(buildHaystack(source), tokens);
 }
 
 export type SearchResultItem = {

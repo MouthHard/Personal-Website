@@ -4,6 +4,10 @@
       <div class="title-block">
         <h3>分类导航</h3>
         <span class="subtitle">CONSTELLATION MAP</span>
+        <span v-if="searchQuery" class="search-hint">
+          <i class="hint-dot" aria-hidden="true"></i>
+          关键词「{{ searchQuery }}」· {{ countItems.length }} 件命中
+        </span>
       </div>
       <button v-if="hasActiveFilters" class="reset-btn" @click="$emit('reset')">
         <TrashIcon />
@@ -155,7 +159,10 @@
   import ChevronRightIcon from '@/pages/Landscape/icons/common/ChevronRightIcon.vue';
 
   interface Props {
-    items: LandscapeItem[];
+    /** 用于计算各分类数量的池：已应用搜索词与媒体类型，但不含分类选择 */
+    countItems: LandscapeItem[];
+    /** 已确认的搜索词，用于提示「当前数量是按关键词统计的」 */
+    searchQuery?: string;
     activeDimension: string;
     selectedCategory: Category | null;
     selectedSubCategory: Category | null;
@@ -365,14 +372,14 @@
 
   // 维度下的作品总数：每件作品只按该维度的第一个 tag 计一次
   const getDimensionCount = (dimId: string) => {
-    return props.items.filter(
+    return props.countItems.filter(
       (item) => getFirstTagInDimension(item, dimId) !== null,
     ).length;
   };
 
   // 三类计数：只匹配该维度的第一个 tag
   const getCategoryCount = (dimId: string, catId: string, childId: string) => {
-    return props.items.filter((item) => {
+    return props.countItems.filter((item) => {
       const firstTag = getFirstTagInDimension(item, dimId);
       return (
         firstTag &&
@@ -392,7 +399,7 @@
       return 0;
     }
 
-    return props.items.filter((item) => {
+    return props.countItems.filter((item) => {
       const firstTag = getFirstTagInDimension(item, dimId);
       return firstTag && firstTag.category === catId;
     }).length;

@@ -9,6 +9,11 @@ import {
   formatNumber,
   resolveSlideAccent,
 } from '@/utils/landscape/format';
+import {
+  buildHaystack,
+  matchesQuery,
+  tokenizeQuery,
+} from '@/utils/landscape/search';
 
 export function useHomeViewData() {
   const dataStore = useLandscapeDataStore();
@@ -306,83 +311,30 @@ export function useSearchViewData() {
 
   const searchImages = (query: string) => {
     const images = dataStore.getAllImages();
-    if (!query) return images;
-    const q = query.toLowerCase();
-    return images.filter(
-      (img) =>
-        img.title.toLowerCase().includes(q) ||
-        img.location.toLowerCase().includes(q) ||
-        img.category.toLowerCase().includes(q) ||
-        (img.author || '').toLowerCase().includes(q) ||
-        (img.camera || '').toLowerCase().includes(q) ||
-        (img.date || '').toLowerCase().includes(q) ||
-        img.tags.some((t) => t.toLowerCase().includes(q)) ||
-        (img.categoryTags || []).some((ct) =>
-          (ct.subCategory || ct.category || '').toLowerCase().includes(q),
-        ),
-    );
+    const tokens = tokenizeQuery(query);
+    if (tokens.length === 0) return images;
+    return images.filter((img) => matchesQuery(buildHaystack(img), tokens));
   };
 
   const searchVideos = (query: string) => {
     const videos = dataStore.getAllVideos();
-    if (!query) return videos;
-    const q = query.toLowerCase();
-    return videos.filter(
-      (v) =>
-        v.title.toLowerCase().includes(q) ||
-        v.location.toLowerCase().includes(q) ||
-        v.category.toLowerCase().includes(q) ||
-        (v.author || '').toLowerCase().includes(q) ||
-        (v.authorTitle || '').toLowerCase().includes(q) ||
-        (v.resolution || '').toLowerCase().includes(q) ||
-        (v.date || '').toLowerCase().includes(q) ||
-        (v.tags || []).some((t) => t.toLowerCase().includes(q)) ||
-        (v.categoryTags || []).some((ct) =>
-          (ct.subCategory || ct.category || '').toLowerCase().includes(q),
-        ),
-    );
+    const tokens = tokenizeQuery(query);
+    if (tokens.length === 0) return videos;
+    return videos.filter((v) => matchesQuery(buildHaystack(v), tokens));
   };
 
   const searchGuides = (query: string) => {
     const guides = dataStore.getAllGuides();
-    if (!query) return guides;
-    const q = query.toLowerCase();
-    return guides.filter(
-      (g) =>
-        g.title.toLowerCase().includes(q) ||
-        g.excerpt.toLowerCase().includes(q) ||
-        g.location.toLowerCase().includes(q) ||
-        g.category.toLowerCase().includes(q) ||
-        (g.author || '').toLowerCase().includes(q) ||
-        g.difficulty.toLowerCase().includes(q) ||
-        (g.season || '').toLowerCase().includes(q) ||
-        (g.bestTime || '').toLowerCase().includes(q) ||
-        (g.travelMode || '').toLowerCase().includes(q) ||
-        (g.sceneryTheme || '').toLowerCase().includes(q) ||
-        (g.content || '').toLowerCase().includes(q) ||
-        (g.transport || '').toLowerCase().includes(q) ||
-        (g.audience || '').toLowerCase().includes(q) ||
-        g.tags.some((t) => t.toLowerCase().includes(q)) ||
-        (g.highlights || []).some((h) => h.toLowerCase().includes(q)),
-    );
+    const tokens = tokenizeQuery(query);
+    if (tokens.length === 0) return guides;
+    return guides.filter((g) => matchesQuery(buildHaystack(g), tokens));
   };
 
   const searchPhotographers = (query: string) => {
     const photographers = dataStore.getAllPhotographers();
-    if (!query) return photographers;
-    const q = query.toLowerCase();
-    return photographers.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.title.toLowerCase().includes(q) ||
-        p.specialty.toLowerCase().includes(q) ||
-        p.bio.toLowerCase().includes(q) ||
-        p.location.toLowerCase().includes(q) ||
-        (p.category || '').toLowerCase().includes(q) ||
-        (p.experience || '').toLowerCase().includes(q) ||
-        (p.awards || []).some((a) => a.toLowerCase().includes(q)) ||
-        p.tags.some((t) => t.toLowerCase().includes(q)),
-    );
+    const tokens = tokenizeQuery(query);
+    if (tokens.length === 0) return photographers;
+    return photographers.filter((p) => matchesQuery(buildHaystack(p), tokens));
   };
 
   return {

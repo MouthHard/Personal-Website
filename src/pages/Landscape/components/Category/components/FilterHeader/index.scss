@@ -357,6 +357,84 @@ $red: #e0574c;
         }
       }
 
+      // 待命态：草稿与已生效检索词不一致，列表暂不跟随
+      &.pending .query-bar {
+        border-color: rgba($amber, 0.62);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.9),
+          inset 0 2px 0 rgba($steel-hi, 0.2),
+          0 4px 0 rgba($board-lo, 0.95),
+          0 0 0 2px rgba($amber, 0.1),
+          0 0 22px rgba($amber, 0.22);
+
+        .query-flight {
+          animation: pendingPulse 1.5s ease-in-out infinite;
+        }
+
+        // 待命态已有琥珀确认键，装饰光标反而是干扰
+        .query-cursor {
+          display: none;
+        }
+      }
+
+      // 确认搜索：琥珀翻牌键，只在待命态出现
+      .query-commit {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        height: 34px;
+        flex-shrink: 0;
+        padding: 0 0.6rem;
+        border-radius: 4px;
+        cursor: pointer;
+        color: $board-lo;
+        background: linear-gradient(180deg, $amber-hi, $amber 58%, $amber-dk);
+        border: 1px solid $amber-dk;
+        text-shadow: 0 1px 0 rgba(#fff, 0.4);
+        box-shadow:
+          inset 0 1px 0 rgba(#fff, 0.65),
+          inset 0 -1px 0 rgba($amber-dk, 0.55),
+          0 3px 0 rgba($amber-dk, 0.9),
+          0 5px 9px rgba(0, 0, 0, 0.55);
+        animation: commitIn 0.22s ease-out;
+
+        .commit-key {
+          @include dot-matrix;
+
+          font-size: 0.95rem;
+          font-weight: 800;
+        }
+
+        .commit-text {
+          @include dot-matrix;
+
+          font-size: 0.78rem;
+          font-weight: 800;
+          letter-spacing: 0.12em;
+        }
+
+        &:hover {
+          filter: brightness(1.08);
+        }
+
+        &:active {
+          transform: translateY(2px);
+          box-shadow:
+            inset 0 2px 5px rgba($amber-dk, 0.7),
+            0 1px 0 rgba($amber-dk, 0.9);
+        }
+
+        // 窄屏只留按键符号，给输入框让出宽度
+        @media (max-width: 620px) {
+          gap: 0;
+          padding: 0 0.45rem;
+
+          .commit-text {
+            display: none;
+          }
+        }
+      }
+
       // === 航班信息板（展开面板）===
       // 两层结构：金属外壳 .info-board（四角螺钉压边） + 内凹屏幕 .info-board-inner（滚动区）
       .info-board {
@@ -664,7 +742,8 @@ $red: #e0574c;
               z-index: 2;
             }
 
-            &:hover {
+            &:hover,
+            &.active {
               border-color: rgba($amber, 0.85);
               color: $amber-hi;
               box-shadow:
@@ -797,6 +876,7 @@ $red: #e0574c;
               padding: 0 0.6rem 0 0.5rem;
               font-size: 1.06rem;
               font-weight: 700;
+              font-family: inherit;
               cursor: pointer;
               border: 1px solid rgba($steel, 0.8);
               border-radius: 4px;
@@ -845,6 +925,16 @@ $red: #e0574c;
                 pointer-events: none;
               }
 
+              // 印章回到标签正中：关键词已靠左，短词不会与印章相撞
+              &::after {
+                left: 50%;
+                right: auto;
+                width: 30px;
+                height: 30px;
+                margin: -15px 0 0 -15px;
+                font-size: 1.1rem;
+              }
+
               // 撕口齿孔
               .stub-notch {
                 width: 10px;
@@ -867,6 +957,10 @@ $red: #e0574c;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+
+                // button 默认 text-align:center 会继承进 span，
+                // 短词被推到正中，与悬停印章、中部高光重叠；统一靠左贴身齿孔
+                text-align: left;
               }
 
               .history-remove {
@@ -893,7 +987,8 @@ $red: #e0574c;
               }
 
               // 抬起：底座变厚、投影加深，坐标不变
-              &:hover {
+              &:hover,
+              &.active {
                 border-color: rgba($amber, 0.9);
                 color: $amber-hi;
                 background:
@@ -1307,8 +1402,25 @@ $red: #e0574c;
                 );
               }
 
+              // 命中字段徽标：告诉用户这条建议是因为地点/标签/作者命中的
+              .sug-field {
+                @include dot-matrix;
+
+                flex-shrink: 0;
+                padding: 0.12rem 0.34rem;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+                color: $amber;
+                border: 1px solid rgba($amber, 0.5);
+                border-radius: 3px;
+                background: rgba($amber, 0.1);
+                box-shadow: inset 0 1px 0 rgba($amber-hi, 0.16);
+              }
+
               // 抬起：加厚底座 + 环境光，坐标不变
-              &:hover {
+              &:hover,
+              &.active {
                 border-color: rgba($amber, 0.9);
                 color: $amber-hi;
                 background:
@@ -1340,14 +1452,116 @@ $red: #e0574c;
                   0 0 18px rgba($amber, 0.2);
               }
 
-              &:hover::before {
+              &:hover::before,
+              &.active::before {
                 transform: scaleY(1);
               }
 
-              &:hover .flight-no {
+              &:hover .flight-no,
+              &.active .flight-no {
                 border-color: $amber-hi;
                 color: $board-lo;
               }
+            }
+          }
+        }
+
+        // 底部操作条：查看全部结果 / 去全站搜索
+        // 贴住内屏底部，长列表滚动时始终可见
+        .panel-footer {
+          position: sticky;
+
+          // 内屏底部有 1.2rem 内边距，sticky 贴到 -1.2rem 才能贴齐屏幕下沿
+          bottom: -1.2rem;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.6rem;
+
+          // 只做水平通铺：垂直方向改由 bottom 负值抵消内边距，
+          // 否则负 margin-box 会被滚动容器裁掉，底下漏出被遮住的列表行
+          margin: 0 -1.2rem;
+          padding: 0.7rem 1.2rem 0.85rem;
+
+          // 必须完全不透明：半透明渐变会让下方列表行透出来
+          background: $board-lo;
+          box-shadow:
+            0 -1px 0 rgba($steel-hi, 0.14),
+            0 -12px 16px rgba(0, 0, 0, 0.55);
+
+          .footer-commit {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-width: 0;
+            padding: 0.42rem 0.72rem;
+            border-radius: 4px;
+            cursor: pointer;
+            color: $ink;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid rgba($amber, 0.55);
+            background: linear-gradient(180deg, #3b424c, #191d23);
+            box-shadow:
+              inset 0 1px 0 rgba($steel-hi, 0.3),
+              0 2px 0 rgba($board-lo, 0.95);
+            transition:
+              background 0.2s ease,
+              color 0.2s ease,
+              border-color 0.2s ease;
+
+            b {
+              color: $amber-hi;
+              font-weight: 800;
+            }
+
+            &:hover {
+              color: $board-lo;
+              border-color: $amber-hi;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+
+              b {
+                color: $board-lo;
+              }
+            }
+          }
+
+          .footer-link {
+            flex-shrink: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: $amber;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+            transition: color 0.2s ease;
+
+            &:hover {
+              color: $amber-hi;
+            }
+          }
+
+          .footer-key {
+            @include dot-matrix;
+
+            font-size: 0.85rem;
+            opacity: 0.75;
+          }
+
+          @media (max-width: 560px) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.45rem;
+
+            .footer-link {
+              text-align: center;
             }
           }
         }
@@ -1734,6 +1948,23 @@ $red: #e0574c;
                 inset 0 1px 0 rgba(#fff, 0.8),
                 inset 0 -1px 0 rgba(#8a7346, 0.6),
                 0 1px 2px rgba(0, 0, 0, 0.55);
+            }
+
+            // 检索生效标记：提醒用户当前列表是筛过的，不是全量
+            .count-filtered {
+              padding: 0.08rem 0.34rem;
+              border-radius: 3px;
+
+              @include dot-matrix;
+
+              font-size: 0.68rem;
+              font-weight: 800;
+              letter-spacing: 0.06em;
+              color: $board-lo;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.6),
+                0 1px 2px rgba(0, 0, 0, 0.5);
             }
           }
         }
@@ -2936,6 +3167,31 @@ $red: #e0574c;
 
   100% {
     transform: rotateX(0deg);
+  }
+}
+
+// 待命态：航显牌呼吸，提示「已输入但未确认」
+@keyframes pendingPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(0.62);
+  }
+}
+
+// 确认键入场：从右侧推进来，带一点翻转感
+@keyframes commitIn {
+  from {
+    opacity: 0;
+    transform: translateX(7px) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
