@@ -156,10 +156,14 @@ export const useInteractionStore = defineStore('interaction', () => {
     return item;
   };
 
-  const migrateStoredData = () => {
+  const migrateStoredData = (attempt = 0) => {
     const dataStore = getDataStore();
     if (!dataStore.loaded) {
-      setTimeout(() => migrateStoredData(), 200);
+      // 数据没加载成功时要等一会儿再迁移，但必须有上限：
+      // 否则一次加载失败就会在整页生命周期里每 200ms 排一个定时器。
+      if (attempt < 50) {
+        setTimeout(() => migrateStoredData(attempt + 1), 200);
+      }
       return;
     }
     let needPersist = false;

@@ -14,13 +14,7 @@
 
       <router-view v-else v-slot="{ Component }">
         <keep-alive :include="cachedViewsArray" :max="5">
-          <component
-            :is="Component"
-            :items="filteredItems"
-            :search-query="searchQuery"
-            @update:search-query="searchQuery = $event"
-            @open-detail="openDetail"
-          />
+          <component :is="Component" v-bind="childProps" />
         </keep-alive>
       </router-view>
     </main>
@@ -40,9 +34,9 @@
     shallowRef,
     computed,
     onMounted,
-    watch,
     defineAsyncComponent,
   } from 'vue';
+  import { useRoute } from 'vue-router';
   import StarSystemState from './components/common/StarSystemState/index.vue';
   import {
     useLandscapeDataStore,
@@ -51,8 +45,6 @@
   import type { LandscapeItem } from '@/typesOfPages/landscape';
   import { cachedViews } from '@/constants/landscape';
   import { convertToLandscapeItem } from '@/utils/landscape';
-  import { getCategoryTagLabels } from '@/utils/landscape/search';
-  import { debounce } from '@/utils/landscape/debounce';
 
   const cachedViewsArray = [...cachedViews];
 
@@ -69,8 +61,33 @@
   );
 
   const searchQuery = ref('');
-  const debouncedQuery = ref('');
   const showUploadModal = ref(false);
+
+  const route = useRoute();
+
+  /**
+   * 只给真正声明了 props / emits 的页面传参。
+   * 之前把 items、search-query、open-detail 无差别传给所有子路由，
+   * 会以 DOM 属性形式漏到 Guides、Profile 等页面根节点，
+   * 还会触发 "Extraneous non-emits event listeners" 警告。
+   */
+  const childProps = computed<Record<string, unknown>>(() => {
+    const name = String(route.name || '');
+    if (name === 'LandscapeHome') {
+      return { items: landscapeItems.value, onOpenDetail: openDetail };
+    }
+    if (name.startsWith('LandscapeCategory')) {
+      return {
+        items: landscapeItems.value,
+        searchQuery: searchQuery.value,
+        onOpenDetail: openDetail,
+        'onUpdate:searchQuery': (value: string) => {
+          searchQuery.value = value;
+        },
+      };
+    }
+    return {};
+  });
 
   const dataStore = useLandscapeDataStore();
   const interactionStore = useInteractionStore();
@@ -103,13 +120,6 @@
     );
   };
 
-  watch(
-    searchQuery,
-    debounce((val: string) => {
-      debouncedQuery.value = val;
-    }, 200),
-  );
-
   onMounted(async () => {
     await dataStore.ensureLoaded();
     if (!dataStore.error) {
@@ -123,27 +133,6 @@
       assembleItems();
     }
   };
-
-  const filteredItems = computed(() => {
-    let items = landscapeItems.value;
-
-    if (debouncedQuery.value) {
-      const lowerQuery = debouncedQuery.value.toLowerCase();
-      items = items.filter(
-        (item) =>
-          item.title.toLowerCase().includes(lowerQuery) ||
-          item.location.toLowerCase().includes(lowerQuery) ||
-          item.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
-          getCategoryTagLabels(item.categoryTags).some((tag) =>
-            tag.toLowerCase().includes(lowerQuery),
-          ) ||
-          (item.author || '').toLowerCase().includes(lowerQuery) ||
-          (item.description || '').toLowerCase().includes(lowerQuery),
-      );
-    }
-
-    return items;
-  });
 
   const openDetail = (_item: LandscapeItem) => {
     void _item;

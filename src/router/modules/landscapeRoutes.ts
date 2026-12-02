@@ -26,26 +26,25 @@ export const landscapeRoutes: RouteRecordRaw[] = [
       {
         path: 'category',
         name: 'LandscapeCategory',
-        component: () => import('@/pages/Landscape/components/Category/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Category/index.vue'),
         meta: {
           title: '分类',
           description: '按分类浏览风景作品',
         },
       },
+      // 旧链接兜底：这条路径没有任何页面入口，历史上可能被收藏过，
+      // 之前挂着一个不读 params 的分类页副本，改成直接回分类页。
       {
         path: 'category/:type',
-        name: 'LandscapeCategoryType',
-        component: () => import('@/pages/Landscape/components/Category/index.vue'),
-        meta: {
-          title: '分类详情',
-          description: '分类详情页',
-        },
+        redirect: '/landscape/category',
       },
       // 指南攻略
       {
         path: 'guides',
         name: 'LandscapeGuides',
-        component: () => import('@/pages/Landscape/components/Guides/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Guides/index.vue'),
         meta: {
           title: '指南攻略',
           description: '探索世界各地的旅行攻略和拍摄建议',
@@ -55,7 +54,8 @@ export const landscapeRoutes: RouteRecordRaw[] = [
       {
         path: 'photographers',
         name: 'LandscapePhotographers',
-        component: () => import('@/pages/Landscape/components/Photographers/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Photographers/index.vue'),
         meta: {
           title: '摄影师',
           description: '探索全球顶尖风光摄影师的作品与故事',
@@ -65,7 +65,8 @@ export const landscapeRoutes: RouteRecordRaw[] = [
       {
         path: 'profile',
         name: 'LandscapeProfile',
-        component: () => import('@/pages/Landscape/components/Profile/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Profile/index.vue'),
         meta: {
           title: '我的',
           description: '个人中心',
@@ -75,7 +76,8 @@ export const landscapeRoutes: RouteRecordRaw[] = [
       {
         path: 'setting',
         name: 'LandscapeSetting',
-        component: () => import('@/pages/Landscape/components/Setting/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Setting/index.vue'),
         meta: {
           title: '设置',
           description: '应用设置',
@@ -85,7 +87,8 @@ export const landscapeRoutes: RouteRecordRaw[] = [
       {
         path: 'search',
         name: 'LandscapeSearch',
-        component: () => import('@/pages/Landscape/components/Search/index.vue'),
+        component: () =>
+          import('@/pages/Landscape/components/Search/index.vue'),
         meta: {
           title: '搜索',
           description: '搜索风景作品、摄影师和攻略',

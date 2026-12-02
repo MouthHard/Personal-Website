@@ -1,496 +1,765 @@
-$peak-purple: #8b5cf6;
-$peak-purple-light: #a78bfa;
-$peak-purple-pale: #c4b5fd;
-$peak-cyan: #22d3ee;
-$peak-cyan-light: #67e8f9;
-$peak-gold: #fbbf24;
-$peak-gold-light: #fde68a;
-$peak-gold-pale: #fffbeb;
+// ===== 翻牌登机屏 · 机场航班信息板主题（最终方案 · 交互增强版） =====
+// 机身：炭灰拉丝金属；控件：机械翻牌 / 点阵字 / 立体磁贴
+// 本轮：下拉用词正常化、热门搜索磁贴化、限高滚动、标题铭牌合并、排序去位移
+$board: #12151b;
+$board-hi: #2b3039;
+$board-lo: #0a0c10;
+$flap: #1b1f27;
+$flap-hi: #313742;
+$flap-lo: #0e1116;
+$steel: #8b929e;
+$steel-hi: #dfe4ee;
+$steel-dk: #4a505b;
+$amber: #ffc861;
+$amber-hi: #ffe6ad;
+$amber-dk: #a9781f;
+$dot: #f0a93b;
+$ink: #e7ebf2;
+$ink-dim: #b2bac7;
+$red: #e0574c;
+
+@mixin screw($size: 9px) {
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 44%,
+      rgba($board-lo, 0.9) 44% 56%,
+      transparent 56%
+    ),
+    radial-gradient(circle at 35% 30%, $steel-hi, $steel 55%, $steel-dk);
+  box-shadow:
+    inset 0 0 0 1px rgba($board-lo, 0.6),
+    0 1px 2px rgba(#fff, 0.1);
+}
+
+@mixin dot-matrix {
+  font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+  letter-spacing: 0.1em;
+}
+
+// 图标统一加粗
+@mixin icon-bold($weight: 2.6) {
+  svg {
+    stroke-width: $weight;
+  }
+}
+
+// 立体凹槽：选中态用「按下去」代替位移
+@mixin pressed {
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba($amber-hi, 0.25),
+    0 0 0 1px rgba($amber, 0.28),
+    0 0 18px rgba($amber, 0.28);
+}
+
+// 所有可按压控件的光影基础：顶部高光 + 底部实心厚度 + 环境投影
+@mixin tactile($depth: 3px) {
+  box-shadow:
+    inset 0 1px 0 rgba($steel-hi, 0.34),
+    inset 0 -1px 0 rgba($board-lo, 0.85),
+    0 $depth 0 rgba($board-lo, 0.95),
+    0 ($depth + 3px) 10px rgba(0, 0, 0, 0.45);
+}
+
+// 细滚动条：下拉内部滚动时保持金属质感
+@mixin metal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($amber, 0.55) rgba($board-lo, 0.75);
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba($board-lo, 0.75);
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid rgba($board-lo, 0.85);
+    border-radius: 4px;
+    background: linear-gradient(180deg, $amber, $amber-dk);
+    box-shadow: inset 0 1px 0 rgba(#fff, 0.35);
+  }
+}
 
 .filter-header {
-  background: linear-gradient(
-    180deg,
-    rgba(13, 11, 22, 0.97),
-    rgba(15, 13, 20, 0.95)
-  );
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(167, 139, 250, 0.14);
-  flex-shrink: 0;
-  z-index: 50;
   position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(
+  z-index: 50;
+  flex-shrink: 0;
+  background:
+    radial-gradient(
+      ellipse 120% 60% at 50% -10%,
+      rgba($amber, 0.08),
+      transparent 60%
+    ),
+    repeating-linear-gradient(
       90deg,
-      transparent,
-      rgba(167, 139, 250, 0.5) 30%,
-      rgba(251, 191, 36, 0.4) 55%,
-      rgba(34, 211, 238, 0.45) 75%,
-      transparent
-    );
-    pointer-events: none;
+      rgba(#fff, 0.01) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, $board-hi 0%, $board 9%, $board 91%, $board-lo 100%);
+  border-bottom: 1px solid rgba($steel-dk, 0.8);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba($steel-hi, 0.16),
+    inset 0 -2px 0 rgba($board-lo, 0.9);
+
+  // 机身顶条：航班信息板铭牌
+  .board-top {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    height: 28px;
+    padding: 0 1.5rem;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(#fff, 0.02) 0 1px,
+        transparent 1px 4px
+      ),
+      linear-gradient(180deg, #3d444f, #252a32 60%, #151920);
+    border-bottom: 1px solid rgba($board-lo, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba($steel-hi, 0.22),
+      inset 0 -1px 0 rgba($board-lo, 0.8),
+      0 2px 4px rgba(0, 0, 0, 0.4);
+
+    .board-screw {
+      @include screw(11px);
+
+      flex-shrink: 0;
+
+      &.tl {
+        margin-right: -0.25rem;
+      }
+
+      &.tr {
+        margin-left: auto;
+      }
+    }
+
+    .board-title {
+      @include dot-matrix;
+
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: $steel-hi;
+      text-shadow: 0 1px 0 rgba($board-lo, 0.9);
+      white-space: nowrap;
+
+      i {
+        color: $amber;
+        font-style: normal;
+      }
+    }
+
+    .board-clock {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+
+      @include dot-matrix;
+
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: $amber;
+      white-space: nowrap;
+
+      .clock-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $red;
+        box-shadow:
+          0 0 0 2px rgba($red, 0.25),
+          0 0 9px rgba($red, 0.9);
+        animation: boardBlink 2s ease-in-out infinite;
+      }
+    }
   }
 
   .search-section {
-    padding: 1.25rem 2rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+    padding: 1.2rem 2rem 1rem;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(#fff, 0.01) 0 1px,
+        transparent 1px 5px
+      ),
+      linear-gradient(180deg, rgba($board-lo, 0.45), rgba($board-lo, 0.2));
+    border-bottom: 1px solid rgba($steel-dk, 0.45);
 
     .search-container {
       position: relative;
 
-      .search-input {
+      // === 点阵航班查询条 ===
+      .query-bar {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.9rem 1.3rem;
-        background: linear-gradient(
-          180deg,
-          rgba(14, 12, 24, 0.72),
-          rgba(30, 26, 46, 0.5) 82%,
-          rgba(44, 38, 66, 0.4)
-        );
-        border: 1px solid;
-        border-color: rgba(255, 255, 255, 0.13) rgba(255, 255, 255, 0.05)
-          rgba(255, 255, 255, 0.16);
-        border-radius: 14px;
+        gap: 0.8rem;
+        height: 60px;
+        padding: 0 1.2rem;
+        border-radius: 7px;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba($dot, 0.035) 0 1px,
+            transparent 1px 3px
+          ),
+          linear-gradient(180deg, #0b1412, #08100e);
+        border: 1px solid rgba($steel, 0.95);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.9),
+          inset 0 2px 0 rgba($steel-hi, 0.16),
+          inset 0 -2px 0 rgba($dot, 0.08),
+          0 4px 0 rgba($board-lo, 0.95),
+          0 6px 0 rgba($steel-dk, 0.35),
+          0 12px 22px rgba(0, 0, 0, 0.5);
         transition:
           border-color 0.3s ease,
-          box-shadow 0.3s ease,
-          background 0.3s ease;
-        position: relative;
-        overflow: hidden;
-        box-shadow:
-          inset 0 3px 8px rgba(0, 0, 0, 0.5),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.09),
-          inset 1px 0 0 rgba(0, 0, 0, 0.22),
-          inset -1px 0 0 rgba(0, 0, 0, 0.22),
-          0 1px 2px rgba(0, 0, 0, 0.4),
-          0 3px 10px rgba(0, 0, 0, 0.32),
-          0 8px 22px rgba(0, 0, 0, 0.22);
+          box-shadow 0.3s ease;
 
-        &::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          height: 46%;
-          background: linear-gradient(
-            180deg,
-            transparent,
-            rgba(139, 92, 246, 0.09) 62%,
-            rgba(167, 139, 250, 0.16) 100%
-          );
-          opacity: 0;
-          transition: opacity 0.4s ease;
-          pointer-events: none;
+        // 航班号牌：亮底深字 + 立体浮雕
+        .query-flight {
+          flex-shrink: 0;
+          padding: 0.32rem 0.55rem;
+
+          @include dot-matrix;
+
+          font-size: 0.82rem;
+          font-weight: 800;
+          color: $board-lo;
+          background: linear-gradient(180deg, $amber-hi, $amber 60%, $amber-dk);
+          border-radius: 3px;
+          text-shadow: 0 1px 0 rgba(#fff, 0.35);
+          box-shadow:
+            inset 0 1px 0 rgba(#fff, 0.6),
+            inset 0 -1px 0 rgba($amber-dk, 0.5),
+            0 3px 0 rgba($amber-dk, 0.85),
+            0 4px 7px rgba(0, 0, 0, 0.55);
         }
 
-        &:hover {
-          border-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.08)
-            rgba(196, 181, 253, 0.28);
-          box-shadow:
-            inset 0 3px 8px rgba(0, 0, 0, 0.48),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-            inset 1px 0 0 rgba(0, 0, 0, 0.22),
-            inset -1px 0 0 rgba(0, 0, 0, 0.22),
-            0 1px 2px rgba(0, 0, 0, 0.4),
-            0 3px 12px rgba(0, 0, 0, 0.34),
-            0 8px 26px rgba(0, 0, 0, 0.24);
+        .query-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
 
-          &::before {
-            opacity: 1;
-          }
+          @include icon-bold(2.6);
 
           svg {
-            color: #a99ec9;
+            width: 23px;
+            height: 23px;
+            color: $dot;
+            filter: drop-shadow(0 0 5px rgba($dot, 0.4));
+            transition:
+              color 0.3s ease,
+              transform 0.3s ease;
           }
-        }
-
-        svg {
-          width: 19px;
-          height: 19px;
-          color: #777;
-          flex-shrink: 0;
-          transition:
-            color 0.3s ease,
-            filter 0.3s ease;
         }
 
         input {
           flex: 1;
+          min-width: 0;
           border: none;
           background: transparent;
-          font-size: 1rem;
-          color: #fff;
+
+          @include dot-matrix;
+
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: $amber-hi;
           outline: none;
+          text-shadow:
+            0 0 10px rgba($dot, 0.55),
+            0 0 22px rgba($dot, 0.2);
 
           &::placeholder {
-            color: #666;
+            color: rgba($dot, 0.68);
+            text-shadow: none;
           }
         }
 
-        .clear-btn {
+        // 闪烁光标
+        .query-cursor {
+          width: 10px;
+          height: 20px;
+          flex-shrink: 0;
+          background: rgba($dot, 0.9);
+          box-shadow: 0 0 9px rgba($dot, 0.8);
+          animation: cursorBlink 1.1s steps(1) infinite;
+        }
+
+        // 清除按钮：登机牌撕口（深底亮图标）
+        .query-clear {
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 28px;
-          height: 28px;
-          padding: 0;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 50%;
-          background: linear-gradient(
-            180deg,
-            rgba(72, 62, 100, 0.5),
-            rgba(36, 30, 56, 0.7)
-          );
-          cursor: pointer;
+          width: 32px;
+          height: 32px;
           flex-shrink: 0;
-          transition:
-            background 0.25s ease,
-            border-color 0.25s ease,
-            box-shadow 0.25s ease;
+          padding: 0;
+          border-radius: 4px;
+          cursor: pointer;
+          color: $ink;
+          border: 1px dashed rgba($steel, 0.6);
+          background: linear-gradient(180deg, $steel-dk, $board-lo);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.14),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-            0 2px 4px rgba(0, 0, 0, 0.3);
+            inset 0 1px 0 rgba($steel-hi, 0.2),
+            0 2px 0 rgba($board-lo, 0.9);
+          transition: all 0.22s ease;
+
+          @include icon-bold(2.6);
 
           svg {
-            width: 16px;
-            height: 16px;
-            color: #b8aecf;
-            stroke-width: 2;
-            transition:
-              transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
-              color 0.25s ease;
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s ease;
           }
 
           &:hover {
-            background: linear-gradient(
-              180deg,
-              rgba(139, 92, 246, 0.4),
-              rgba(76, 29, 149, 0.5)
-            );
-            border-color: rgba(196, 181, 253, 0.5);
-            box-shadow:
-              inset 0 1px 0 rgba(255, 255, 255, 0.2),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-              0 0 12px rgba(139, 92, 246, 0.35),
-              0 2px 6px rgba(0, 0, 0, 0.3);
+            color: #fff;
+            border-color: rgba($red, 0.8);
+            border-style: solid;
+            background: linear-gradient(180deg, $red, #8f2e24);
 
             svg {
               transform: rotate(90deg);
-              color: #fff;
-              filter: drop-shadow(0 0 4px rgba(196, 181, 253, 0.5));
             }
           }
         }
 
-        .vf-corner {
-          position: absolute;
-          width: 12px;
-          height: 12px;
-          opacity: 0;
-          transition:
-            opacity 0.25s ease,
-            box-shadow 0.25s ease;
-          pointer-events: none;
-
-          &.tl {
-            top: 5px;
-            left: 5px;
-            border-top: 2px solid rgba($peak-purple-pale, 0.9);
-            border-left: 2px solid rgba($peak-purple-pale, 0.9);
-            border-top-left-radius: 4px;
-          }
-
-          &.tr {
-            top: 5px;
-            right: 5px;
-            border-top: 2px solid rgba($peak-purple-pale, 0.9);
-            border-right: 2px solid rgba($peak-purple-pale, 0.9);
-            border-top-right-radius: 4px;
-          }
-
-          &.bl {
-            bottom: 5px;
-            left: 5px;
-            border-bottom: 2px solid rgba($peak-purple-pale, 0.9);
-            border-left: 2px solid rgba($peak-purple-pale, 0.9);
-            border-bottom-left-radius: 4px;
-          }
-
-          &.br {
-            bottom: 5px;
-            right: 5px;
-            border-bottom: 2px solid rgba($peak-purple-pale, 0.9);
-            border-right: 2px solid rgba($peak-purple-pale, 0.9);
-            border-bottom-right-radius: 4px;
-          }
+        &:hover {
+          border-color: $steel-hi;
         }
       }
 
-      &.focused {
-        .search-input {
-          background: linear-gradient(
-            180deg,
-            rgba(16, 13, 28, 0.78),
-            rgba(34, 28, 54, 0.56) 78%,
-            rgba(52, 44, 82, 0.46)
-          );
-          border-color: rgba(196, 181, 253, 0.6) rgba(167, 139, 250, 0.3)
-            rgba(139, 92, 246, 0.42);
+      // 聚焦：点阵点亮
+      &.focused .query-bar {
+        border-color: rgba($amber, 0.9);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.9),
+          inset 0 2px 0 rgba($steel-hi, 0.2),
+          0 4px 0 rgba($board-lo, 0.95),
+          0 0 0 3px rgba($amber, 0.14),
+          0 0 26px rgba($amber, 0.28);
+
+        .query-icon svg {
+          color: $amber-hi;
+          transform: scale(1.12);
+        }
+      }
+
+      // 待命态：草稿与已生效检索词不一致，列表暂不跟随
+      &.pending .query-bar {
+        border-color: rgba($amber, 0.62);
+        box-shadow:
+          inset 0 0 24px rgba(0, 0, 0, 0.9),
+          inset 0 2px 0 rgba($steel-hi, 0.2),
+          0 4px 0 rgba($board-lo, 0.95),
+          0 0 0 2px rgba($amber, 0.1),
+          0 0 22px rgba($amber, 0.22);
+
+        .query-flight {
+          animation: pendingPulse 1.5s ease-in-out infinite;
+        }
+
+        // 待命态已有琥珀确认键，装饰光标反而是干扰
+        .query-cursor {
+          display: none;
+        }
+      }
+
+      // 确认搜索：琥珀翻牌键，只在待命态出现
+      .query-commit {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        height: 34px;
+        flex-shrink: 0;
+        padding: 0 0.6rem;
+        border-radius: 4px;
+        cursor: pointer;
+        color: $board-lo;
+        background: linear-gradient(180deg, $amber-hi, $amber 58%, $amber-dk);
+        border: 1px solid $amber-dk;
+        text-shadow: 0 1px 0 rgba(#fff, 0.4);
+        box-shadow:
+          inset 0 1px 0 rgba(#fff, 0.65),
+          inset 0 -1px 0 rgba($amber-dk, 0.55),
+          0 3px 0 rgba($amber-dk, 0.9),
+          0 5px 9px rgba(0, 0, 0, 0.55);
+        animation: commitIn 0.22s ease-out;
+
+        .commit-key {
+          @include dot-matrix;
+
+          font-size: 0.95rem;
+          font-weight: 800;
+        }
+
+        .commit-text {
+          @include dot-matrix;
+
+          font-size: 0.78rem;
+          font-weight: 800;
+          letter-spacing: 0.12em;
+        }
+
+        &:hover {
+          filter: brightness(1.08);
+        }
+
+        &:active {
+          transform: translateY(2px);
           box-shadow:
-            inset 0 3px 8px rgba(0, 0, 0, 0.46),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-            inset 1px 0 0 rgba(0, 0, 0, 0.22),
-            inset -1px 0 0 rgba(0, 0, 0, 0.22),
-            0 0 18px rgba($peak-purple, 0.16),
-            0 0 36px rgba($peak-purple, 0.08),
-            0 3px 10px rgba(0, 0, 0, 0.34),
-            0 8px 24px rgba(0, 0, 0, 0.24);
+            inset 0 2px 5px rgba($amber-dk, 0.7),
+            0 1px 0 rgba($amber-dk, 0.9);
+        }
 
-          &::before {
-            opacity: 1;
-            background: linear-gradient(
-              180deg,
-              transparent,
-              rgba(139, 92, 246, 0.13) 62%,
-              rgba(196, 181, 253, 0.22) 100%
-            );
-          }
+        // 窄屏只留按键符号，给输入框让出宽度
+        @media (max-width: 620px) {
+          gap: 0;
+          padding: 0 0.45rem;
 
-          svg {
-            color: $peak-purple-light;
-            filter: drop-shadow(0 0 5px rgba($peak-purple, 0.55));
-          }
-
-          .vf-corner {
-            opacity: 1;
-
-            &.tl,
-            &.tr,
-            &.bl,
-            &.br {
-              box-shadow: 0 0 8px rgba($peak-purple, 0.45);
-            }
+          .commit-text {
+            display: none;
           }
         }
       }
 
-      .search-expanded {
+      // === 航班信息板（展开面板）===
+      // 两层结构：金属外壳 .info-board（四角螺钉压边） + 内凹屏幕 .info-board-inner（滚动区）
+      .info-board {
+        position: absolute;
         top: calc(100% + 0.6rem);
         left: 0;
         right: 0;
+        z-index: 100;
+
+        // 限高交给内屏滚动，外壳只负责厚度
+        box-sizing: border-box;
+        display: flex;
+        max-height: min(58vh, 470px);
+        padding: clamp(7px, 1.4vw, 10px);
+        border-radius: clamp(11px, 1.8vw, 13px);
+        color: $ink;
+
+        // 金属外壳：外沿受光 → 主光 → 侧壁 → 底部收暗
         background:
-          radial-gradient(
-            ellipse 130% 55% at 50% -10%,
-            rgba(139, 92, 246, 0.14),
-            transparent 55%
+          linear-gradient(
+            180deg,
+            rgba(#fff, 0.44) 0 1px,
+            rgba(#000, 0.5) 1px 2px,
+            transparent 2px
           ),
           radial-gradient(
-            ellipse 140% 40% at 50% 108%,
-            rgba(167, 139, 250, 0.08),
-            transparent 60%
+            ellipse 140% 74% at 26% -32%,
+            rgba($steel-hi, 0.16),
+            transparent 62%
           ),
-          radial-gradient(
-            circle 1.5px at 12% 18%,
-            rgba(196, 181, 253, 0.45) 99%,
-            transparent
-          ),
-          radial-gradient(
-            circle 1px at 78% 12%,
-            rgba(255, 255, 255, 0.35) 99%,
-            transparent
-          ),
-          radial-gradient(
-            circle 1.5px at 88% 82%,
-            rgba(196, 181, 253, 0.4) 99%,
-            transparent
-          ),
-          radial-gradient(
-            circle 1px at 22% 88%,
-            rgba(255, 255, 255, 0.3) 99%,
-            transparent
-          ),
-          radial-gradient(
-            circle 1.5px at 50% 6%,
-            rgba(196, 181, 253, 0.5) 99%,
-            transparent
+          repeating-linear-gradient(
+            90deg,
+            rgba(#fff, 0.014) 0 1px,
+            transparent 1px 3px
           ),
           linear-gradient(
             180deg,
-            rgba(24, 20, 42, 0.98),
-            rgba(14, 12, 30, 0.98) 42%,
-            rgba(20, 16, 36, 0.98)
+            #4e5762 0%,
+            #3d454e 22%,
+            #2e343b 68%,
+            #242a31 100%
           );
-        border: 1px solid rgba(196, 181, 253, 0.28);
-        border-radius: 14px;
-        padding: 1.4rem 1.5rem;
-        backdrop-filter: blur(24px);
+        border: 1px solid rgba(#76808c, 0.95);
         box-shadow:
-          inset 0 1px 0 rgba(196, 181, 253, 0.18),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-          inset 0 0 48px rgba(10, 8, 20, 0.55),
-          0 2px 6px rgba(0, 0, 0, 0.45),
-          0 12px 40px rgba(0, 0, 0, 0.55),
-          0 24px 64px rgba(0, 0, 0, 0.38),
-          0 0 36px rgba(139, 92, 246, 0.15);
-        z-index: 100;
-        position: absolute;
-        overflow: hidden;
+          inset 0 1px 0 rgba($steel-hi, 0.36),
+          inset 0 -2px 0 rgba(#000, 0.62),
+          inset 2px 0 0 rgba(#fff, 0.05),
+          inset -2px 0 0 rgba(#000, 0.42),
+          0 1px 0 #545c67,
+          0 2px 0 #394049,
+          0 3px 0 #262b32,
+          0 4px 0 #191d22,
+          0 5px 0 #0f1215,
+          0 6px 0 #070909,
+          0 9px 16px rgba(0, 0, 0, 0.45),
+          0 28px 52px rgba(0, 0, 0, 0.6);
 
-        &::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: 13px;
-          pointer-events: none;
-          animation: cornerStarGlow 3.6s ease-in-out infinite;
-          background:
-            radial-gradient(
-              circle 2.5px at 10px 10px,
-              rgba(196, 181, 253, 0.7) 0,
-              rgba(139, 92, 246, 0.4) 1px,
-              transparent 2.5px
-            ),
-            radial-gradient(
-              circle 2.5px at calc(100% - 10px) 10px,
-              rgba(196, 181, 253, 0.7) 0,
-              rgba(139, 92, 246, 0.4) 1px,
-              transparent 2.5px
-            ),
-            radial-gradient(
-              circle 2.5px at 10px calc(100% - 10px),
-              rgba(196, 181, 253, 0.7) 0,
-              rgba(139, 92, 246, 0.4) 1px,
-              transparent 2.5px
-            ),
-            radial-gradient(
-              circle 2.5px at calc(100% - 10px) calc(100% - 10px),
-              rgba(196, 181, 253, 0.7) 0,
-              rgba(139, 92, 246, 0.4) 1px,
-              transparent 2.5px
-            );
-        }
-
+        // 边框内唇：贴着屏幕外沿的一圈亮边，
+        // 让外壳从「一圈灰边」变成有厚度、有向光的斜面
         &::after {
           content: '';
           position: absolute;
-          top: 0;
-          left: 8%;
-          right: 8%;
-          height: 2.5px;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(196, 181, 253, 0.6),
-            rgba(139, 92, 246, 0.5),
-            rgba(196, 181, 253, 0.6),
-            transparent
-          );
-          background-size: 220% 100%;
-          filter: drop-shadow(0 1px 4px rgba(139, 92, 246, 0.4));
-          animation: topLineFlow 5s ease-in-out infinite;
+          inset: calc(clamp(7px, 1.4vw, 10px) - 1px);
+          border-radius: 7px;
+          border: 1px solid rgba(#fff, 0.13);
+          box-shadow:
+            inset 0 1px 0 rgba(#000, 0.55),
+            0 1px 0 rgba(#000, 0.5);
           pointer-events: none;
+          z-index: 2;
         }
 
-        .expanded-section {
-          &:not(:last-child) {
-            margin-bottom: 1.4rem;
-            padding-bottom: 1.4rem;
-            border-bottom: 1px dashed rgba(167, 139, 250, 0.22);
+        // 四角螺钉：十字槽螺帽压在边框内角，把屏幕锁在外壳上
+        .panel-screw {
+          position: absolute;
+          z-index: 3;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+
+          // 受光面从左上进入，十字槽口压暗
+          background:
+            linear-gradient(
+              90deg,
+              transparent 44%,
+              rgba(#0d1013, 0.85) 44% 56%,
+              transparent 56%
+            ),
+            linear-gradient(
+              0deg,
+              transparent 44%,
+              rgba(#0d1013, 0.55) 44% 56%,
+              transparent 56%
+            ),
+            radial-gradient(
+              circle at 34% 28%,
+              #b9c2cf 0%,
+              #7d8794 34%,
+              #4b525c 66%,
+              #242a31 100%
+            );
+          box-shadow:
+            0 0 0 1px rgba(#0a0d10, 0.9),
+            inset 0 -1px 1px rgba(#000, 0.55),
+            0 1px 2px rgba(#000, 0.8);
+
+          &.tl {
+            top: 4px;
+            left: 4px;
           }
 
-          .section-head {
+          &.tr {
+            top: 4px;
+            right: 4px;
+          }
+
+          &.bl {
+            bottom: 4px;
+            left: 4px;
+          }
+
+          &.br {
+            bottom: 4px;
+            right: 4px;
+          }
+        }
+
+        // 内凹屏幕：顶部落影 + 四周内壁压暗 + 底沿反光，形成真实凹槽
+        .info-board-inner {
+          position: relative;
+          flex: 1 1 auto;
+          min-width: 0;
+          min-height: 0;
+          overflow: hidden auto;
+          overscroll-behavior: contain;
+
+          @include metal-scroll;
+
+          padding: 1.05rem 1.2rem 1.2rem;
+          border-radius: 6px;
+          background:
+            // 玻璃反光：屏幕上沿的一层淡淡天光
+
+            linear-gradient(
+              180deg,
+              rgba(#fff, 0.045) 0%,
+              rgba(#fff, 0.012) 12%,
+              transparent 26%
+            ),
+            repeating-linear-gradient(
+              0deg,
+              rgba($dot, 0.026) 0 1px,
+              transparent 1px 4px
+            ),
+            radial-gradient(
+              ellipse 120% 72% at 50% -8%,
+              rgba(#69768c, 0.14),
+              transparent 62%
+            ),
+            linear-gradient(180deg, #131920 0%, #0a0d11 70%, #06080a 100%);
+          box-shadow:
+            inset 0 0 0 1px rgba(#000, 0.95),
+            inset 0 5px 11px rgba(#000, 0.9),
+            inset 0 1px 0 rgba(#000, 1),
+            inset 5px 0 11px rgba(#000, 0.6),
+            inset -5px 0 11px rgba(#000, 0.6),
+            inset 0 -1px 0 rgba($steel-hi, 0.16),
+            // 四边内晕：把屏幕压成一个有深度的凹槽
+            inset 0 0 36px rgba(#000, 0.5);
+        }
+
+        .info-scan {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+
+          // 扫描光带用 background-position 漂移，不用 transform: translateY。
+          // transform 会让这个绝对定位层撑大滚动容器的可滚动区域，
+          // 导致滚动条 thumb 高度随动画帧频繁变化（hover 不同项时高度不一致的根因）。
+          background: linear-gradient(
+            180deg,
+            transparent 0 42%,
+            rgba($amber, 0.09) 50%,
+            transparent 58% 100%
+          );
+          background-size: 100% 240%;
+          background-repeat: no-repeat;
+          animation: boardScan 3.5s linear infinite;
+        }
+
+        .info-section {
+          position: relative;
+          z-index: 1;
+
+          &:not(:last-child) {
+            margin-bottom: 1.2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px dashed rgba($steel, 0.3);
+
+            // 分格线做成刻槽：线下一道暗影，像屏幕被铣出一道浅沟
+            box-shadow: 0 1px 0 rgba(#000, 0.72);
+          }
+
+          .info-head {
             display: flex;
             align-items: center;
             gap: 0.55rem;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.8rem;
 
-            .head-glyph {
-              width: 11px;
-              height: 11px;
+            .info-icon {
+              width: 18px;
+              height: 18px;
               flex-shrink: 0;
-              background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
-              clip-path: polygon(
-                50% 0%,
-                61% 39%,
-                100% 50%,
-                61% 61%,
-                50% 100%,
-                39% 61%,
-                0% 50%,
-                39% 39%
-              );
-              animation: glyphPulse 3.2s ease-in-out infinite;
+              border: 3px solid $amber;
+              position: relative;
+              box-shadow: 0 0 8px rgba($amber, 0.35);
+
+              &::after {
+                content: '';
+                position: absolute;
+                inset: 3px;
+                background: $amber;
+              }
             }
 
             h4 {
-              font-size: 0.92rem;
-              font-weight: 700;
-              color: #e8e6f0;
+              font-size: 1.16rem;
+              font-weight: 800;
+              color: $ink;
               margin: 0;
-              letter-spacing: 0.04em;
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+              letter-spacing: 0.08em;
             }
 
             .head-en {
-              font-size: 0.62rem;
-              font-weight: 600;
-              color: rgba(196, 181, 253, 0.75);
-              letter-spacing: 0.22em;
-              font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+              @include dot-matrix;
+
+              font-size: 0.82rem;
+              font-weight: 700;
+              color: $amber;
               margin-top: 2px;
             }
 
             .head-line {
               flex: 1;
               height: 1px;
-              background: linear-gradient(
+              background: repeating-linear-gradient(
                 90deg,
-                transparent,
-                rgba(196, 181, 253, 0.5) 30%,
-                rgba(139, 92, 246, 0.4) 60%,
-                transparent
+                rgba($amber, 0.45) 0 4px,
+                transparent 4px 8px
               );
-              background-size: 200% 100%;
-              animation: lineFlow 4s ease-in-out infinite;
             }
           }
 
-          .suggestion-item,
-          .history-tag,
-          .recommend-item {
+          // 下拉小选项统一：阴影/边框/扫光表达状态，不做坐标位移
+          .flight-row,
+          .stub-tag {
             position: relative;
+            overflow: hidden;
+            color: $ink;
+            box-shadow:
+              inset 0 1px 0 rgba(#fff, 0.06),
+              0 2px 0 rgba($board-lo, 0.75);
+            transition:
+              background 0.22s ease,
+              border-color 0.22s ease,
+              box-shadow 0.22s ease,
+              color 0.22s ease;
 
-            &::before {
-              content: '';
+            // 登机验讫章：半透明印章落在文字背后，盖下时旋转缩放
+            &::after {
+              content: '✓';
               position: absolute;
-              top: 1px;
-              left: 14%;
-              right: 14%;
-              height: 1px;
-              border-radius: inherit;
-              background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(196, 181, 253, 0.25),
-                transparent
-              );
-              opacity: 0.5;
-              transition: opacity 0.25s ease;
+              left: 50%;
+              top: 50%;
+              width: 40px;
+              height: 40px;
+              margin: -20px 0 0 -20px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border: 2px solid rgba($amber, 0.9);
+              border-radius: 50%;
+              box-shadow:
+                inset 0 0 0 2px rgba($amber, 0.32),
+                0 0 12px rgba($amber, 0.35);
+              color: $amber-hi;
+              font-size: 1.35rem;
+              font-weight: 900;
+              line-height: 1;
+              text-shadow: 0 0 8px rgba($amber, 0.6);
+              opacity: 0;
+              transform: scale(1.9) rotate(-22deg);
               pointer-events: none;
+              z-index: 1;
             }
 
-            &:hover::before {
-              opacity: 1;
+            // 文字与徽章压在印章之上，保证可读
+            .sug-text,
+            .history-tag-text,
+            .flight-no,
+            .flight-gate,
+            .stub-notch,
+            .history-remove {
+              position: relative;
+              z-index: 2;
+            }
+
+            &:hover,
+            &.active {
+              border-color: rgba($amber, 0.85);
+              color: $amber-hi;
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.14),
+                inset 0 0 14px rgba($amber, 0.12),
+                0 4px 0 rgba($steel-dk, 0.5),
+                0 6px 0 rgba($board-lo, 0.92),
+                0 11px 16px rgba(0, 0, 0, 0.5),
+                0 0 16px rgba($amber, 0.22);
+
+              // 印章落下：放大旋转态 → 回弹到盖实态
+              &::after {
+                opacity: 0.6;
+                transform: scale(1) rotate(-10deg);
+                animation: stampDown 0.44s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+              }
             }
           }
 
@@ -501,7 +770,7 @@ $peak-gold-pale: #fffbeb;
             margin-bottom: 0;
             gap: 0.75rem;
 
-            .section-head {
+            .info-head {
               margin-bottom: 0;
               flex: 1;
               min-width: 0;
@@ -509,296 +778,610 @@ $peak-gold-pale: #fffbeb;
 
             .history-actions {
               display: flex;
-              gap: 0.5rem;
+              gap: 0.4rem;
               flex-shrink: 0;
+              position: relative;
+              z-index: 2;
 
-              .history-action-btn {
-                background: linear-gradient(
-                  180deg,
-                  rgba(255, 255, 255, 0.07),
-                  rgba(255, 255, 255, 0.03)
-                );
-                border: 1px solid rgba(255, 255, 255, 0.12);
-                border-radius: 8px;
-                padding: 0.28rem 0.75rem;
-                font-size: 0.8rem;
-                color: #98a;
+              .board-action {
+                position: relative;
+                padding: 0.34rem 0.72rem;
+                border-radius: 4px;
                 cursor: pointer;
-                transition: all 0.2s ease;
+                font:
+                  800 0.92rem/1 ui-monospace,
+                  'Microsoft YaHei',
+                  sans-serif;
+                color: $amber;
+                background: linear-gradient(180deg, #3b424c, #191d23);
+                border: 1px solid rgba($amber, 0.6);
                 box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.08),
-                  0 1px 3px rgba(0, 0, 0, 0.2);
+                  inset 0 1px 0 rgba($steel-hi, 0.3),
+                  inset 0 -1px 0 rgba($board-lo, 0.9),
+                  0 2px 0 rgba($steel-dk, 0.7),
+                  0 4px 0 rgba($board-lo, 0.95),
+                  0 7px 10px rgba(0, 0, 0, 0.45);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+                transition:
+                  background 0.2s ease,
+                  border-color 0.2s ease,
+                  color 0.2s ease,
+                  box-shadow 0.2s ease;
+
+                &::after {
+                  content: '';
+                  position: absolute;
+                  top: 0;
+                  left: 15%;
+                  right: 15%;
+                  height: 1px;
+                  background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba($steel-hi, 0.75),
+                    transparent
+                  );
+                  pointer-events: none;
+                }
 
                 &:hover {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(167, 139, 250, 0.16),
-                    rgba(139, 92, 246, 0.08)
-                  );
-                  border-color: rgba($peak-purple-light, 0.4);
-                  color: #d4c8f0;
+                  // 亮底深字：琥珀按钮配深色字，无位移
+                  border-color: $amber-hi;
+                  color: $board-lo;
+                  background: linear-gradient(180deg, $amber-hi, $amber-dk);
+                  box-shadow:
+                    inset 0 1px 0 rgba(#fff, 0.65),
+                    0 2px 0 rgba($amber-dk, 0.9),
+                    0 4px 0 rgba($board-lo, 0.95),
+                    0 8px 14px rgba(0, 0, 0, 0.5);
+                  text-shadow: none;
+                }
+
+                &:active {
+                  box-shadow:
+                    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+                    0 1px 0 rgba($board-lo, 0.95);
                 }
               }
             }
           }
 
-          .history-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            max-height: 38px;
+          // 搜索历史：默认一行，展开限三行后内部滚动
+          .stub-tags {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.5rem;
             overflow: hidden;
-            transition: max-height 0.3s ease;
             margin-top: 0.85rem;
 
+            // 给贴底台阶与投影留出绘制空间：
+            // overflow:hidden 只认 padding box，不留白的话立体底座会被直接裁平。
+            padding-bottom: 11px;
+
             &.expanded {
-              max-height: none;
+              max-height: 166px;
+              overflow-y: auto;
+              padding-right: 4px;
+
+              @include metal-scroll;
             }
 
-            .history-tag {
+            .stub-tag {
+              position: relative;
               display: inline-flex;
               align-items: center;
-              gap: 0.45rem;
-              padding: 0.45rem 0.6rem 0.45rem 0.7rem;
-              background: linear-gradient(
-                180deg,
-                rgba(72, 62, 100, 0.42),
-                rgba(36, 30, 56, 0.6) 82%,
-                rgba(26, 22, 42, 0.66)
-              );
-              border: 1px solid;
-              border-color: rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.04)
-                rgba(0, 0, 0, 0.44);
-              border-radius: 9px;
-              color: #c3bed6;
-              font-size: 0.95rem;
-              font-weight: 500;
+              gap: 0.4rem;
+              min-width: 0;
+              height: 41px;
+              padding: 0 0.6rem 0 0.5rem;
+              font-size: 1.06rem;
+              font-weight: 700;
+              font-family: inherit;
               cursor: pointer;
-              transition:
-                background 0.22s ease,
-                border-color 0.22s ease,
-                box-shadow 0.22s ease,
-                color 0.22s ease;
-              box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-                0 2px 4px rgba(0, 0, 0, 0.3),
-                0 3px 7px rgba(0, 0, 0, 0.2);
+              border: 1px solid rgba($steel, 0.8);
+              border-radius: 4px;
+              color: $ink;
+              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+              background:
+                // 顶面镜面高光
 
-              .tag-star {
-                width: 8px;
-                height: 8px;
-                flex-shrink: 0;
-                background: rgba(167, 139, 250, 0.35);
-                clip-path: polygon(
-                  50% 0%,
-                  61% 39%,
-                  100% 50%,
-                  61% 61%,
-                  50% 100%,
-                  39% 61%,
-                  0% 50%,
-                  39% 39%
+                linear-gradient(
+                  180deg,
+                  rgba(#fff, 0.11) 0%,
+                  rgba(#fff, 0.03) 26%,
+                  transparent 56%
+                ),
+                repeating-linear-gradient(
+                  90deg,
+                  rgba(#fff, 0.018) 0 1px,
+                  transparent 1px 3px
+                ),
+                linear-gradient(180deg, #3b434e 0%, #262c35 46%, #111519 100%);
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.48),
+                inset 0 -2px 0 rgba(#000, 0.7),
+                inset 2px 0 0 rgba(#fff, 0.05),
+                inset -2px 0 0 rgba(#000, 0.42),
+                0 1px 0 #5b6572,
+                0 2px 0 #2c323a,
+                0 3px 0 #1c2127,
+                0 4px 0 #0c0f12,
+                0 10px 14px rgba(0, 0, 0, 0.55);
+
+              // 顶部高光
+              &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 12%;
+                right: 12%;
+                height: 1px;
+                background: linear-gradient(
+                  90deg,
+                  transparent,
+                  rgba($steel-hi, 0.6),
+                  transparent
                 );
-                transition: all 0.25s ease;
+                pointer-events: none;
+              }
+
+              // 印章回到标签正中：关键词已靠左，短词不会与印章相撞
+              &::after {
+                left: 50%;
+                right: auto;
+                width: 30px;
+                height: 30px;
+                margin: -15px 0 0 -15px;
+                font-size: 1.1rem;
+              }
+
+              // 撕口齿孔
+              .stub-notch {
+                width: 10px;
+                height: 19px;
+                flex-shrink: 0;
+                background: radial-gradient(
+                    circle at 50% 0,
+                    $board 40%,
+                    transparent 42%
+                  )
+                  0 0 / 10px 6px repeat-y;
+                border-left: 2px solid rgba($amber, 0.75);
+                box-shadow: -2px 0 4px rgba(0, 0, 0, 0.45);
+                transition: border-color 0.25s ease;
               }
 
               .history-tag-text {
-                line-height: 1;
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+
+                // button 默认 text-align:center 会继承进 span，
+                // 短词被推到正中，与悬停印章、中部高光重叠；统一靠左贴身齿孔
+                text-align: left;
               }
 
               .history-remove {
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                width: 17px;
-                height: 17px;
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
                 border-radius: 50%;
-                background: rgba(255, 255, 255, 0.08);
-                color: #777;
-                font-size: 0.78rem;
+                color: $ink;
+                font-size: 1.02rem;
                 line-height: 1;
-                transition: all 0.2s ease;
+                transition:
+                  background 0.2s ease,
+                  color 0.2s ease,
+                  box-shadow 0.2s ease;
 
                 &:hover {
-                  background: rgba($peak-purple, 0.4);
+                  background: rgba($red, 0.92);
                   color: #fff;
+                  box-shadow: 0 0 0 2px rgba($red, 0.25);
                 }
               }
 
-              &:hover {
-                background: linear-gradient(
-                  180deg,
-                  rgba(139, 92, 246, 0.2),
-                  rgba(139, 92, 246, 0.09)
-                );
-                border-color: rgba($peak-purple-light, 0.5);
-                color: #fff;
+              // 抬起：底座变厚、投影加深，坐标不变
+              &:hover,
+              &.active {
+                border-color: rgba($amber, 0.9);
+                color: $amber-hi;
+                background:
+                  repeating-linear-gradient(
+                    90deg,
+                    rgba(#fff, 0.02) 0 1px,
+                    transparent 1px 3px
+                  ),
+                  linear-gradient(180deg, #4a4130, #201c15);
                 box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.16),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                  0 3px 10px rgba(0, 0, 0, 0.3),
-                  0 0 14px rgba($peak-purple, 0.16);
+                  inset 0 1px 0 rgba($steel-hi, 0.55),
+                  inset 0 -2px 0 rgba(#000, 0.68),
+                  inset 2px 0 0 rgba(#fff, 0.055),
+                  inset -2px 0 0 rgba(#000, 0.4),
+                  inset 0 0 14px rgba($amber, 0.14),
+                  0 1px 0 #6b7684,
+                  0 2px 0 #3a414b,
+                  0 3px 0 #292f36,
+                  0 4px 0 #191d22,
+                  0 5px 0 #0e1114,
+                  0 6px 0 #06080a,
+                  0 14px 18px rgba(0, 0, 0, 0.58),
+                  0 0 16px rgba($amber, 0.2);
+              }
 
-                .tag-star {
-                  background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
-                  transform: scale(1.35);
-                  filter: drop-shadow(0 0 4px rgba(#8b5cf6, 0.6));
-                }
+              &:hover .stub-notch {
+                border-color: $amber-hi;
               }
             }
           }
 
-          .recommend-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
+          // 热门搜索：便当格磁贴，默认一行、展开三行
+          .hot-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.6rem;
+            overflow: hidden;
+            margin-top: 0.85rem;
 
-            .recommend-item {
+            // 同 .stub-tags：留出磁贴的台阶与投影空间
+            padding-bottom: 11px;
+
+            &.expanded {
+              max-height: 168px;
+              overflow-y: auto;
+              padding-right: 4px;
+
+              @include metal-scroll;
+            }
+
+            .hot-tile {
+              position: relative;
               display: flex;
               align-items: center;
-              gap: 0.5rem;
-              padding: 0.5rem 0.85rem;
-              background: linear-gradient(
-                180deg,
-                rgba(72, 62, 100, 0.42),
-                rgba(36, 30, 56, 0.6) 82%,
-                rgba(26, 22, 42, 0.66)
-              );
-              border: 1px solid;
-              border-color: rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.04)
-                rgba(0, 0, 0, 0.44);
-              border-radius: 9px;
-              color: #c3bed6;
-              font-size: 0.95rem;
-              font-weight: 500;
+              gap: 0.45rem;
+              min-width: 0;
+              height: 50px;
+              padding: 0 0.55rem;
+              border-radius: 5px;
               cursor: pointer;
+              overflow: hidden;
+              border: 1px solid rgba($steel, 0.8);
+              background:
+                // 顶面镜面高光：上亮下隐，像一块有厚度的金属键帽
+
+                linear-gradient(
+                  180deg,
+                  rgba(#fff, 0.115) 0%,
+                  rgba(#fff, 0.032) 24%,
+                  transparent 52%
+                ),
+                repeating-linear-gradient(
+                  90deg,
+                  rgba(#fff, 0.02) 0 1px,
+                  transparent 1px 3px
+                ),
+                linear-gradient(180deg, #3c444f 0%, #272d36 46%, #12161b 100%);
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.5),
+                inset 0 -2px 0 rgba(#000, 0.72),
+                inset 2px 0 0 rgba(#fff, 0.055),
+                inset -2px 0 0 rgba(#000, 0.45),
+                // 侧壁：1px 倒角高光 + 向下迅速转暗的厚度
+                0 1px 0 #5b6572,
+                0 2px 0 #2c323a,
+                0 3px 0 #1d2228,
+                0 4px 0 #111519,
+                0 5px 0 #080b0d,
+                0 10px 15px rgba(0, 0, 0, 0.55);
               transition:
                 background 0.22s ease,
                 border-color 0.22s ease,
-                box-shadow 0.22s ease,
-                color 0.22s ease;
-              box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-                0 2px 4px rgba(0, 0, 0, 0.3),
-                0 3px 7px rgba(0, 0, 0, 0.2);
+                box-shadow 0.22s ease;
 
-              .hot-rank {
+              // 顶部琥珀反光：常态微亮、hover 点亮
+              &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 8%;
+                right: 8%;
+                height: 2px;
+                border-radius: 2px;
+                background: linear-gradient(
+                  90deg,
+                  transparent,
+                  $amber-hi,
+                  transparent
+                );
+                opacity: 0.28;
+                transition: opacity 0.22s ease;
+                pointer-events: none;
+              }
+
+              // 登机验讫章：hover 落下，盖在文字背后
+              &::after {
+                content: '✓';
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 40px;
+                height: 40px;
+                margin: -20px 0 0 -20px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                width: 22px;
-                height: 22px;
-                flex-shrink: 0;
-                border-radius: 7px;
-                font-size: 0.74rem;
-                font-weight: 700;
-                color: #c4b5fd;
-                background: linear-gradient(
-                  180deg,
-                  rgba(255, 255, 255, 0.08),
-                  rgba(255, 255, 255, 0.03)
-                );
-                border: 1px solid rgba(196, 181, 253, 0.22);
+                border: 2px solid rgba($amber, 0.9);
+                border-radius: 50%;
                 box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                  0 1px 3px rgba(0, 0, 0, 0.25);
-                transition: all 0.22s ease;
+                  inset 0 0 0 2px rgba($amber, 0.32),
+                  0 0 12px rgba($amber, 0.35);
+                color: $amber-hi;
+                font-size: 1.35rem;
+                font-weight: 900;
+                line-height: 1;
+                text-shadow: 0 0 8px rgba($amber, 0.6);
+                opacity: 0;
+                transform: scale(1.9) rotate(-22deg);
+                pointer-events: none;
+                z-index: 1;
+              }
 
+              // 磁贴内容压在印章之上
+              .tile-index,
+              .tile-text,
+              .tile-arrow {
+                position: relative;
+                z-index: 2;
+              }
+
+              .tile-index {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                flex-shrink: 0;
+
+                @include dot-matrix;
+
+                font-size: 0.78rem;
+                font-weight: 800;
+                color: $ink;
+                border: 1px solid rgba($steel, 0.85);
+                border-radius: 3px;
+                background:
+                  linear-gradient(
+                    180deg,
+                    rgba(#fff, 0.26),
+                    rgba(#fff, 0.04) 44%,
+                    transparent 62%
+                  ),
+                  linear-gradient(180deg, $steel-dk, $board-lo);
+                box-shadow:
+                  inset 0 1px 0 rgba($steel-hi, 0.55),
+                  inset 0 -2px 3px rgba(#000, 0.7),
+                  0 1px 0 #59626e,
+                  0 2px 0 #14181d;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+
+                // 第一名：亮底深字
                 &.top {
-                  background: linear-gradient(160deg, #c4b5fd, #8b5cf6);
-                  border-color: rgba(196, 181, 253, 0.7);
-                  color: #1e1b4b;
+                  color: $board-lo;
+                  border-color: $amber-hi;
+                  background:
+                    linear-gradient(
+                      180deg,
+                      rgba(#fff, 0.5),
+                      rgba(#fff, 0.08) 46%,
+                      transparent 66%
+                    ),
+                    linear-gradient(180deg, $amber-hi, $amber-dk);
                   box-shadow:
-                    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-                    0 0 10px rgba(#8b5cf6, 0.4);
+                    inset 0 1px 0 rgba(#fff, 0.75),
+                    inset 0 -2px 3px rgba(#7a5512, 0.55),
+                    0 1px 0 #6d4d14,
+                    0 2px 0 #241c10;
+                  text-shadow: none;
                 }
               }
 
-              &:hover {
-                background: linear-gradient(
-                  180deg,
-                  rgba(139, 92, 246, 0.2),
-                  rgba(139, 92, 246, 0.09)
-                );
-                border-color: rgba($peak-purple-light, 0.5);
-                color: #fff;
+              .tile-text {
+                flex: 1;
+                min-width: 0;
+
+                // 文字靠左，把正中让给验讫章装饰，二者不再重叠
+                text-align: left;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-size: 1.08rem;
+                font-weight: 700;
+                color: $ink;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+                transition: color 0.22s ease;
+              }
+
+              .tile-arrow {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
+                border-radius: 3px;
+                font-size: 0.92rem;
+                color: rgba($steel-hi, 0.9);
+
+                // 键帽上的凹槽：与磁贴的凸起形成一凹一凸
+                background: linear-gradient(180deg, #1b2027, #0b0e12);
                 box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.16),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                  0 3px 10px rgba(0, 0, 0, 0.3),
-                  0 0 14px rgba($peak-purple, 0.16);
+                  inset 0 1px 2px rgba(#000, 0.85),
+                  inset 0 -1px 0 rgba($steel-hi, 0.14),
+                  0 1px 0 rgba($steel-hi, 0.1);
+                transition:
+                  color 0.22s ease,
+                  transform 0.22s ease;
+              }
 
-                .hot-rank {
-                  border-color: rgba(196, 181, 253, 0.45);
-                  color: #c4b5fd;
+              // 抬起：底座加厚、投影加深，按钮坐标不变
+              &:hover {
+                border-color: rgba($amber, 0.95);
+                background:
+                  linear-gradient(
+                    180deg,
+                    rgba($amber-hi, 0.17) 0%,
+                    rgba($amber, 0.05) 30%,
+                    transparent 56%
+                  ),
+                  repeating-linear-gradient(
+                    90deg,
+                    rgba(#fff, 0.02) 0 1px,
+                    transparent 1px 3px
+                  ),
+                  linear-gradient(180deg, #4d4634 0%, #2b2418 48%, #17130d 100%);
+                box-shadow:
+                  inset 0 1px 0 rgba($steel-hi, 0.55),
+                  inset 0 -2px 0 rgba(#000, 0.7),
+                  inset 2px 0 0 rgba(#fff, 0.06),
+                  inset -2px 0 0 rgba(#000, 0.42),
+                  inset 0 0 16px rgba($amber, 0.14),
+                  0 1px 0 #6b7684,
+                  0 2px 0 #3a414b,
+                  0 3px 0 #292f36,
+                  0 4px 0 #191d22,
+                  0 5px 0 #0e1114,
+                  0 6px 0 #06080a,
+                  0 14px 19px rgba(0, 0, 0, 0.58),
+                  0 0 18px rgba($amber, 0.22);
 
-                  &.top {
-                    color: #1e1b4b;
-                    box-shadow:
-                      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-                      0 0 14px rgba(#8b5cf6, 0.55);
-                  }
+                &::before {
+                  opacity: 1;
+                }
+
+                &::after {
+                  opacity: 0.6;
+                  transform: scale(1) rotate(-10deg);
+                  animation: stampDown 0.44s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+                }
+
+                .tile-index:not(.top) {
+                  border-color: rgba($amber, 0.7);
+                  color: $amber-hi;
+                }
+
+                .tile-text {
+                  color: $amber-hi;
+                }
+
+                .tile-arrow {
+                  color: $board-lo;
+                  background: linear-gradient(180deg, $amber-hi, $amber-dk);
+                  box-shadow:
+                    inset 0 1px 0 rgba(#fff, 0.5),
+                    0 1px 0 rgba($board-lo, 0.9);
+                  transform: translate(2px, -2px);
                 }
               }
             }
           }
 
-          .suggestion-list {
+          // 航班列表（搜索建议）
+          .flight-list {
             display: flex;
             flex-direction: column;
             gap: 0.4rem;
 
-            .suggestion-item {
+            .flight-row {
               display: flex;
               align-items: center;
-              gap: 0.6rem;
-              padding: 0.55rem 0.85rem;
-              background: linear-gradient(
-                180deg,
-                rgba(72, 62, 100, 0.42),
-                rgba(36, 30, 56, 0.6) 82%,
-                rgba(26, 22, 42, 0.66)
-              );
-              border: 1px solid;
-              border-color: rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.04)
-                rgba(0, 0, 0, 0.44);
-              border-radius: 9px;
-              color: #c3bed6;
-              font-size: 0.95rem;
-              font-weight: 500;
+              gap: 0.7rem;
+              padding: 0.58rem 0.8rem 0.58rem 0.95rem;
+              font-size: 1.1rem;
+              font-weight: 600;
               cursor: pointer;
-              transition:
-                background 0.22s ease,
-                border-color 0.22s ease,
-                box-shadow 0.22s ease,
-                color 0.22s ease;
+              border: 1px solid rgba($steel, 0.65);
+              border-radius: 5px;
+              background:
+                linear-gradient(
+                  180deg,
+                  rgba(#fff, 0.1) 0%,
+                  rgba(#fff, 0.028) 26%,
+                  transparent 56%
+                ),
+                repeating-linear-gradient(
+                  90deg,
+                  rgba(#fff, 0.018) 0 1px,
+                  transparent 1px 3px
+                ),
+                linear-gradient(180deg, #39414c 0%, #242a33 48%, #10141a 100%);
               box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-                0 2px 4px rgba(0, 0, 0, 0.3),
-                0 3px 7px rgba(0, 0, 0, 0.2);
+                inset 0 1px 0 rgba($steel-hi, 0.46),
+                inset 0 -2px 0 rgba(#000, 0.7),
+                inset 2px 0 0 rgba(#fff, 0.05),
+                inset -2px 0 0 rgba(#000, 0.42),
+                0 1px 0 #5b6572,
+                0 2px 0 #2c323a,
+                0 3px 0 #1c2127,
+                0 4px 0 #121619,
+                0 5px 0 #080b0d,
+                0 10px 14px rgba(0, 0, 0, 0.55);
 
-              .sug-dot {
-                width: 8px;
-                height: 8px;
-                flex-shrink: 0;
-                background: rgba(167, 139, 250, 0.4);
-                clip-path: polygon(
-                  50% 0%,
-                  61% 39%,
-                  100% 50%,
-                  61% 61%,
-                  50% 100%,
-                  39% 61%,
-                  0% 50%,
-                  39% 39%
+              // 左侧强调条：hover 时由中心向两端生长点亮
+              &::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 5px;
+                bottom: 5px;
+                width: 3px;
+                border-radius: 0 2px 2px 0;
+                background: linear-gradient(
+                  180deg,
+                  $amber-hi,
+                  $amber,
+                  $amber-dk
                 );
-                transition:
-                  background 0.25s ease,
-                  filter 0.25s ease,
-                  transform 0.25s ease;
+                box-shadow: 0 0 9px rgba($amber, 0.75);
+                transform: scaleY(0);
+                transform-origin: center;
+                transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+              }
+
+              .flight-no,
+              .flight-gate {
+                @include dot-matrix;
+
+                font-size: 0.88rem;
+                font-weight: 800;
+                flex-shrink: 0;
+                padding: 0.18rem 0.4rem;
+                border-radius: 3px;
+              }
+
+              // 琥珀底深字
+              .flight-no {
+                color: $board-lo;
+                background: linear-gradient(180deg, $amber-hi, $amber-dk);
+                border: 1px solid $amber-dk;
+                box-shadow:
+                  inset 0 1px 0 rgba(#fff, 0.6),
+                  0 2px 0 rgba($amber-dk, 0.9);
+              }
+
+              // 深底亮字
+              .flight-gate {
+                color: $ink;
+                background: linear-gradient(180deg, #343b45, $board-lo);
+                border: 1px solid rgba($steel, 0.8);
+                box-shadow:
+                  inset 0 1px 0 rgba($steel-hi, 0.3),
+                  0 2px 0 rgba($board-lo, 0.95);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
               }
 
               .sug-text {
@@ -807,49 +1390,188 @@ $peak-gold-pale: #fffbeb;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
               }
 
               .sug-match {
-                color: transparent;
-                background: linear-gradient(120deg, #c4b5fd, #c4b5fd);
-                -webkit-background-clip: text;
-                background-clip: text;
-                font-weight: 700;
-                filter: drop-shadow(0 0 4px rgba(196, 181, 253, 0.4));
-              }
-
-              .sug-enter {
-                flex-shrink: 0;
-                font-size: 0.85rem;
-                color: rgba(167, 139, 250, 0.4);
-                font-family: ui-monospace, 'SF Mono', monospace;
-                transition: color 0.22s ease;
-              }
-
-              &:hover {
+                color: $amber-hi;
+                font-weight: 800;
                 background: linear-gradient(
-                  180deg,
-                  rgba(139, 92, 246, 0.2),
-                  rgba(139, 92, 246, 0.09)
+                  transparent 62%,
+                  rgba($amber, 0.3) 62%
                 );
-                border-color: rgba($peak-purple-light, 0.5);
-                color: #fff;
-                box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.16),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                  0 3px 10px rgba(0, 0, 0, 0.3),
-                  0 0 14px rgba($peak-purple, 0.16);
-
-                .sug-dot {
-                  background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
-                  transform: scale(1.3) rotate(45deg);
-                  filter: drop-shadow(0 0 4px rgba(#8b5cf6, 0.6));
-                }
-
-                .sug-enter {
-                  color: rgba(196, 181, 253, 0.85);
-                }
               }
+
+              // 命中字段徽标：告诉用户这条建议是因为地点/标签/作者命中的
+              .sug-field {
+                @include dot-matrix;
+
+                flex-shrink: 0;
+                padding: 0.12rem 0.34rem;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.04em;
+                color: $amber;
+                border: 1px solid rgba($amber, 0.5);
+                border-radius: 3px;
+                background: rgba($amber, 0.1);
+                box-shadow: inset 0 1px 0 rgba($amber-hi, 0.16);
+              }
+
+              // 抬起：加厚底座 + 环境光，坐标不变
+              &:hover,
+              &.active {
+                border-color: rgba($amber, 0.9);
+                color: $amber-hi;
+                background:
+                  linear-gradient(
+                    180deg,
+                    rgba($amber-hi, 0.17) 0%,
+                    rgba($amber, 0.05) 30%,
+                    transparent 56%
+                  ),
+                  repeating-linear-gradient(
+                    90deg,
+                    rgba(#fff, 0.02) 0 1px,
+                    transparent 1px 3px
+                  ),
+                  linear-gradient(180deg, #4a4331 0%, #2a2317 48%, #16120c 100%);
+                box-shadow:
+                  inset 0 1px 0 rgba($steel-hi, 0.52),
+                  inset 0 -2px 0 rgba(#000, 0.68),
+                  inset 2px 0 0 rgba(#fff, 0.06),
+                  inset -2px 0 0 rgba(#000, 0.4),
+                  inset 0 0 16px rgba($amber, 0.13),
+                  0 1px 0 #6b7684,
+                  0 2px 0 #3a414b,
+                  0 3px 0 #292f36,
+                  0 4px 0 #191d22,
+                  0 5px 0 #0e1114,
+                  0 6px 0 #06080a,
+                  0 14px 19px rgba(0, 0, 0, 0.58),
+                  0 0 18px rgba($amber, 0.2);
+              }
+
+              &:hover::before,
+              &.active::before {
+                transform: scaleY(1);
+              }
+
+              &:hover .flight-no,
+              &.active .flight-no {
+                border-color: $amber-hi;
+                color: $board-lo;
+              }
+            }
+          }
+        }
+
+        // 底部操作条：查看全部结果 / 去全站搜索
+        // 贴住内屏底部，长列表滚动时始终可见
+        .panel-footer {
+          position: sticky;
+
+          // 内屏底部有 1.2rem 内边距，sticky 贴到 -1.2rem 才能贴齐屏幕下沿
+          bottom: -1.2rem;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.6rem;
+
+          // 只做水平通铺：垂直方向改由 bottom 负值抵消内边距，
+          // 否则负 margin-box 会被滚动容器裁掉，底下漏出被遮住的列表行
+          margin: 0 -1.2rem;
+          padding: 0.7rem 1.2rem 0.85rem;
+
+          // 必须完全不透明：半透明渐变会让下方列表行透出来
+          background: $board-lo;
+          box-shadow:
+            0 -1px 0 rgba($steel-hi, 0.14),
+            0 -12px 16px rgba(0, 0, 0, 0.55);
+
+          .footer-commit {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-width: 0;
+            padding: 0.42rem 0.72rem;
+            border-radius: 4px;
+            cursor: pointer;
+            color: $ink;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid rgba($amber, 0.55);
+            background: linear-gradient(180deg, #3b424c, #191d23);
+            box-shadow:
+              inset 0 1px 0 rgba($steel-hi, 0.3),
+              0 2px 0 rgba($board-lo, 0.95);
+            transition:
+              background 0.2s ease,
+              color 0.2s ease,
+              border-color 0.2s ease;
+
+            b {
+              color: $amber-hi;
+              font-weight: 800;
+            }
+
+            &:hover {
+              color: $board-lo;
+              border-color: $amber-hi;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+
+              b {
+                color: $board-lo;
+              }
+            }
+          }
+
+          .footer-link {
+            flex-shrink: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: $amber;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+            transition: color 0.2s ease;
+
+            &:hover {
+              color: $amber-hi;
+            }
+          }
+
+          .footer-key {
+            @include dot-matrix;
+
+            font-size: 0.85rem;
+            opacity: 0.75;
+          }
+
+          @media (max-width: 560px) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.45rem;
+
+            .footer-link {
+              text-align: center;
+            }
+          }
+        }
+
+        // 窄屏：四列会把标签挤成「单字 + 省略号」，放宽到两列
+        @media (max-width: 720px) {
+          .info-board-inner {
+            .stub-tags,
+            .hot-grid {
+              grid-template-columns: repeat(2, minmax(0, 1fr));
             }
           }
         }
@@ -857,909 +1579,1465 @@ $peak-gold-pale: #fffbeb;
     }
   }
 
+  // === 标题区：标题铭牌 + 分类翻牌（移到观测结果下方）===
   .result-header-section {
-    display: flex;
-    justify-content: space-between;
+    // grid 三块：标题左上 / 分类右上 / 排序整行靠右，杜绝 flex 溢出
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: center;
-    padding: 1.1rem 2rem;
+    gap: 0.6rem 1rem;
+    padding: 0.9rem 2rem 1.1rem;
     position: relative;
 
-    @media (max-width: 900px) {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
+    @media (max-width: 1100px) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 0.7rem;
     }
 
     .header-info {
-      .peak-title {
-        display: flex;
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+
+      // 标题铭牌：登山行李牌（皮革挂绳 / 铜气眼 / 粒面皮革 / 邮戳存根）
+      .title-plate {
+        position: relative;
+        display: inline-flex;
         align-items: center;
-        gap: 0.7rem;
+        gap: 0.85rem;
+        padding: 0.46rem 0.9rem 0.62rem 2.05rem;
+        border-radius: 18px 6px 6px 18px;
+        border: 1px solid rgba(#1b140b, 0.9);
+        isolation: isolate;
 
-        .peak-badge {
-          width: 40px;
-          height: 30px;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.45));
+        // 粒面皮革：顶沿硬倒角 + 左上暖光 + 右下压暗 + 皮纹噪点 + 经纬织纹
+        background-image:
+          linear-gradient(
+            180deg,
+            rgba(#fff, 0.13) 0 1px,
+            rgba(#000, 0.55) 1px 2px,
+            transparent 2px
+          ),
+          radial-gradient(
+            ellipse 125% 170% at 22% -72%,
+            rgba($amber, 0.3),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 95% 130% at 104% 132%,
+            rgba(#000, 0.52),
+            transparent 68%
+          ),
+          linear-gradient(
+            118deg,
+            rgba(#fff, 0.07) 0%,
+            transparent 40%,
+            transparent 68%,
+            rgba(#000, 0.22) 100%
+          ),
+          radial-gradient(
+            ellipse 46% 95% at 17% 8%,
+            rgba(#fff, 0.07),
+            transparent 72%
+          ),
+          radial-gradient(
+            ellipse 42% 85% at 63% -6%,
+            rgba(#fff, 0.05),
+            transparent 72%
+          ),
+          radial-gradient(
+            ellipse 52% 95% at 92% 66%,
+            rgba(#000, 0.2),
+            transparent 72%
+          ),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0 0 0 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+          repeating-linear-gradient(
+            96deg,
+            rgba(#fff, 0.03) 0 1px,
+            transparent 1px 6px
+          ),
+          repeating-linear-gradient(
+            6deg,
+            rgba(#000, 0.13) 0 1px,
+            transparent 1px 5px
+          ),
+          linear-gradient(
+            176deg,
+            #453c2d 0%,
+            #2f281a 44%,
+            #19140d 80%,
+            #100c07 100%
+          );
+        background-color: #201a11;
+        box-shadow:
+          inset 0 1px 0 rgba($amber-hi, 0.32),
+          inset 0 3px 3px rgba(#fff, 0.07),
+          inset 0 -1px 0 rgba($amber-hi, 0.1),
+          inset 0 -2px 0 rgba(#000, 0.55),
+          inset 0 -8px 14px rgba(#000, 0.38),
+          inset 0 0 0 1px rgba($amber-hi, 0.12),
+          inset 0 0 34px rgba(#000, 0.3),
+          0 0 0 1px rgba(#0b0805, 0.95),
+          0 2px 0 #372f1e,
+          0 4px 0 #281f13,
+          0 6px 0 #191209,
+          0 8px 0 #0e0a06,
+          0 10px 14px -2px rgba(0, 0, 0, 0.6),
+          6px 20px 34px rgba(0, 0, 0, 0.55);
 
-          svg {
-            width: 100%;
-            height: 100%;
-            overflow: visible;
+        // 顶部倒角：布面上沿受光
+        &::before {
+          content: '';
+          position: absolute;
+          top: 1px;
+          left: 3px;
+          right: 3px;
+          height: 42%;
+          border-radius: 16px 5px 40% 40%;
+          background: linear-gradient(
+            180deg,
+            rgba($amber-hi, 0.15),
+            transparent 76%
+          );
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        // 缝线折边：车缝线压在皮革上，带 1px 落影
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 4px;
+          border-radius: 14px 3px 3px 14px;
+          border: 1px dashed rgba($amber, 0.22);
+          box-shadow: inset 0 0 0 1px rgba(#000, 0.32);
+          filter: drop-shadow(0 1px 0 rgba(#000, 0.5));
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        // 皮革挂绳：从牌面左侧穿出，压进铜气眼
+        .tag-strap {
+          position: absolute;
+          left: -29px;
+          top: 50%;
+          width: 47px;
+          height: 15px;
+          transform: translateY(-50%) rotate(-3deg);
+          border-radius: 8px 3px 3px 8px;
+          background:
+            linear-gradient(
+              180deg,
+              rgba(#fff, 0.18) 0 1px,
+              transparent 1px 3px,
+              rgba(#000, 0.35) 3px 4px,
+              transparent 4px
+            ),
+            repeating-linear-gradient(
+              90deg,
+              rgba(#000, 0.14) 0 1px,
+              transparent 1px 5px
+            ),
+            linear-gradient(180deg, #4d3a26 0%, #33261a 55%, #1e150d 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(#fff, 0.22),
+            inset 0 -2px 0 rgba(#000, 0.6),
+            0 1px 0 #150f08,
+            0 2px 0 #0e0a05,
+            0 3px 5px rgba(0, 0, 0, 0.55);
+          z-index: 1;
+
+          // 皮带尾端扣孔
+          &::after {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            transform: translateY(-50%);
+            border-radius: 50%;
+            background: #0b0804;
+            box-shadow:
+              inset 0 1px 2px rgba(#000, 0.9),
+              0 0 0 1px rgba(#fff, 0.1);
           }
         }
 
-        h2 {
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: #fff;
-          margin: 0;
-          letter-spacing: 0.02em;
-          text-shadow:
-            0 2px 10px rgba(0, 0, 0, 0.4),
-            0 0 22px rgba(139, 92, 246, 0.25);
+        // 铜气眼：车削黄铜环，内孔透出皮绳，孔沿压出阴影
+        .tag-eyelet {
+          position: absolute;
+          left: 3px;
+          top: 50%;
+          width: 18px;
+          height: 18px;
+          transform: translateY(-50%);
+          border-radius: 50%;
+          background:
+            radial-gradient(
+              circle at 50% 50%,
+              #0c0904 0 28%,
+              rgba(#2a2011, 0.95) 29% 36%,
+              transparent 37%
+            ),
+            conic-gradient(
+              from 200deg,
+              #6d4a12,
+              #ffe3a8,
+              #d69a34,
+              #8a5f18,
+              #ffd98a,
+              #b8811f,
+              #6b4a12,
+              #ffe6ad,
+              #6d4a12
+            );
+          box-shadow:
+            inset 0 1px 1px rgba(#fff, 0.35),
+            inset 0 -1px 2px rgba(#000, 0.55),
+            0 0 0 1px rgba(#3a2a12, 0.75),
+            0 1px 2px rgba(#000, 0.9),
+            0 2px 5px rgba(#000, 0.5);
+          z-index: 4;
+
+          // 皮革被气眼压出的凹痕
+          &::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            box-shadow:
+              0 1px 2px rgba(#000, 0.55),
+              inset 0 -1px 1px rgba(#000, 0.45);
+            pointer-events: none;
+          }
+        }
+
+        // 刺绣山形布章：圆布片 + 缝线环，微微歪斜
+        .peak-badge {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          flex-shrink: 0;
+          border-radius: 50%;
+          background:
+            radial-gradient(
+              circle at 50% 26%,
+              rgba($amber, 0.26),
+              transparent 60%
+            ),
+            repeating-radial-gradient(
+              circle at 50% 50%,
+              rgba(#fff, 0.03) 0 1px,
+              transparent 1px 3px
+            ),
+            radial-gradient(circle at 50% 46%, #2d2718 0 58%, #1a150c 100%);
+          box-shadow:
+            inset 0 0 0 1px rgba($amber, 0.42),
+            inset 0 2px 6px rgba(0, 0, 0, 0.62),
+            inset 0 -2px 4px rgba(#000, 0.5),
+            0 0 0 1px rgba(#000, 0.5),
+            0 3px 7px rgba(0, 0, 0, 0.6);
+          filter: drop-shadow(0 1px 1px rgba(#000, 0.5));
+          transform: rotate(-5deg);
+          z-index: 2;
+
+          // 布章缝线
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            border: 1px dashed rgba($amber-hi, 0.62);
+            opacity: 0.9;
+          }
+
+          // 线面受光：布章顶部微微鼓起的反光
+          &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(
+              circle at 32% 22%,
+              rgba(#fff, 0.16),
+              transparent 46%
+            );
+            pointer-events: none;
+          }
+
+          svg {
+            width: 86%;
+            height: 86%;
+            overflow: visible;
+            filter: drop-shadow(0 1px 2px rgba(#000, 0.85));
+          }
+        }
+
+        .plate-body {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 0.12rem;
+          min-width: 0;
+          z-index: 2;
+
+          h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            background: linear-gradient(
+              180deg,
+              $amber-hi,
+              $amber 55%,
+              $amber-dk
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 1px rgba(#000, 0.6));
+          }
+
+          .result-count {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #ded2ba;
+            white-space: nowrap;
+            text-shadow:
+              0 1px 3px rgba(#000, 0.85),
+              0 0 8px rgba(#000, 0.5);
+
+            .board-dot {
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background: $red;
+              box-shadow:
+                0 0 0 2px rgba($red, 0.25),
+                0 0 9px rgba($red, 0.85);
+              animation: boardBlink 2s ease-in-out infinite;
+              flex-shrink: 0;
+            }
+
+            // 数字徽章：亮底深字，唯一的数量信息出口
+            .count-value {
+              padding: 0.08rem 0.38rem;
+              border-radius: 3px;
+
+              @include dot-matrix;
+
+              font-size: 0.86rem;
+              font-weight: 800;
+              color: #221c12;
+              background: linear-gradient(180deg, #f8eed6, #ddcaa4);
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.8),
+                inset 0 -1px 0 rgba(#8a7346, 0.6),
+                0 1px 2px rgba(0, 0, 0, 0.55);
+            }
+
+            // 检索生效标记：提醒用户当前列表是筛过的，不是全量
+            .count-filtered {
+              padding: 0.08rem 0.34rem;
+              border-radius: 3px;
+
+              @include dot-matrix;
+
+              font-size: 0.68rem;
+              font-weight: 800;
+              letter-spacing: 0.06em;
+              color: $board-lo;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.6),
+                0 1px 2px rgba(0, 0, 0, 0.5);
+            }
+          }
+        }
+
+        // 存根：贴在皮革上的纸质签条（撕口虚线 + 邮戳 + 编号）
+        .tag-stub {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 1px;
+          flex-shrink: 0;
+          margin-left: 0.7rem;
+          padding: 6px 6px 5px;
+          border-radius: 2px;
+          background:
+            linear-gradient(180deg, rgba(#fff, 0.7) 0 1px, transparent 1px),
+            repeating-linear-gradient(
+              0deg,
+              rgba(#8a7346, 0.06) 0 1px,
+              transparent 1px 3px
+            ),
+            linear-gradient(180deg, #f8efdb, #ddcbab);
+          box-shadow:
+            inset 0 -1px 0 rgba(#8a7346, 0.55),
+            inset 0 1px 0 rgba(#fff, 0.7),
+            0 1px 2px rgba(0, 0, 0, 0.55),
+            1px 3px 6px rgba(0, 0, 0, 0.4);
+          transform: rotate(-1.6deg);
+          z-index: 2;
+
+          // 右上角翘边：露出纸背，斜边压一道影
+          &::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 11px;
+            height: 11px;
+            background: linear-gradient(
+              225deg,
+              #cdb489 0 42%,
+              #fffdf6 42% 100%
+            );
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            filter: drop-shadow(-1px 1px 2px rgba(#000, 0.5));
+            z-index: 3;
+          }
+
+          // 撕口虚线：预留在皮革上，签条从虚线处被撕下
+          &::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: -6px;
+            bottom: -6px;
+            border-left: 1px dashed rgba($amber-hi, 0.3);
+          }
+
+          // 圆形邮戳：双圈 + 小飞机 + 底线，印泥压进纸面
+          .stub-stamp {
+            width: 36px;
+            height: 36px;
+            color: #8f3323;
+            opacity: 0.9;
+            mix-blend-mode: multiply;
+          }
+
+          .stub-serial {
+            @include dot-matrix;
+
+            margin-top: -1px;
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #7b6544;
+          }
         }
       }
 
-      .result-count {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.88rem;
-        color: #8d87a3;
-        margin: 0.3rem 0 0 1.1rem;
-        letter-spacing: 0.03em;
+      // === 机械翻牌组（全部 / 图片 / 视频）===
+      // 作为 grid 第二列第一行，与标题同行但独立靠右
+      @at-root .filter-header .result-header-section {
+        .flap-bank {
+          grid-column: 2;
+          grid-row: 1;
+          justify-self: end;
+          display: flex;
 
-        .alt-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: $peak-cyan;
-          box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
-          animation: altBreath 2.6s ease-in-out infinite;
-          flex-shrink: 0;
+          @media (max-width: 1100px) {
+            grid-column: 1;
+            grid-row: 2;
+          }
+
+          gap: 6px;
+          padding: 7px 9px 6px;
+          border-radius: 7px;
+
+          // 登机口指示牌外壳：黄铜压边 + 顶面受光 + 左右侧壁 + 深槽
+          position: relative;
+          background:
+            linear-gradient(
+              180deg,
+              rgba($steel-hi, 0.3) 0 1px,
+              rgba(#000, 0.5) 1px 2px,
+              transparent 2px
+            ),
+            linear-gradient(
+              180deg,
+              rgba($amber-hi, 0.9) 0 1px,
+              rgba($amber, 0.95) 1px 2px,
+              rgba($amber-dk, 0.85) 2px 3px,
+              transparent 3px
+            ),
+            radial-gradient(
+              ellipse at 50% -55%,
+              rgba($steel-hi, 0.14),
+              transparent 60%
+            ),
+            linear-gradient(
+              90deg,
+              rgba($steel-hi, 0.12),
+              transparent 6%,
+              transparent 94%,
+              rgba(#000, 0.4)
+            ),
+            repeating-linear-gradient(
+              90deg,
+              rgba(#fff, 0.025) 0 1px,
+              transparent 1px 3px
+            ),
+            linear-gradient(180deg, rgba($steel, 0.58), rgba($board-lo, 0.94));
+          border: 1px solid rgba($steel, 0.95);
+          box-shadow:
+            inset 0 2px 7px rgba(0, 0, 0, 0.62),
+            inset 0 1px 0 rgba($steel-hi, 0.42),
+            inset 0 -2px 0 rgba(#000, 0.45),
+            0 1px 0 #4b525c,
+            0 2px 0 #383e47,
+            0 3px 0 #2b3038,
+            0 4px 0 #20242a,
+            0 5px 0 #171a1e,
+            0 6px 0 #0f1215,
+            0 4px 9px rgba(0, 0, 0, 0.45),
+            0 15px 26px rgba(0, 0, 0, 0.55);
+          perspective: 500px;
+
+          // 顶部倒角：外壳上沿受光
+          &::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            right: 2px;
+            height: 45%;
+            border-radius: 6px 6px 50% 50%;
+            background: linear-gradient(
+              180deg,
+              rgba(#fff, 0.13),
+              transparent 80%
+            );
+            pointer-events: none;
+            z-index: 1;
+          }
+
+          // 内层面板折边：外壳 → 面板 → 凹槽三层厚度
+          &::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 6px;
+            border: 1px solid rgba(#fff, 0.05);
+            box-shadow:
+              inset 0 1px 0 rgba(#fff, 0.12),
+              inset 0 -1px 0 rgba(#000, 0.5);
+            pointer-events: none;
+            z-index: 1;
+          }
+
+          .flap-unit {
+            position: relative;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+
+            // icon 容器与文字左右间距拉大，各自成块、边界分明
+            gap: 12px;
+            padding: 4px 13px 4px 4px;
+
+            // 每个分类项自带边框与厚度，文字被囊括进同一块金属牌
+            border: 1px solid rgba($steel, 0.7);
+            border-radius: 5px;
+            overflow: hidden;
+            background:
+              repeating-linear-gradient(
+                90deg,
+                rgba(#fff, 0.02) 0 1px,
+                transparent 1px 4px
+              ),
+              linear-gradient(180deg, #3a414b, #171b21);
+            box-shadow:
+              inset 0 1px 0 rgba($steel-hi, 0.32),
+              inset 0 -1px 0 rgba($board-lo, 0.9),
+              0 2px 0 rgba($steel-dk, 0.65),
+              0 4px 0 rgba($board-lo, 0.95),
+              0 8px 12px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition:
+              background 0.25s ease,
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+
+            // 顶部两颗铆钉：强化「旅游物品 / 指示牌」装配感
+            &::before {
+              content: '';
+              position: absolute;
+              top: 3px;
+              left: 6px;
+              right: 6px;
+              height: 3px;
+              background:
+                radial-gradient(
+                  circle at 2px 50%,
+                  $steel-hi 0 1.5px,
+                  transparent 2px
+                ),
+                radial-gradient(
+                  circle at calc(100% - 2px) 50%,
+                  $steel-hi 0 1.5px,
+                  transparent 2px
+                );
+              opacity: 0.55;
+              pointer-events: none;
+              z-index: 4;
+            }
+
+            // 摄影取景框角标：四角 L 形，hover 收拢锁定。
+            // 独立伪元素，active 态不碰它，因此 hover 可叠加在自然态与 active 态之上。
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              border-radius: 5px;
+              pointer-events: none;
+              z-index: 6;
+              opacity: 0;
+              transform: scale(1.08);
+              background:
+                linear-gradient($amber-hi, $amber-hi) left 3px top 3px / 10px
+                  2px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) left 3px top 3px / 2px
+                  10px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) right 3px top 3px / 10px
+                  2px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) right 3px top 3px / 2px
+                  10px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) left 3px bottom 3px / 10px
+                  2px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) left 3px bottom 3px / 2px
+                  10px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) right 3px bottom 3px /
+                  10px 2px no-repeat,
+                linear-gradient($amber-hi, $amber-hi) right 3px bottom 3px / 2px
+                  10px no-repeat;
+              transition:
+                opacity 0.2s ease,
+                transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            }
+
+            .flap-tile {
+              position: relative;
+              display: block;
+              width: 34px;
+              height: 34px;
+              flex-shrink: 0;
+              border-radius: 4px;
+              padding: 2px;
+              background: linear-gradient(180deg, #4b535e, #1c2026);
+              border: 1px solid rgba($steel, 0.95);
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.45),
+                inset 0 -1px 0 rgba($board-lo, 0.9),
+                0 3px 0 rgba($steel-dk, 0.75),
+                0 5px 0 rgba($board-lo, 0.95),
+                0 8px 12px rgba(0, 0, 0, 0.55);
+
+              // 透视下移到牌片本身，让半片掀起的 rotateX 有近大远小的真实立体感
+              perspective: 150px;
+              transition:
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+
+              // 侧面金属厚度
+              &::before {
+                content: '';
+                position: absolute;
+                top: 3px;
+                bottom: -1px;
+                right: -2px;
+                width: 3px;
+                border-radius: 0 3px 3px 0;
+                background: linear-gradient(90deg, $steel-dk, $board-lo);
+                box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+              }
+
+              .flap-face {
+                position: relative;
+                display: block;
+                width: 100%;
+                height: 100%;
+                border-radius: 3px;
+                transform-style: preserve-3d;
+
+                // 翻牌内腔：上片掀起时露出的暗色背板 + 水平中轴
+                background: linear-gradient(180deg, #0b0d11, #171b21);
+                box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+
+                // 中轴：贯穿左右轴销的金属轴，hover 时点亮
+                &::before {
+                  content: '';
+                  position: absolute;
+                  top: 50%;
+                  left: 2px;
+                  right: 2px;
+                  height: 2px;
+                  transform: translateY(-50%);
+                  border-radius: 2px;
+                  background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba($steel-hi, 0.55),
+                    transparent
+                  );
+                  opacity: 0.4;
+                  z-index: 1;
+                  transition: opacity 0.25s ease;
+                }
+
+                // 上下半片：同一图标裁切两半，沿各自中轴 3D 翻动
+                .flap-half {
+                  position: absolute;
+                  left: 0;
+                  right: 0;
+                  height: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  overflow: hidden;
+                  background: linear-gradient(180deg, $flap-hi, $flap);
+                  color: $steel-hi;
+                  backface-visibility: hidden;
+                  transition:
+                    transform 0.42s cubic-bezier(0.2, 0.85, 0.25, 1.05),
+                    box-shadow 0.3s ease;
+
+                  @include icon-bold(2.6);
+
+                  svg {
+                    width: 19px;
+                    height: 19px;
+                    flex-shrink: 0;
+                    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+                    transition: color 0.25s ease;
+                  }
+
+                  &.upper {
+                    top: 0;
+                    border-radius: 3px 3px 0 0;
+
+                    // 上片沿底边（中轴）掀起
+                    transform-origin: center bottom;
+                    box-shadow:
+                      inset 0 1px 0 rgba($steel-hi, 0.12),
+                      0 1px 0 rgba(0, 0, 0, 0.4);
+
+                    svg {
+                      transform: translateY(9px);
+                    }
+                  }
+
+                  &.lower {
+                    bottom: 0;
+                    border-radius: 0 0 3px 3px;
+                    background: linear-gradient(180deg, $flap, $flap-lo);
+
+                    // 下片沿顶边（中轴）微仰
+                    transform-origin: center top;
+
+                    svg {
+                      transform: translateY(-9px);
+                    }
+                  }
+                }
+
+                // 左右轴销
+                .flap-pin {
+                  position: absolute;
+                  top: 50%;
+                  width: 6px;
+                  height: 11px;
+                  transform: translateY(-50%);
+                  border-radius: 2px;
+                  background: linear-gradient(
+                    90deg,
+                    $steel-dk,
+                    $steel-hi,
+                    $steel-dk
+                  );
+                  box-shadow:
+                    0 1px 2px rgba(0, 0, 0, 0.8),
+                    inset 0 1px 0 rgba(#fff, 0.3);
+                  z-index: 3;
+                  pointer-events: none;
+
+                  &.left {
+                    left: -3px;
+                  }
+
+                  &.right {
+                    right: -3px;
+                  }
+                }
+              }
+            }
+
+            // 文字铭牌：囊括进分类项内部，自带浅凹槽底托与铜色字
+            .flap-caption {
+              @include dot-matrix;
+
+              position: relative;
+              font-size: 0.9rem;
+              font-weight: 800;
+              color: $ink;
+              padding: 0.16rem 0.3rem;
+              border-radius: 3px;
+              background: linear-gradient(
+                180deg,
+                rgba($board-lo, 0.55),
+                rgba($board-lo, 0.12)
+              );
+              box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.55),
+                0 1px 0 rgba($steel-hi, 0.12);
+              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+              transition:
+                color 0.25s ease,
+                text-shadow 0.25s ease;
+            }
+
+            &:hover {
+              border-color: rgba($amber, 0.7);
+              background: linear-gradient(
+                180deg,
+                rgba($steel, 0.22),
+                rgba($board-lo, 0.35)
+              );
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.45),
+                inset 0 -1px 0 rgba($board-lo, 0.9),
+                0 3px 0 rgba($steel-dk, 0.75),
+                0 5px 0 rgba($board-lo, 0.95),
+                0 12px 18px rgba(0, 0, 0, 0.55),
+                0 0 15px rgba($amber, 0.22);
+
+              &::before {
+                opacity: 0.9;
+              }
+
+              // 取景框收拢锁定：独立伪元素，可叠加在 active 态之上
+              &::after {
+                opacity: 1;
+                transform: scale(1);
+              }
+
+              // 机械预翻：上片沿中轴掀起，露出内腔；下片微仰；中轴点亮
+              .flap-half.upper {
+                transform: rotateX(-58deg);
+                box-shadow:
+                  inset 0 1px 0 rgba($steel-hi, 0.2),
+                  0 6px 9px rgba(0, 0, 0, 0.65);
+              }
+
+              .flap-half.lower {
+                transform: rotateX(11deg);
+              }
+
+              .flap-face::before {
+                opacity: 1;
+              }
+            }
+
+            &:hover .flap-tile {
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.55),
+                inset 0 -1px 0 rgba($board-lo, 0.9),
+                0 4px 0 rgba($steel-dk, 0.8),
+                0 6px 0 rgba($board-lo, 0.95),
+                0 11px 16px rgba(0, 0, 0, 0.6);
+            }
+
+            &:hover .flap-half svg {
+              color: $amber;
+            }
+
+            &.active {
+              border-color: rgba($amber, 0.55);
+              background: linear-gradient(
+                180deg,
+                rgba($amber, 0.14),
+                rgba($amber, 0.03)
+              );
+
+              @include pressed;
+            }
+
+            &.active .flap-tile {
+              border-color: $amber;
+              box-shadow:
+                inset 0 3px 8px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba($amber-hi, 0.35),
+                0 0 0 1px rgba($amber, 0.35),
+                0 0 22px rgba($amber, 0.4);
+            }
+
+            &.active .flap-half {
+              background: linear-gradient(180deg, #514734, #352d21);
+              color: $amber-hi;
+
+              svg {
+                color: $amber-hi;
+                filter: drop-shadow(0 0 5px rgba($amber, 0.7));
+              }
+
+              &.lower {
+                background: linear-gradient(180deg, #352d21, #201a12);
+              }
+            }
+
+            &.active .flap-face {
+              // 咔哒整片翻页：上片先归位，整面完成一次 360° 翻转
+              animation: flapTurn 0.5s cubic-bezier(0.25, 0.9, 0.3, 1);
+
+              .flap-half.upper,
+              .flap-half.lower {
+                transform: none;
+              }
+
+              // 翻页瞬间中轴高亮锁定
+              &::before {
+                background: linear-gradient(
+                  90deg,
+                  transparent,
+                  $amber-hi,
+                  transparent
+                );
+                opacity: 1;
+                box-shadow: 0 0 8px rgba($amber, 0.75);
+              }
+            }
+
+            &.active .flap-caption {
+              color: $board-lo;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.55),
+                0 1px 0 rgba($board-lo, 0.6),
+                0 0 10px rgba($amber, 0.5);
+              text-shadow: none;
+            }
+
+            // active 锁定态：琥珀描边呼吸
+            &.active {
+              animation: amberPulse 2.6s ease-in-out infinite;
+            }
+
+            // hover 叠加在 active 之上：高特异性覆盖 active 的 transform:none，
+            // 让「已选中」项悬停时同样有机械掀起 / 中轴点亮 / 取景框锁定
+            &.active:hover .flap-face .flap-half.upper {
+              transform: rotateX(-58deg);
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.2),
+                0 6px 9px rgba(0, 0, 0, 0.65);
+            }
+
+            &.active:hover .flap-face .flap-half.lower {
+              transform: rotateX(11deg);
+            }
+
+            &.active:hover .flap-face::before {
+              opacity: 1;
+              background: linear-gradient(
+                90deg,
+                transparent,
+                $amber-hi,
+                transparent
+              );
+              box-shadow: 0 0 8px rgba($amber, 0.75);
+            }
+
+            &.active:hover .flap-tile {
+              box-shadow:
+                inset 0 1px 0 rgba($steel-hi, 0.55),
+                inset 0 -1px 0 rgba($board-lo, 0.9),
+                0 4px 0 rgba($steel-dk, 0.8),
+                0 6px 0 rgba($board-lo, 0.95),
+                0 11px 16px rgba(0, 0, 0, 0.6),
+                0 0 22px rgba($amber, 0.5);
+            }
+          }
         }
       }
     }
 
     .header-controls {
-      .controls-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-        align-items: flex-end;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.55rem;
+      min-width: 0;
 
-        .media-type-switch {
-          display: flex;
-          gap: 4px;
+      @media (max-width: 1100px) {
+        grid-row: 3;
+      }
+
+      // === 小翻牌排序行：文字与图标放大加粗，状态无位移 ===
+      .flap-rail {
+        display: flex;
+        gap: 5px;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        padding: 7px 7px 6px;
+        border-radius: 8px;
+
+        // 相机/望远镜外壳：黄铜压边 + 顶面受光 + 左右侧壁 + 深槽
+        position: relative;
+        background:
+          linear-gradient(
+            180deg,
+            rgba($steel-hi, 0.28) 0 1px,
+            rgba(#000, 0.5) 1px 2px,
+            transparent 2px
+          ),
+          // 黄铜压边：1px 高光 + 铜色 + 1px 暗边，像一根实体铜条
+          linear-gradient(
+              180deg,
+              rgba($amber-hi, 0.85) 0 1px,
+              rgba($amber, 0.9) 1px 2px,
+              rgba($amber-dk, 0.8) 2px 3px,
+              transparent 3px
+            ),
+          radial-gradient(
+            ellipse at 50% -55%,
+            rgba($steel-hi, 0.13),
+            transparent 60%
+          ),
+          linear-gradient(
+            90deg,
+            rgba($steel-hi, 0.11),
+            transparent 5%,
+            transparent 95%,
+            rgba(#000, 0.4)
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(#fff, 0.025) 0 1px,
+            transparent 1px 3px
+          ),
+          linear-gradient(180deg, rgba($steel, 0.54), rgba($board-lo, 0.9));
+        border: 1px solid rgba($steel, 0.9);
+        box-shadow:
+          inset 0 2px 7px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba($steel-hi, 0.38),
+          inset 0 -2px 0 rgba(#000, 0.45),
+          0 1px 0 #474e58,
+          0 2px 0 #353b44,
+          0 3px 0 #292e35,
+          0 4px 0 #1f2329,
+          0 5px 0 #161a1e,
+          0 6px 0 #0e1114,
+          0 4px 9px rgba(0, 0, 0, 0.45),
+          0 15px 26px rgba(0, 0, 0, 0.55);
+        perspective: 500px;
+
+        // 顶部倒角：外壳上沿受光
+        &::before {
+          content: '';
+          position: absolute;
+          top: 1px;
+          left: 2px;
+          right: 2px;
+          height: 45%;
+          border-radius: 7px 7px 50% 50%;
           background: linear-gradient(
             180deg,
-            rgba(255, 255, 255, 0.03),
-            rgba(0, 0, 0, 0.25)
+            rgba(#fff, 0.12),
+            transparent 80%
           );
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          border-radius: 12px;
-          padding: 4px;
-          box-shadow:
-            inset 0 2px 6px rgba(0, 0, 0, 0.35),
-            0 1px 3px rgba(0, 0, 0, 0.2);
-
-          .mt-btn {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 0.5rem 0.95rem;
-            border: 1px solid;
-            border-color: rgba(255, 255, 255, 0.18) rgba(255, 255, 255, 0.05)
-              rgba(0, 0, 0, 0.48);
-            border-radius: 9px;
-            background:
-              repeating-linear-gradient(
-                105deg,
-                rgba(255, 255, 255, 0.035) 0 1px,
-                transparent 1px 3px
-              ),
-              linear-gradient(
-                180deg,
-                rgba(93, 74, 155, 0.58),
-                rgba(47, 36, 88, 0.76) 45%,
-                rgba(30, 22, 60, 0.84)
-              );
-            color: rgba(232, 228, 246, 0.92);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
-            position: relative;
-            box-shadow:
-              inset 0 1px 0 rgba(255, 255, 255, 0.2),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-              inset 1px 0 0 rgba(255, 255, 255, 0.07),
-              inset -1px 0 0 rgba(0, 0, 0, 0.28),
-              0 2px 4px rgba(0, 0, 0, 0.35),
-              0 3px 7px rgba(0, 0, 0, 0.25);
-
-            .mt-icon {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              width: 34px;
-              height: 34px;
-              border-radius: 50%;
-              position: relative;
-              line-height: 1;
-              flex-shrink: 0;
-              background: transparent;
-              box-shadow: none;
-              transition:
-                background 0.35s ease,
-                box-shadow 0.35s ease;
-
-              svg,
-              svg * {
-                stroke-width: 2.4;
-              }
-
-              svg {
-                width: 17px;
-                height: 17px;
-                position: relative;
-                z-index: 1;
-                transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
-              }
-
-              &::before {
-                content: '';
-                position: absolute;
-                left: -7px;
-                right: -7px;
-                top: 50%;
-                height: 13px;
-                margin-top: -6.5px;
-                border-radius: 50%;
-                border: 1.5px solid rgba(196, 181, 253, 0.6);
-                box-shadow:
-                  0 0 8px rgba(167, 139, 250, 0.35),
-                  inset 0 0 8px rgba(167, 139, 250, 0.25);
-                transform: rotate(-16deg);
-                opacity: 0;
-                transition: opacity 0.35s ease;
-                pointer-events: none;
-              }
-
-              &::after {
-                content: '';
-                position: absolute;
-                inset: -3px;
-                border-radius: 50%;
-                background: conic-gradient(
-                  from var(--aurora-angle),
-                  transparent 0deg,
-                  rgba(196, 181, 253, 0.9) 55deg,
-                  rgba(139, 92, 246, 0.75) 95deg,
-                  transparent 165deg,
-                  transparent 360deg
-                );
-                -webkit-mask: radial-gradient(
-                  circle,
-                  transparent 0 60%,
-                  #fff 64%
-                );
-                mask: radial-gradient(circle, transparent 0 60%, #fff 64%);
-                opacity: 0;
-                transition: opacity 0.3s ease;
-                pointer-events: none;
-              }
-            }
-
-            .mt-star {
-              position: absolute;
-              top: -4px;
-              right: -4px;
-              width: 14px;
-              height: 14px;
-              background:
-                radial-gradient(
-                  circle at 50% 38%,
-                  rgba(255, 255, 255, 0.98),
-                  transparent 52%
-                ),
-                linear-gradient(
-                  135deg,
-                  #c4b5fd 0%,
-                  #8b5cf6 55%,
-                  rgba(180, 83, 9, 0.95) 100%
-                );
-              clip-path: polygon(
-                50% 0%,
-                61% 39%,
-                100% 50%,
-                61% 61%,
-                50% 100%,
-                39% 61%,
-                0% 50%,
-                39% 39%
-              );
-              opacity: 0.55;
-              transform: scale(0.8);
-              filter: drop-shadow(0 0 3px rgba(#8b5cf6, 0.45));
-              transition:
-                opacity 0.3s ease,
-                transform 0.3s ease,
-                filter 0.3s ease;
-              pointer-events: none;
-            }
-
-            &::before {
-              content: '';
-              position: absolute;
-              inset: 0;
-              border-radius: 8px;
-              pointer-events: none;
-              opacity: 0.55;
-              transition:
-                opacity 0.28s ease,
-                filter 0.28s ease;
-              background:
-                radial-gradient(
-                  circle 3px at 7px 7px,
-                  rgba(255, 255, 255, 0.6) 0,
-                  rgba(188, 182, 204, 0.45) 0.9px,
-                  rgba(22, 19, 34, 0.85) 2.1px,
-                  rgba(255, 255, 255, 0.14) 2.5px,
-                  transparent 3px
-                ),
-                radial-gradient(
-                  circle 3px at calc(100% - 7px) 7px,
-                  rgba(255, 255, 255, 0.6) 0,
-                  rgba(188, 182, 204, 0.45) 0.9px,
-                  rgba(22, 19, 34, 0.85) 2.1px,
-                  rgba(255, 255, 255, 0.14) 2.5px,
-                  transparent 3px
-                ),
-                radial-gradient(
-                  circle 3px at 7px calc(100% - 7px),
-                  rgba(255, 255, 255, 0.6) 0,
-                  rgba(188, 182, 204, 0.45) 0.9px,
-                  rgba(22, 19, 34, 0.85) 2.1px,
-                  rgba(255, 255, 255, 0.14) 2.5px,
-                  transparent 3px
-                ),
-                radial-gradient(
-                  circle 3px at calc(100% - 7px) calc(100% - 7px),
-                  rgba(255, 255, 255, 0.6) 0,
-                  rgba(188, 182, 204, 0.45) 0.9px,
-                  rgba(22, 19, 34, 0.85) 2.1px,
-                  rgba(255, 255, 255, 0.14) 2.5px,
-                  transparent 3px
-                );
-            }
-
-            &::after {
-              content: '';
-              position: absolute;
-              inset: 0;
-              border-radius: 8px;
-              padding: 2.5px;
-              background: conic-gradient(
-                from var(--aurora-angle),
-                transparent 0deg,
-                rgba(209, 250, 229, 0.98) 42deg,
-                #6ee7b7 70deg,
-                rgba(52, 211, 153, 0.85) 132deg,
-                transparent 176deg,
-                transparent 360deg
-              );
-              -webkit-mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-              -webkit-mask-composite: xor;
-              mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-              mask-composite: exclude;
-              opacity: 0;
-              transition: opacity 0.3s ease;
-              pointer-events: none;
-            }
-
-            &:hover {
-              color: #fff;
-              background:
-                repeating-linear-gradient(
-                  105deg,
-                  rgba(255, 255, 255, 0.05) 0 1px,
-                  transparent 1px 3px
-                ),
-                linear-gradient(
-                  180deg,
-                  rgba(118, 96, 190, 0.6),
-                  rgba(62, 48, 114, 0.78) 45%,
-                  rgba(40, 30, 78, 0.86)
-                );
-              box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.48),
-                inset 1px 0 0 rgba(255, 255, 255, 0.09),
-                inset -1px 0 0 rgba(0, 0, 0, 0.28),
-                0 4px 9px rgba(0, 0, 0, 0.4),
-                0 6px 14px rgba(0, 0, 0, 0.28);
-
-              &::before {
-                opacity: 0.85;
-                filter: drop-shadow(0 0 2.5px rgba(214, 208, 232, 0.45));
-              }
-
-              &::after {
-                opacity: 1;
-                animation: auroraSpin 2.6s linear infinite;
-                filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.6));
-              }
-
-              .mt-star {
-                opacity: 0.9;
-                transform: scale(1.15);
-                filter: drop-shadow(0 0 6px rgba(#8b5cf6, 0.7));
-              }
-
-              .mt-icon svg {
-                transform: scale(1.14);
-                color: #fff;
-                filter: drop-shadow(0 0 6px rgba(220, 214, 240, 0.55));
-              }
-            }
-
-            &.image:hover::after {
-              background: conic-gradient(
-                from var(--aurora-angle),
-                transparent 0deg,
-                rgba(254, 243, 199, 0.98) 42deg,
-                #c4b5fd 70deg,
-                rgba(196, 181, 253, 0.85) 132deg,
-                transparent 176deg,
-                transparent 360deg
-              );
-              filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.6));
-            }
-
-            &.video:hover::after {
-              background: conic-gradient(
-                from var(--aurora-angle),
-                transparent 0deg,
-                rgba(207, 250, 254, 0.98) 42deg,
-                #67e8f9 70deg,
-                rgba(6, 182, 212, 0.85) 132deg,
-                transparent 176deg,
-                transparent 360deg
-              );
-              filter: drop-shadow(0 0 6px rgba(6, 182, 212, 0.6));
-            }
-
-            &.active {
-              color: #fff;
-              border-color: rgba(196, 181, 253, 0.5) rgba(196, 181, 253, 0.22)
-                rgba(120, 67, 8, 0.55);
-
-              &::before {
-                opacity: 1;
-                animation: rivetGlow 3.2s ease-in-out infinite;
-              }
-
-              .mt-icon {
-                background:
-                  radial-gradient(
-                    circle at 32% 28%,
-                    rgba(255, 255, 255, 0.55),
-                    transparent 52%
-                  ),
-                  radial-gradient(circle at 50% 62%, #8d8aa8, #343148);
-                box-shadow:
-                  inset -4px -5px 9px rgba(0, 0, 0, 0.45),
-                  inset 3px 3px 6px rgba(255, 255, 255, 0.2),
-                  0 0 16px rgba(214, 211, 235, 0.3),
-                  0 2px 8px rgba(0, 0, 0, 0.35);
-
-                &::before {
-                  opacity: 1;
-                  animation: orbitBreathe 3.2s ease-in-out infinite;
-                }
-
-                &::after {
-                  opacity: 1;
-                  animation: auroraSpin 1.8s linear infinite;
-                }
-
-                svg {
-                  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.4));
-                }
-              }
-
-              .mt-star {
-                opacity: 1;
-                animation: starPulse 2.4s ease-in-out infinite;
-              }
-
-              &.all {
-                border-color: rgba(110, 231, 183, 0.5) rgba(52, 211, 153, 0.22)
-                  rgba(6, 78, 59, 0.55);
-                background:
-                  repeating-linear-gradient(
-                    105deg,
-                    rgba(209, 250, 229, 0.05) 0 1px,
-                    transparent 1px 3px
-                  ),
-                  linear-gradient(
-                    180deg,
-                    rgba(16, 185, 129, 0.5),
-                    rgba(6, 95, 70, 0.62) 45%,
-                    rgba(4, 56, 42, 0.78)
-                  );
-                box-shadow:
-                  inset 0 1px 0 rgba(209, 250, 229, 0.35),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                  0 0 18px rgba(52, 211, 153, 0.28),
-                  0 2px 5px rgba(0, 0, 0, 0.35);
-
-                &::before {
-                  animation: rivetGlowGreen 3.2s ease-in-out infinite;
-                }
-
-                .mt-icon {
-                  background:
-                    radial-gradient(
-                      circle at 32% 28%,
-                      rgba(209, 250, 229, 0.6),
-                      transparent 52%
-                    ),
-                    radial-gradient(circle at 50% 62%, #10b981, #064e3b);
-                  box-shadow:
-                    inset -4px -5px 9px rgba(0, 0, 0, 0.45),
-                    inset 3px 3px 6px rgba(209, 250, 229, 0.25),
-                    0 0 18px rgba(52, 211, 153, 0.45),
-                    0 2px 8px rgba(0, 0, 0, 0.35);
-
-                  &::before {
-                    border-color: rgba(110, 231, 183, 0.7);
-                    box-shadow:
-                      0 0 8px rgba(52, 211, 153, 0.45),
-                      inset 0 0 8px rgba(52, 211, 153, 0.3);
-                  }
-
-                  &::after {
-                    background: conic-gradient(
-                      from var(--aurora-angle),
-                      transparent 0deg,
-                      rgba(209, 250, 229, 0.95) 55deg,
-                      rgba(52, 211, 153, 0.8) 95deg,
-                      transparent 165deg,
-                      transparent 360deg
-                    );
-                  }
-                }
-              }
-
-              &.image {
-                background:
-                  repeating-linear-gradient(
-                    105deg,
-                    rgba(196, 181, 253, 0.05) 0 1px,
-                    transparent 1px 3px
-                  ),
-                  linear-gradient(
-                    180deg,
-                    rgba(176, 120, 44, 0.72),
-                    rgba(112, 70, 20, 0.85) 45%,
-                    rgba(80, 46, 10, 0.9)
-                  );
-                box-shadow:
-                  inset 0 1px 0 rgba(196, 181, 253, 0.35),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                  0 0 16px rgba(#8b5cf6, 0.3),
-                  0 2px 5px rgba(0, 0, 0, 0.35);
-
-                .mt-icon {
-                  background:
-                    radial-gradient(
-                      circle at 32% 28%,
-                      rgba(196, 181, 253, 0.55),
-                      transparent 52%
-                    ),
-                    radial-gradient(
-                      circle at 50% 62%,
-                      rgba(180, 83, 9, 0.9),
-                      rgba(66, 32, 6, 0.95)
-                    );
-                  box-shadow:
-                    inset -4px -5px 9px rgba(0, 0, 0, 0.45),
-                    inset 3px 3px 6px rgba(196, 181, 253, 0.2),
-                    0 0 16px rgba(#8b5cf6, 0.4),
-                    0 2px 8px rgba(0, 0, 0, 0.35);
-
-                  &::before {
-                    border-color: rgba(196, 181, 253, 0.65);
-                    box-shadow:
-                      0 0 8px rgba(#8b5cf6, 0.45),
-                      inset 0 0 8px rgba(#8b5cf6, 0.28);
-                  }
-
-                  &::after {
-                    background: conic-gradient(
-                      from var(--aurora-angle),
-                      transparent 0deg,
-                      rgba(196, 181, 253, 0.95) 55deg,
-                      rgba(245, 158, 11, 0.75) 95deg,
-                      transparent 165deg,
-                      transparent 360deg
-                    );
-                  }
-                }
-              }
-
-              &.video {
-                background:
-                  repeating-linear-gradient(
-                    105deg,
-                    rgba(103, 232, 249, 0.05) 0 1px,
-                    transparent 1px 3px
-                  ),
-                  linear-gradient(
-                    180deg,
-                    rgba(30, 108, 130, 0.72),
-                    rgba(16, 70, 90, 0.85) 45%,
-                    rgba(9, 48, 62, 0.9)
-                  );
-                box-shadow:
-                  inset 0 1px 0 rgba(103, 232, 249, 0.35),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                  0 0 16px rgba($peak-cyan, 0.3),
-                  0 2px 5px rgba(0, 0, 0, 0.35);
-
-                .mt-icon {
-                  background:
-                    radial-gradient(
-                      circle at 32% 28%,
-                      rgba(103, 232, 249, 0.55),
-                      transparent 52%
-                    ),
-                    radial-gradient(
-                      circle at 50% 62%,
-                      rgba(13, 98, 122, 0.9),
-                      rgba(7, 40, 52, 0.95)
-                    );
-                  box-shadow:
-                    inset -4px -5px 9px rgba(0, 0, 0, 0.45),
-                    inset 3px 3px 6px rgba(103, 232, 249, 0.2),
-                    0 0 16px rgba($peak-cyan, 0.4),
-                    0 2px 8px rgba(0, 0, 0, 0.35);
-
-                  &::before {
-                    border-color: rgba(103, 232, 249, 0.65);
-                    box-shadow:
-                      0 0 8px rgba($peak-cyan, 0.45),
-                      inset 0 0 8px rgba($peak-cyan, 0.28);
-                  }
-
-                  &::after {
-                    background: conic-gradient(
-                      from var(--aurora-angle),
-                      transparent 0deg,
-                      rgba(103, 232, 249, 0.95) 55deg,
-                      rgba(6, 182, 212, 0.75) 95deg,
-                      transparent 165deg,
-                      transparent 360deg
-                    );
-                  }
-                }
-              }
-            }
-          }
+          pointer-events: none;
+          z-index: 1;
         }
 
-        .quick-filters {
-          display: flex;
-          gap: 4px;
-          background: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.03),
-            rgba(0, 0, 0, 0.25)
-          );
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          border-radius: 12px;
-          padding: 4px;
+        // 内层面板折边：外壳 → 面板 → 凹槽三层厚度
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 2px;
+          border-radius: 7px;
+          border: 1px solid rgba(#fff, 0.05);
           box-shadow:
-            inset 0 2px 6px rgba(0, 0, 0, 0.35),
-            0 1px 3px rgba(0, 0, 0, 0.2);
+            inset 0 1px 0 rgba(#fff, 0.12),
+            inset 0 -1px 0 rgba(#000, 0.5);
+          pointer-events: none;
+          z-index: 1;
+        }
 
-          .filter-chip {
+        .mini-flap {
+          position: relative;
+          padding: 0;
+          border: 1px solid rgba($steel, 0.9);
+          border-radius: 5px;
+          cursor: pointer;
+          overflow: hidden;
+          background:
+            repeating-linear-gradient(
+              90deg,
+              rgba(#fff, 0.02) 0 1px,
+              transparent 1px 4px
+            ),
+            linear-gradient(180deg, #454d59, #1b1f25);
+          box-shadow:
+            inset 0 1px 0 rgba($steel-hi, 0.42),
+            inset 0 -1px 0 rgba($board-lo, 0.9),
+            0 3px 0 rgba($steel-dk, 0.7),
+            0 5px 0 rgba($board-lo, 0.95),
+            0 9px 12px rgba(0, 0, 0, 0.45);
+          transition:
+            background 0.22s ease,
+            border-color 0.22s ease,
+            box-shadow 0.22s ease;
+
+          // 顶部高光：常态微亮，hover 点亮
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 8%;
+            right: 8%;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(
+              90deg,
+              transparent,
+              rgba($steel-hi, 0.7),
+              transparent
+            );
+            opacity: 0.5;
+            transition: opacity 0.22s ease;
+            pointer-events: none;
+            z-index: 2;
+          }
+
+          // 相机快门叶片：hover 时两片金属叶片先「咔嚓」合拢、再分别向左/右滑开，
+          // 露出已点亮的灯箱按钮。整块结构开合，非光环/灯带/扫光，且只播一次。
+          // 独立伪元素，active 态不碰它，hover 可叠加在自然态与 active 态之上。
+          &::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 4;
+
+            // 左/右两片暖铜快门叶，中缝一道琥珀高光；初始都停在按钮外侧待命
+            background:
+              linear-gradient(
+                  90deg,
+                  #262118,
+                  #6b5730 72%,
+                  $amber-hi 96%,
+                  #3a3020
+                ) -100%
+                0 / 50% 100% no-repeat,
+              linear-gradient(
+                  270deg,
+                  #262118,
+                  #6b5730 72%,
+                  $amber-hi 96%,
+                  #3a3020
+                )
+                200% 0 / 50% 100% no-repeat;
+            box-shadow:
+              inset 0 0 0 1px rgba($amber, 0.32),
+              inset 0 1px 0 rgba($steel-hi, 0.4),
+              inset 0 -3px 8px rgba(0, 0, 0, 0.75);
+            opacity: 0;
+          }
+
+          .mini-face {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 0.5rem 0.9rem;
-            border: 1px solid;
-            border-color: rgba(255, 255, 255, 0.16) rgba(255, 255, 255, 0.04)
-              rgba(0, 0, 0, 0.46);
-            border-radius: 9px;
-            background:
-              repeating-linear-gradient(
-                105deg,
-                rgba(255, 255, 255, 0.028) 0 1px,
-                transparent 1px 3px
-              ),
-              linear-gradient(
-                180deg,
-                rgba(88, 76, 116, 0.55),
-                rgba(46, 38, 68, 0.76) 45%,
-                rgba(30, 25, 47, 0.84)
-              );
-            color: rgba(240, 224, 178, 0.95);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
-            position: relative;
-            box-shadow:
-              inset 0 1px 0 rgba(255, 255, 255, 0.18),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-              inset 1px 0 0 rgba(255, 255, 255, 0.06),
-              inset -1px 0 0 rgba(0, 0, 0, 0.26),
-              0 2px 4px rgba(0, 0, 0, 0.32),
-              0 3px 6px rgba(0, 0, 0, 0.22);
+            gap: 0.3rem;
+            padding: 0.36rem 0.42rem 0.36rem 0.3rem;
 
-            .chip-icon {
+            // 工业仪表旋钮：圆形旋钮本体 + 外圈刻度（无外伸指针）
+            .mini-icon {
+              position: relative;
               display: flex;
               align-items: center;
               justify-content: center;
               width: 28px;
               height: 28px;
-              border-radius: 50%;
-              position: relative;
-              line-height: 1;
               flex-shrink: 0;
-              background: transparent;
-              box-shadow: none;
-              transition:
-                background 0.35s ease,
-                box-shadow 0.35s ease;
+              border-radius: 50%;
+              border: 1px solid rgba($steel, 0.85);
 
-              svg,
-              svg * {
-                stroke-width: 2.4;
+              // 让图标 hover 时的 rotateX 倾斜有近大远小的立体感
+              perspective: 60px;
+              background:
+                radial-gradient(
+                  circle at 50% 32%,
+                  rgba($steel-hi, 0.22),
+                  transparent 62%
+                ),
+                linear-gradient(180deg, $steel-dk, $board-lo);
+              box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba($steel-hi, 0.4),
+                0 2px 0 rgba($board-lo, 0.9),
+                0 3px 5px rgba(0, 0, 0, 0.5);
+
+              @include icon-bold(2.8);
+
+              svg {
+                width: 17px;
+                height: 17px;
+                color: $steel-hi;
+                filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+                transition:
+                  color 0.22s ease,
+                  transform 0.4s cubic-bezier(0.2, 0.85, 0.25, 1.1);
+              }
+
+              // 外圈刻度环：conic 渐变做 12 格刻度
+              &::before {
+                content: '';
+                position: absolute;
+                inset: -4px;
+                border-radius: 50%;
+                background: repeating-conic-gradient(
+                  from 0deg,
+                  rgba($steel-hi, 0.65) 0deg 1.4deg,
+                  transparent 1.4deg 30deg
+                );
+
+                // 只保留外圈齿，中心镂空
+                -webkit-mask: radial-gradient(
+                  circle,
+                  transparent 0 46%,
+                  #000 47% 52%,
+                  transparent 53%
+                );
+                mask: radial-gradient(
+                  circle,
+                  transparent 0 46%,
+                  #000 47% 52%,
+                  transparent 53%
+                );
+                opacity: 0.45;
+                transition:
+                  transform 0.45s cubic-bezier(0.2, 0.85, 0.25, 1.1),
+                  opacity 0.25s ease;
+                pointer-events: none;
+                z-index: 1;
+              }
+
+              // 内圈光晕：hover / active 点亮，替代原先从圆心伸出的指针（像时针，已移除）
+              &::after {
+                content: '';
+                position: absolute;
+                inset: 2px;
+                border-radius: 50%;
+                border: 1px solid transparent;
+                box-shadow: inset 0 0 0 rgba($amber, 0);
+                opacity: 0;
+                transition:
+                  opacity 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+                pointer-events: none;
+                z-index: 2;
+              }
+            }
+
+            .chip-label {
+              @include dot-matrix;
+
+              font-size: 0.92rem;
+              font-weight: 800;
+              color: $ink;
+              white-space: nowrap;
+              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+              transition:
+                color 0.22s ease,
+                text-shadow 0.22s ease;
+            }
+          }
+
+          // hover 用更厚的底座 + 更强投影表达「抬起」，坐标不变；
+          // 背景整块点亮成琥珀灯箱（深底亮字），配合快门叶片开合露出画面。
+          &:hover {
+            border-color: rgba($amber, 0.85);
+            background:
+              radial-gradient(
+                ellipse at 50% 125%,
+                rgba($amber, 0.24),
+                transparent 72%
+              ),
+              linear-gradient(180deg, #4a4636, #20211c);
+            box-shadow:
+              inset 0 1px 0 rgba($steel-hi, 0.55),
+              inset 0 0 16px rgba($amber, 0.2),
+              0 4px 0 rgba($steel-dk, 0.75),
+              0 6px 0 rgba($board-lo, 0.95),
+              0 12px 18px rgba(0, 0, 0, 0.5),
+              0 0 16px rgba($amber, 0.24);
+
+            &::before {
+              opacity: 1;
+            }
+
+            // 快门叶片一次性开合：合拢曝光 → 向两侧滑开，露出点亮的灯箱
+            &::after {
+              opacity: 1;
+              animation: shutterOpen 0.8s cubic-bezier(0.4, 0, 0.2, 1) 1;
+            }
+
+            // 旋钮预转：刻度环转动 + 内圈琥珀光晕点亮 + 图标 3D 倾斜（无外伸杆子）
+            .mini-icon {
+              box-shadow:
+                inset 0 0 0 1px rgba($amber, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.55),
+                inset 0 0 10px rgba($amber, 0.3),
+                0 2px 0 rgba($board-lo, 0.9),
+                0 4px 6px rgba(0, 0, 0, 0.5);
+
+              &::before {
+                transform: rotate(24deg);
+                opacity: 1;
+              }
+
+              &::after {
+                opacity: 1;
+                border-color: rgba($amber, 0.7);
+                box-shadow: inset 0 0 8px rgba($amber, 0.45);
               }
 
               svg {
-                width: 16px;
-                height: 16px;
-                position: relative;
-                z-index: 1;
-                transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
-              }
-
-              &::before {
-                content: '';
-                position: absolute;
-                left: -6px;
-                right: -6px;
-                top: 50%;
-                height: 11px;
-                margin-top: -5.5px;
-                border-radius: 50%;
-                border: 1.5px solid rgba(196, 181, 253, 0.6);
-                box-shadow:
-                  0 0 7px rgba(#8b5cf6, 0.35),
-                  inset 0 0 7px rgba(#8b5cf6, 0.25);
-                transform: rotate(-16deg);
-                opacity: 0;
-                transition: opacity 0.35s ease;
-                pointer-events: none;
-              }
-
-              &::after {
-                content: '';
-                position: absolute;
-                inset: -3px;
-                border-radius: 50%;
-                background: conic-gradient(
-                  from var(--aurora-angle),
-                  transparent 0deg,
-                  rgba(196, 181, 253, 0.9) 55deg,
-                  rgba(245, 158, 11, 0.7) 95deg,
-                  transparent 165deg,
-                  transparent 360deg
-                );
-                -webkit-mask: radial-gradient(
-                  circle,
-                  transparent 0 60%,
-                  #fff 64%
-                );
-                mask: radial-gradient(circle, transparent 0 60%, #fff 64%);
-                opacity: 0;
-                transition: opacity 0.3s ease;
-                pointer-events: none;
+                color: $amber;
+                transform: rotateX(14deg) rotate(-10deg);
               }
             }
+
+            .chip-label {
+              color: $amber-hi;
+            }
+          }
+
+          // active 用凹槽 + 底座收缩表达「按下」，坐标不变
+          &.active {
+            border-color: $amber;
+            background: linear-gradient(180deg, #544935, #2c2519);
+
+            @include pressed;
 
             &::before {
-              content: '';
-              position: absolute;
-              inset: 0;
-              border-radius: 8px;
-              pointer-events: none;
-              opacity: 0.55;
-              transition:
-                opacity 0.28s ease,
-                filter 0.28s ease;
-              background:
-                radial-gradient(
-                  circle 2.5px at 6px 6px,
-                  rgba(255, 255, 255, 0.55) 0,
-                  rgba(188, 182, 204, 0.42) 0.8px,
-                  rgba(22, 19, 34, 0.85) 1.8px,
-                  rgba(255, 255, 255, 0.13) 2.1px,
-                  transparent 2.5px
-                ),
-                radial-gradient(
-                  circle 2.5px at calc(100% - 6px) 6px,
-                  rgba(255, 255, 255, 0.55) 0,
-                  rgba(188, 182, 204, 0.42) 0.8px,
-                  rgba(22, 19, 34, 0.85) 1.8px,
-                  rgba(255, 255, 255, 0.13) 2.1px,
-                  transparent 2.5px
-                ),
-                radial-gradient(
-                  circle 2.5px at 6px calc(100% - 6px),
-                  rgba(255, 255, 255, 0.55) 0,
-                  rgba(188, 182, 204, 0.42) 0.8px,
-                  rgba(22, 19, 34, 0.85) 1.8px,
-                  rgba(255, 255, 255, 0.13) 2.1px,
-                  transparent 2.5px
-                ),
-                radial-gradient(
-                  circle 2.5px at calc(100% - 6px) calc(100% - 6px),
-                  rgba(255, 255, 255, 0.55) 0,
-                  rgba(188, 182, 204, 0.42) 0.8px,
-                  rgba(22, 19, 34, 0.85) 1.8px,
-                  rgba(255, 255, 255, 0.13) 2.1px,
-                  transparent 2.5px
-                );
+              opacity: 1;
+              background: linear-gradient(
+                90deg,
+                transparent,
+                $amber-hi,
+                transparent
+              );
             }
+
+            .mini-icon {
+              border-color: $amber-hi;
+              background: linear-gradient(180deg, $amber-hi, $amber-dk);
+              box-shadow:
+                inset 0 1px 0 rgba(#fff, 0.6),
+                0 2px 0 rgba($amber-dk, 0.9),
+                0 0 18px rgba($amber, 0.5);
+
+              // 旋钮转到锁定刻位（120°）
+              &::before {
+                transform: rotate(120deg);
+                opacity: 1;
+                background: repeating-conic-gradient(
+                  from 0deg,
+                  rgba($board-lo, 0.7) 0deg 1.4deg,
+                  transparent 1.4deg 30deg
+                );
+              }
+
+              // 锁定内环：亮底上用更粗更深的双环，表达旋钮锁定
+              &::after {
+                opacity: 1;
+                border-width: 2px;
+                border-color: rgba($board-lo, 0.62);
+                box-shadow:
+                  inset 0 0 0 1px rgba($board-lo, 0.28),
+                  inset 0 0 8px rgba($board-lo, 0.32);
+              }
+
+              svg {
+                // 亮底深图标
+                color: $board-lo;
+                transform: rotateX(14deg) rotate(-14deg);
+              }
+            }
+
+            .chip-label {
+              color: $amber-hi;
+              text-shadow: 0 0 10px rgba($amber, 0.55);
+            }
+
+            .mini-face {
+              animation: knobLock 0.45s cubic-bezier(0.2, 0.85, 0.25, 1.1);
+            }
+          }
+
+          // hover 叠加在 active 之上：选中项悬停时，锁定态的「抬起 + 快门开合 +
+          // 旋钮再转一格」全部生效。高特异性覆盖 active 的 120° 与深字图标。
+          &.active:hover {
+            border-color: $amber-hi;
+            box-shadow:
+              inset 0 1px 0 rgba(#fff, 0.35),
+              inset 0 0 14px rgba($amber, 0.28),
+              0 4px 0 rgba($steel-dk, 0.75),
+              0 6px 0 rgba($board-lo, 0.95),
+              0 12px 18px rgba(0, 0, 0, 0.5),
+              0 0 20px rgba($amber, 0.42);
 
             &::after {
-              content: '';
-              position: absolute;
-              inset: 0;
-              border-radius: 8px;
-              padding: 2.5px;
-              background: conic-gradient(
-                from var(--aurora-angle),
-                transparent 0deg,
-                rgba(196, 181, 253, 0.95) 42deg,
-                #8b5cf6 70deg,
-                rgba(245, 158, 11, 0.8) 132deg,
-                transparent 176deg,
-                transparent 360deg
-              );
-              -webkit-mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-              -webkit-mask-composite: xor;
-              mask:
-                linear-gradient(#fff 0 0) content-box,
-                linear-gradient(#fff 0 0);
-              mask-composite: exclude;
-              opacity: 0;
-              transition: opacity 0.3s ease;
-              pointer-events: none;
+              opacity: 1;
+              animation: shutterOpen 0.8s cubic-bezier(0.4, 0, 0.2, 1) 1;
             }
 
-            &:hover {
-              color: #e0e0ff;
-              background:
-                repeating-linear-gradient(
-                  105deg,
-                  rgba(255, 255, 255, 0.042) 0 1px,
-                  transparent 1px 3px
-                ),
-                linear-gradient(
-                  180deg,
-                  rgba(106, 92, 140, 0.58),
-                  rgba(56, 46, 83, 0.78) 45%,
-                  rgba(38, 31, 58, 0.85)
-                );
-              box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.26),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.48),
-                inset 1px 0 0 rgba(255, 255, 255, 0.08),
-                inset -1px 0 0 rgba(0, 0, 0, 0.26),
-                0 4px 8px rgba(0, 0, 0, 0.38),
-                0 6px 12px rgba(0, 0, 0, 0.26);
-
+            .mini-icon {
+              // 锁定 120° 基础上再转 18°：像旋钮被继续拧动
               &::before {
-                opacity: 0.85;
-                filter: drop-shadow(0 0 2.5px rgba(196, 181, 253, 0.5));
+                transform: rotate(138deg);
+                background: repeating-conic-gradient(
+                  from 0deg,
+                  rgba($board-lo, 0.85) 0deg 1.4deg,
+                  transparent 1.4deg 30deg
+                );
               }
 
               &::after {
                 opacity: 1;
-                animation: auroraSpin 2.6s linear infinite;
-                filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.55));
-              }
-
-              .chip-icon svg {
-                transform: scale(1.14);
-                color: #c4b5fd;
-                filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.5));
-              }
-            }
-
-            &.active {
-              color: #e0e0ff;
-              text-shadow: 0 0 10px rgba(#8b5cf6, 0.35);
-              border-color: rgba(196, 181, 253, 0.5) rgba(196, 181, 253, 0.22)
-                rgba(120, 67, 8, 0.55);
-              background:
-                repeating-linear-gradient(
-                  105deg,
-                  rgba(196, 181, 253, 0.045) 0 1px,
-                  transparent 1px 3px
-                ),
-                linear-gradient(
-                  180deg,
-                  rgba(112, 76, 176, 0.72),
-                  rgba(74, 47, 130, 0.85) 45%,
-                  rgba(52, 32, 94, 0.9)
-                );
-              box-shadow:
-                inset 0 1px 0 rgba(196, 181, 253, 0.32),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 16px rgba(139, 92, 246, 0.3),
-                0 2px 5px rgba(0, 0, 0, 0.32);
-
-              &::before {
-                opacity: 1;
-                animation: rivetGlow 3.2s ease-in-out infinite;
-              }
-
-              .chip-icon {
-                background:
-                  radial-gradient(
-                    circle at 32% 28%,
-                    rgba(196, 181, 253, 0.45),
-                    transparent 52%
-                  ),
-                  radial-gradient(
-                    circle at 50% 62%,
-                    rgba(109, 72, 190, 0.95),
-                    rgba(41, 28, 74, 0.98)
-                  );
+                border-width: 2px;
+                border-color: rgba($board-lo, 0.72);
                 box-shadow:
-                  inset -3px -4px 8px rgba(0, 0, 0, 0.45),
-                  inset 2px 2px 5px rgba(196, 181, 253, 0.18),
-                  0 0 14px rgba(#8b5cf6, 0.35),
-                  0 0 20px rgba(139, 92, 246, 0.3),
-                  0 2px 7px rgba(0, 0, 0, 0.3);
-
-                &::before {
-                  opacity: 1;
-                  animation: orbitBreathe 3.2s ease-in-out infinite;
-                }
-
-                &::after {
-                  opacity: 1;
-                  animation: auroraSpin 1.8s linear infinite;
-                }
-
-                svg {
-                  filter: drop-shadow(0 0 4px rgba(196, 181, 253, 0.4));
-                }
+                  inset 0 0 0 1px rgba($board-lo, 0.35),
+                  inset 0 0 10px rgba($board-lo, 0.4);
               }
 
-              &:hover {
-                .chip-icon svg {
-                  transform: scale(1.06);
-                }
+              svg {
+                transform: rotateX(14deg) rotate(-20deg);
               }
             }
           }
@@ -1769,120 +3047,159 @@ $peak-gold-pale: #fffbeb;
   }
 }
 
-@keyframes rivetGlowGreen {
+// ===== 动画 =====
+// 验讫章盖下：从放大旋转换位回弹到盖实，带轻微下压
+@keyframes stampDown {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-30deg);
+  }
+
+  62% {
+    opacity: 0.72;
+    transform: scale(0.9) rotate(-7deg);
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+// 琥珀描边呼吸：active 时轻微明暗起伏
+@keyframes amberPulse {
   0%,
   100% {
-    filter: drop-shadow(0 0 2px rgba(52, 211, 153, 0.45));
+    box-shadow:
+      inset 0 0 0 1px rgba($amber, 0.35),
+      0 0 0 1px rgba($amber, 0.3),
+      0 0 14px rgba($amber, 0.28);
   }
 
   50% {
-    filter: drop-shadow(0 0 7px rgba(52, 211, 153, 0.9));
+    box-shadow:
+      inset 0 0 0 1px rgba($amber, 0.55),
+      0 0 0 1px rgba($amber, 0.5),
+      0 0 22px rgba($amber, 0.45);
   }
 }
 
-@keyframes rivetGlow {
+// 旋钮锁定：轻微过冲后回弹，模拟旋钮卡入刻位
+@keyframes knobLock {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  60% {
+    transform: rotate(-4deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+// 相机快门开合：两片叶片先合拢曝光，再分别向左/右滑出按钮，露出灯箱画面。
+// 一次性播放（非循环）；background-position 百分比配合 50% 宽叶片实现左右对开：
+// 0%/100% = 两片正好铺满，-100%/200% = 完全滑到按钮外侧。
+@keyframes shutterOpen {
+  0%,
+  32% {
+    opacity: 1;
+    background-position:
+      0% 0,
+      100% 0;
+  }
+
+  100% {
+    opacity: 1;
+    background-position:
+      -100% 0,
+      200% 0;
+  }
+}
+
+@keyframes boardBlink {
   0%,
   100% {
-    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.4));
+    opacity: 0.55;
   }
 
   50% {
-    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85));
+    opacity: 1;
   }
 }
 
-@property --aurora-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
+@keyframes cursorBlink {
+  0%,
+  49% {
+    opacity: 0.9;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 
-@keyframes auroraSpin {
+@keyframes boardScan {
+  0% {
+    background-position: 0 -120%;
+  }
+
+  100% {
+    background-position: 0 220%;
+  }
+}
+
+@keyframes flapTurn {
+  0% {
+    transform: rotateX(0deg);
+  }
+
+  48% {
+    transform: rotateX(88deg);
+  }
+
+  50% {
+    transform: rotateX(-88deg);
+  }
+
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+// 待命态：航显牌呼吸，提示「已输入但未确认」
+@keyframes pendingPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(0.62);
+  }
+}
+
+// 确认键入场：从右侧推进来，带一点翻转感
+@keyframes commitIn {
   from {
-    --aurora-angle: 0deg;
+    opacity: 0;
+    transform: translateX(7px) scale(0.92);
   }
 
   to {
-    --aurora-angle: 360deg;
-  }
-}
-
-@keyframes orbitBreathe {
-  0%,
-  100% {
-    opacity: 0.65;
-  }
-
-  50% {
     opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
-@keyframes altBreath {
-  0%,
-  100% {
-    opacity: 0.5;
-    box-shadow: 0 0 4px rgba(34, 211, 238, 0.5);
-  }
-
-  50% {
-    opacity: 1;
-    box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
-  }
-}
-
-@keyframes starPulse {
-  0%,
-  100% {
-    transform: scale(1.2);
-    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.65));
-  }
-
-  50% {
-    transform: scale(1.45);
-    filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95));
-  }
-}
-
-@keyframes cornerStarGlow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 2px rgba(196, 181, 253, 0.3));
-  }
-
-  50% {
-    filter: drop-shadow(0 0 5px rgba(196, 181, 253, 0.6));
-  }
-}
-
-@keyframes topLineFlow {
-  0%,
-  100% {
-    background-position: 0% 0;
-  }
-
-  50% {
-    background-position: 100% 0;
-  }
-}
-
-@keyframes glyphPulse {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 3px rgba(139, 92, 246, 0.4));
-  }
-
-  50% {
-    filter: drop-shadow(0 0 6px rgba(139, 92, 246, 0.75));
-  }
-}
-
-@keyframes lineFlow {
-  0% {
-    background-position: 0% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
+@media (prefers-reduced-motion: reduce) {
+  .filter-header *,
+  .filter-header *::before,
+  .filter-header *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }

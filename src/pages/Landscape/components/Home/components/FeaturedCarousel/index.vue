@@ -392,7 +392,7 @@
   import { useShareMenu } from '../../composables/useShareMenu';
   import LandscapeImage from '../../../common/LandscapeImage/index.vue';
   import type { InteractionItem } from '@/typesOfPages/landscape';
-  import { showMessage } from '@/utils/landscape';
+  import { showMessage, downloadMedia } from '@/utils/landscape';
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
@@ -615,24 +615,8 @@
     });
   };
 
-  const handleDownload = async (slide: Slide) => {
-    try {
-      const response = await fetch(slide.image);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${slide.title}-${slide.id}.webp`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      showMessage.download.success(slide.title);
-    } catch (error) {
-      console.error('Download failed:', error);
-      showMessage.download.error();
-      window.open(slide.image, '_blank');
-    }
+  const handleDownload = (slide: Slide) => {
+    void downloadMedia(slide.image, `${slide.title}-${slide.id}.webp`);
   };
 
   onMounted(() => {

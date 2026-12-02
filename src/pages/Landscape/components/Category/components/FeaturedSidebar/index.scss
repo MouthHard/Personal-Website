@@ -1,909 +1,996 @@
-$red: #ef4444;
-$red-light: #f87171;
-$red-dark: #991b1b;
-$blue: #3b82f6;
-$blue-light: #60a5fa;
-$blue-dark: #1e3a5f;
+// ===== 精选推荐 · 暗房灯箱 / 摊开的明信片 =====
+// 材质语言：gunmetal 箱体 + 黄铜压边 + 滚花刻度盘；卡片是一张暖白卡纸的明信片
+$steel: #8b929e;
+$steel-hi: #dfe4ee;
+$amber: #ffc861;
+$amber-hi: #ffe6ad;
+$amber-dk: #a9781f;
+$ice: #8fd3ff;
 
-.featured-sidebar {
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(
-    180deg,
-    rgba(15, 15, 15, 0.95) 0%,
-    rgba(10, 10, 10, 0.95) 100%
-  );
-  backdrop-filter: blur(10px);
+// 卡片入场：从下方轻微上浮 + 淡入（保留卡片自身的倾斜角）
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(var(--tilt, 0deg));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+}
+
+// 胶片过片：齿孔离散地跳三格
+@keyframes filmAdvance {
+  from {
+    background-position:
+      0 0,
+      0 100%,
+      0 0,
+      0 0,
+      0 0;
+  }
+
+  to {
+    background-position:
+      27px 0,
+      27px 100%,
+      0 0,
+      0 0,
+      0 0;
+  }
+}
+
+// 玻璃反光扫过
+@keyframes sheenSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-130%);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(130%);
+  }
+}
+
+// 小铆钉：亮头 + 一字槽 + 落影（用于底沿压条 / 空态）
+@mixin rivet($size: 7px) {
   position: relative;
-  height: 100%;
-  overflow: hidden;
+  display: block;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #eef2f8 0 16%,
+    #a6aeba 40%,
+    #4d545f 72%,
+    #20252b 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(#fff, 0.85),
+    inset 0 -1px 2px rgba(#000, 0.6),
+    0 0 0 1px rgba(#000, 0.5),
+    0 1px 1px rgba(#000, 0.7);
 
   &::before {
     content: '';
     position: absolute;
+    inset: 38% 20%;
+    border-radius: 1px;
+    background: rgba(#0b0e12, 0.78);
+    box-shadow: 0 1px 0 rgba(#fff, 0.38);
+  }
+}
+
+.featured-sidebar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid rgba(#000, 0.9);
+
+  // 箱体：左侧黄铜圆棒 + 顶部暖光 + 竖向拉丝 + 中亮边暗的弧面
+  background:
+    linear-gradient(
+      90deg,
+      #07090c 0,
+      #6a4d16 1px,
+      #a87c2e 2px,
+      #f6e0b2 3px,
+      #bd9346 4px,
+      #4b3610 5px,
+      transparent 6px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(#fff, 0.035) 0 20%,
+      transparent 46% 64%,
+      rgba(#000, 0.28) 100%
+    ),
+    radial-gradient(
+      ellipse 120% 32% at 50% -6%,
+      rgba($amber, 0.13),
+      transparent 62%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(#fff, 0.015) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #1a2027 0%, #10141a 48%, #07090c 100%);
+  box-shadow:
+    inset 1px 0 0 rgba($amber, 0.34),
+    inset 2px 0 0 rgba($amber-dk, 0.24),
+    inset -1px 0 0 rgba(#000, 0.8),
+    inset 0 0 70px rgba(#000, 0.6),
+    0 0 30px rgba(#000, 0.55);
+
+  // 左侧刻尺：刻在黄铜棒上的细齿，两端渐隐
+  &::before {
+    content: '';
+    position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
-    height: 200px;
-    background: linear-gradient(180deg, rgba($red, 0.04) 0%, transparent 100%);
+    bottom: 0;
+    left: 2px;
+    z-index: 0;
+    width: 3px;
     pointer-events: none;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(#33240a, 0.75) 0 1px,
+      transparent 1px 14px
+    );
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0,
+      #000 5%,
+      #000 95%,
+      transparent 100%
+    );
   }
 
+  // === 头部：黄铜压边的金属铭牌 ===
   .sidebar-header {
-    padding: 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.02);
+    position: relative;
+    z-index: 6;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.55rem;
+    padding: 0.92rem 0.78rem 0.88rem 0.95rem;
 
-    .header-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(
-        135deg,
-        rgba($red, 0.2),
-        rgba($red-dark, 0.15)
-      );
-      border: 1px solid rgba($red, 0.3);
+    // 抛光斜切高光 + 细拉丝 + 上亮下暗的钢板
+    background:
+      linear-gradient(113deg, rgba(#fff, 0.09) 0 16%, transparent 40%),
+      repeating-linear-gradient(
+        90deg,
+        rgba(#fff, 0.022) 0 1px,
+        transparent 1px 2px
+      ),
+      linear-gradient(180deg, #3d454f 0%, #242b33 46%, #12161b 100%);
+    border-bottom: 1px solid #04060a;
+    box-shadow:
+      inset 0 1px 0 rgba($steel-hi, 0.34),
+      inset 0 -1px 0 rgba($amber, 0.34),
+      inset 0 -4px 7px -4px rgba($amber, 0.22),
+      inset 0 -12px 16px -12px rgba(#000, 0.9),
+      0 2px 0 rgba(#000, 0.7),
+      0 12px 20px -12px rgba(#000, 0.95);
+
+    // 星章：滚花外圈 + 凸起的内盘，读成一枚车出来的黄铜币
+    .header-badge {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      color: #241a08;
+      background: repeating-conic-gradient(
+        from 0deg,
+        #ffe9b8 0 2deg,
+        #9a6c1c 2deg 4.6deg
+      );
       box-shadow:
-        0 2px 8px rgba($red, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        0 0 0 1px rgba(#1d1608, 0.9),
+        0 2px 5px rgba(#000, 0.62),
+        0 0 14px rgba($amber, 0.24);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 34% 26%,
+          $amber-hi 0 22%,
+          $amber 46%,
+          $amber-dk 76%,
+          #66450f 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(#fff, 0.85),
+          inset 0 -2px 4px rgba(#5c3d0b, 0.9),
+          0 0 0 1px rgba(#3a290b, 0.75);
+      }
 
       svg {
+        position: relative;
+        z-index: 1;
         width: 16px;
         height: 16px;
-        color: $red-light;
+        filter: drop-shadow(0 1px 0 rgba(#fff, 0.35));
       }
     }
 
     .header-text {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      margin-right: auto;
 
       h3 {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #fff;
         margin: 0;
+        font-size: 1.04rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #f7eedd;
+        text-shadow:
+          0 1px 0 rgba(#000, 0.85),
+          0 0 12px rgba($amber, 0.14);
       }
 
-      .header-count {
-        font-size: 0.72rem;
-        color: rgba(255, 255, 255, 0.4);
-        padding: 2px 8px;
-        background: rgba(255, 255, 255, 0.06);
-        border-radius: 10px;
-        font-weight: 600;
+      .header-en {
+        position: relative;
+        padding-left: 13px;
+        font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+        font-size: 0.56rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        color: rgba($amber, 0.85);
+        text-shadow: 0 1px 0 rgba(#000, 0.8);
+
+        // 小标前的黄铜短划 + 一点，像刻度上的起标
+        &::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 0;
+          width: 9px;
+          height: 1px;
+          background: linear-gradient(90deg, transparent, rgba($amber, 0.75));
+          box-shadow: 6px 0 0 -0.2px rgba($amber, 0.5);
+        }
+
+        // 批次号：SPOTLIGHT 后面的两位计数，像胶片卷号
+        b {
+          margin-left: 8px;
+          font-size: 0.62rem;
+          color: rgba($amber-hi, 0.95);
+          letter-spacing: 0.08em;
+          text-shadow: 0 0 8px rgba($amber, 0.4);
+
+          &::before {
+            content: '·';
+            margin-right: 4px;
+            color: rgba($amber, 0.55);
+          }
+        }
+      }
+    }
+
+    // 换一批：一小段 35mm 胶片——过一格齿孔就是换一批
+    .film-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 76px;
+      height: 28px;
+      flex-shrink: 0;
+      padding: 0 7px;
+      cursor: pointer;
+      border: 0;
+      border-radius: 3px;
+      color: $amber-hi;
+      background:
+        radial-gradient(
+            circle at 4.5px 2.6px,
+            #0b0e12 0 1.65px,
+            transparent 2.15px
+          )
+          0 0 / 9px 5.2px repeat-x,
+        radial-gradient(
+            circle at 4.5px 2.6px,
+            #0b0e12 0 1.65px,
+            transparent 2.15px
+          )
+          0 100% / 9px 5.2px repeat-x,
+        linear-gradient(180deg, rgba($amber, 0.22) 0 1px, transparent 1px),
+        linear-gradient(
+          148deg,
+          rgba(#fff, 0.14) 0 22%,
+          rgba(#fff, 0.03) 38%,
+          transparent 52%
+        ),
+        linear-gradient(180deg, #453320 0%, #2b1f12 46%, #150f08 100%);
+      background-position:
+        0 0,
+        0 100%,
+        0 0,
+        0 0,
+        0 0;
+      box-shadow:
+        inset 0 0 0 1px rgba(#05070a, 0.85),
+        inset 0 1px 0 rgba($amber-hi, 0.24),
+        inset 0 -1px 0 rgba($amber, 0.12),
+        0 0 0 1px rgba(#241809, 0.9),
+        0 0 0 2px rgba($amber, 0.5),
+        0 0 0 3px rgba(#0b0805, 0.85),
+        0 1px 0 #6b4c12,
+        0 2px 0 #362611,
+        0 4px 8px -2px rgba(#000, 0.6),
+        0 8px 14px -5px rgba(#000, 0.7);
+      transition:
+        background-position 0.22s cubic-bezier(0.3, 0.8, 0.4, 1),
+        box-shadow 0.26s ease,
+        filter 0.26s ease;
+
+      .film-label {
+        position: relative;
+        z-index: 1;
+        font-size: 0.62rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 0.1em;
+        text-indent: 0.1em;
+        color: #fff4da;
+        text-shadow:
+          0 1px 0 rgba(#000, 0.85),
+          0 0 10px rgba($amber, 0.4);
+      }
+
+      // 右侧的小三角：胶片往右走
+      .film-cue {
+        position: relative;
+        z-index: 1;
+        width: 0;
+        height: 0;
+        border-top: 3px solid transparent;
+        border-bottom: 3px solid transparent;
+        border-left: 4px solid currentcolor;
+        opacity: 0.75;
+        transition:
+          transform 0.26s ease,
+          opacity 0.26s ease;
+      }
+
+      // 悬停：齿孔过一格，光从片边透出来
+      &:hover:not(:disabled) {
+        background-position:
+          9px 0,
+          9px 100%,
+          0 0,
+          0 0,
+          0 0;
+        filter: brightness(1.1) saturate(1.05);
+        box-shadow:
+          inset 0 0 0 1px rgba(#05070a, 0.85),
+          inset 0 1px 0 rgba($amber-hi, 0.34),
+          inset 0 -1px 0 rgba($amber, 0.16),
+          0 0 0 1px rgba(#241809, 0.9),
+          0 0 0 2px rgba($amber-hi, 0.72),
+          0 0 0 3px rgba(#0b0805, 0.85),
+          0 1px 0 #6b4c12,
+          0 2px 0 #362611,
+          0 4px 8px -2px rgba(#000, 0.55),
+          0 0 20px rgba($amber, 0.3);
+
+        .film-cue {
+          transform: translateX(2px);
+          opacity: 1;
+        }
+      }
+
+      &:active:not(:disabled) {
+        filter: brightness(0.94);
+        box-shadow:
+          inset 0 2px 4px rgba(#000, 0.75),
+          inset 0 0 0 1px rgba(#05070a, 0.9),
+          0 1px 0 rgba(#000, 0.4);
+      }
+
+      &:focus-visible {
+        outline: 2px solid rgba($amber, 0.85);
+        outline-offset: 3px;
+      }
+
+      // 刷新中：按钮不压暗，由齿孔连续过片表示正在走片
+      &:disabled {
+        cursor: default;
+        filter: saturate(0.75);
+      }
+
+      // 过片：齿孔一格格跳三格（27px = 3 个 9px 齿距，正好图案重合，
+      // 动画结束归位时看不出接缝）
+      &.is-winding {
+        animation: filmAdvance 0.32s steps(3, end);
       }
     }
   }
 
+  // === 胶片齿孔分隔条：冲孔带亮唇，像一条真的胶片边 ===
+  .rail-strip {
+    position: relative;
+    flex-shrink: 0;
+    height: 11px;
+    background:
+      radial-gradient(
+          circle at 5.5px 4.1px,
+          #020405 0 2.1px,
+          transparent 2.55px
+        )
+        0 0 / 15px 11px repeat-x,
+      radial-gradient(
+          circle at 5.5px 6.1px,
+          rgba($amber-hi, 0.34) 0 2.4px,
+          transparent 2.85px
+        )
+        0 0 / 15px 11px repeat-x,
+      linear-gradient(180deg, #3b434e 0%, #1c2229 46%, #0b0f13 100%);
+    border-top: 1px solid rgba(#000, 0.75);
+    border-bottom: 1px solid rgba(#000, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba($steel-hi, 0.16),
+      inset 0 -1px 0 rgba(#fff, 0.05),
+      0 4px 9px -3px rgba(#000, 0.8);
+  }
+
+  // === 卡片列表 ===
   .featured-list {
-    flex: 1;
-    padding: 0.75rem;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.72rem;
+    padding: 0.82rem 0.72rem 1.15rem 0.78rem;
     overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba($amber, 0.5) transparent;
 
     &::-webkit-scrollbar {
-      display: none;
+      width: 6px;
     }
 
-    .featured-item {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: featured-appear 0.6s ease-out backwards;
+    &::-webkit-scrollbar-track {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.02);
-      flex-shrink: 0;
-      width: 100%;
+    }
 
-      &.image {
-        &::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            135deg,
-            rgba($red, 0.06),
-            rgba($red-dark, 0.02)
-          );
-          opacity: 0;
-          transition: opacity 0.4s ease;
-          z-index: 1;
-          pointer-events: none;
-        }
+    &::-webkit-scrollbar-thumb {
+      border-radius: 3px;
+      background: linear-gradient(
+        180deg,
+        rgba($amber, 0.7),
+        rgba($amber-dk, 0.7)
+      );
+    }
 
-        &::after {
-          content: '';
-          position: absolute;
-          inset: -2px;
-          background: linear-gradient(
-            135deg,
-            rgba($red, 0.3),
-            rgba($red-light, 0.1)
-          );
-          border-radius: 14px;
-          opacity: 0;
-          transition: opacity 0.4s ease;
-          z-index: -1;
-        }
-
-        &:hover {
-          box-shadow:
-            0 15px 40px rgba(0, 0, 0, 0.35),
-            0 0 25px rgba($red, 0.1),
-            inset 0 1px 0 rgba(255, 255, 255, 0.05);
-          border-color: rgba($red, 0.35);
-        }
-      }
-
-      &.video {
-        border-color: rgba($blue, 0.1);
-
-        &::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            135deg,
-            rgba($blue, 0.06),
-            rgba($blue-dark, 0.03)
-          );
-          opacity: 0;
-          transition: opacity 0.4s ease;
-          z-index: 1;
-          pointer-events: none;
-        }
-
-        &::after {
-          content: '';
-          position: absolute;
-          inset: -2px;
-          background: linear-gradient(
-            135deg,
-            rgba($blue, 0.3),
-            rgba($blue-light, 0.1)
-          );
-          border-radius: 14px;
-          opacity: 0;
-          transition: opacity 0.4s ease;
-          z-index: -1;
-        }
-
-        &:hover {
-          box-shadow:
-            0 15px 40px rgba(0, 0, 0, 0.35),
-            0 0 25px rgba($blue, 0.1),
-            inset 0 1px 0 rgba(255, 255, 255, 0.05);
-          border-color: rgba($blue, 0.4);
-        }
-      }
-
-      &:hover {
-        transform: translateY(-8px) scale(1.03);
-
-        &::before {
-          opacity: 1;
-        }
-
-        &::after {
-          opacity: 1;
-        }
-
-        // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
-        .item-thumb :deep(img) {
-          transform: scale(1.1);
-        }
-
-        .item-info-overlay {
-          opacity: 1;
-        }
-
-        .item-actions {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .item-thumb {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16/9;
-        overflow: hidden;
-        cursor: pointer;
-
-        // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
-        :deep(img) {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: transform 0.5s ease;
-        }
-
-        .type-indicator {
-          position: absolute;
-          top: 8px;
-          left: 8px;
-          z-index: 3;
-          width: 26px;
-          height: 26px;
-          border-radius: 7px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          backdrop-filter: blur(10px);
-          transition: transform 0.3s ease;
-
-          &.image {
-            background: linear-gradient(
-              135deg,
-              rgba($red, 0.75),
-              rgba($red-dark, 0.6)
-            );
-            border: 1px solid rgba($red, 0.4);
-            box-shadow:
-              0 2px 8px rgba($red, 0.25),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
-          }
-
-          &.video {
-            background: linear-gradient(
-              135deg,
-              rgba($blue, 0.75),
-              rgba($blue-dark, 0.6)
-            );
-            border: 1px solid rgba($blue, 0.4);
-            box-shadow:
-              0 2px 8px rgba($blue, 0.25),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
-          }
-
-          svg {
-            width: 13px;
-            height: 13px;
-            color: #fff;
-            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
-          }
-        }
-      }
-
-      .item-info-overlay {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: 0.75rem 0.85rem;
-        z-index: 2;
-        opacity: 0.85;
-        transition: all 0.4s ease;
-
-        &.image {
-          background: linear-gradient(
-            to top,
-            rgba(0, 0, 0, 0.92) 0%,
-            rgba(0, 0, 0, 0.4) 40%,
-            rgba($red-dark, 0.06) 68%,
-            transparent 100%
-          );
-        }
-
-        &.video {
-          background: linear-gradient(
-            to top,
-            rgba(0, 0, 0, 0.92) 0%,
-            rgba(0, 0, 0, 0.4) 40%,
-            rgba($blue-dark, 0.08) 68%,
-            transparent 100%
-          );
-        }
-
-        h4 {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #fff;
-          margin: 0 0 0.2rem;
-          text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-          letter-spacing: 0.02em;
-          line-height: 1.3;
-        }
-
-        p {
-          font-size: 0.72rem;
-          color: rgba(255, 255, 255, 0.6);
-          margin: 0 0 0.4rem;
-          text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
-        }
-
-        .item-actions {
-          display: flex;
-          gap: 0.25rem;
-          flex-wrap: wrap;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: all 0.3s ease;
-
-          .act-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.2rem;
-            padding: 0.15rem 0.4rem;
-            border-radius: 1.2rem;
-            font-size: 0.6rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            transition: all 0.25s ease;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-
-            svg {
-              width: 9px;
-              height: 9px;
-              flex-shrink: 0;
-            }
-
-            &.act-views {
-              cursor: default;
-            }
-
-            &.act-like {
-              cursor: pointer;
-            }
-
-            &.act-bookmark {
-              cursor: pointer;
-            }
-
-            &.act-share {
-              cursor: pointer;
-            }
-
-            &.act-download {
-              cursor: pointer;
-            }
-
-            &:hover {
-              transform: translateY(-1px) scale(1.06);
-            }
-          }
-
-          &.image .act-chip {
-            &.act-views {
-              background: linear-gradient(
-                to bottom right,
-                rgba($red-dark, 0.18),
-                rgba($red-dark, 0.12)
-              );
-              color: #fca5a5;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba($red, 0.08);
-              border-color: rgba($red-dark, 0.3);
-
-              svg {
-                color: $red-light;
-              }
-            }
-
-            &.act-like {
-              background: linear-gradient(
-                to bottom right,
-                rgba(225, 29, 72, 0.18),
-                rgba(225, 29, 72, 0.1)
-              );
-              color: #fda4af;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(244, 63, 94, 0.08);
-              border-color: rgba(225, 29, 72, 0.3);
-
-              svg {
-                color: #fb7185;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(244, 63, 94, 0.15),
-                  0 0 6px rgba(244, 63, 94, 0.25);
-                color: #fff;
-              }
-            }
-
-            &.act-bookmark {
-              background: linear-gradient(
-                to bottom right,
-                rgba(180, 130, 20, 0.15),
-                rgba(180, 130, 20, 0.08)
-              );
-              color: #fde68a;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(251, 191, 36, 0.06);
-              border-color: rgba(180, 130, 20, 0.3);
-
-              svg {
-                color: #fbbf24;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(251, 191, 36, 0.12),
-                  0 0 6px rgba(251, 191, 36, 0.2);
-                color: #fff;
-              }
-            }
-
-            &.act-share {
-              background: linear-gradient(
-                to bottom right,
-                rgba(200, 90, 40, 0.15),
-                rgba(200, 90, 40, 0.08)
-              );
-              color: #fed7aa;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(251, 146, 60, 0.06);
-              border-color: rgba(200, 90, 40, 0.3);
-
-              svg {
-                color: #fb923c;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(251, 146, 60, 0.12),
-                  0 0 6px rgba(251, 146, 60, 0.2);
-                color: #fff;
-              }
-            }
-
-            &.act-download {
-              background: linear-gradient(
-                to bottom right,
-                rgba(16, 150, 110, 0.15),
-                rgba(16, 150, 110, 0.08)
-              );
-              color: #6ee7b7;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(52, 211, 153, 0.06);
-              border-color: rgba(16, 150, 110, 0.3);
-
-              svg {
-                color: #34d399;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(52, 211, 153, 0.12),
-                  0 0 6px rgba(52, 211, 153, 0.2);
-                color: #fff;
-              }
-            }
-          }
-
-          &.video .act-chip {
-            &.act-views {
-              background: linear-gradient(
-                to bottom right,
-                rgba($blue-dark, 0.18),
-                rgba($blue-dark, 0.12)
-              );
-              color: #93c5fd;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba($blue, 0.08);
-              border-color: rgba($blue-dark, 0.3);
-
-              svg {
-                color: $blue-light;
-              }
-            }
-
-            &.act-like {
-              background: linear-gradient(
-                to bottom right,
-                rgba(225, 29, 72, 0.18),
-                rgba(225, 29, 72, 0.1)
-              );
-              color: #fda4af;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(244, 63, 94, 0.08);
-              border-color: rgba(225, 29, 72, 0.3);
-
-              svg {
-                color: #fb7185;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(244, 63, 94, 0.15),
-                  0 0 6px rgba(244, 63, 94, 0.25);
-                color: #fff;
-              }
-            }
-
-            &.act-bookmark {
-              background: linear-gradient(
-                to bottom right,
-                rgba(180, 130, 20, 0.15),
-                rgba(180, 130, 20, 0.08)
-              );
-              color: #fde68a;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(251, 191, 36, 0.06);
-              border-color: rgba(180, 130, 20, 0.3);
-
-              svg {
-                color: #fbbf24;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(251, 191, 36, 0.12),
-                  0 0 6px rgba(251, 191, 36, 0.2);
-                color: #fff;
-              }
-            }
-
-            &.act-share {
-              background: linear-gradient(
-                to bottom right,
-                rgba(10, 120, 190, 0.15),
-                rgba(10, 120, 190, 0.08)
-              );
-              color: #bae6fd;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(56, 189, 248, 0.06);
-              border-color: rgba(10, 120, 190, 0.3);
-
-              svg {
-                color: #38bdf8;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(56, 189, 248, 0.12),
-                  0 0 6px rgba(56, 189, 248, 0.2);
-                color: #fff;
-              }
-            }
-
-            &.act-download {
-              background: linear-gradient(
-                to bottom right,
-                rgba(16, 150, 110, 0.15),
-                rgba(16, 150, 110, 0.08)
-              );
-              color: #6ee7b7;
-              box-shadow:
-                inset 1px 1px 2px rgba(0, 0, 0, 0.5),
-                inset -1px -1px 2px rgba(52, 211, 153, 0.06);
-              border-color: rgba(16, 150, 110, 0.3);
-
-              svg {
-                color: #34d399;
-              }
-
-              &:hover {
-                box-shadow:
-                  inset 1px 1px 1px rgba(0, 0, 0, 0.4),
-                  inset -1px -1px 2px rgba(52, 211, 153, 0.12),
-                  0 0 6px rgba(52, 211, 153, 0.2);
-                color: #fff;
-              }
-            }
-          }
-        }
-      }
+    // 摇奖中：旧牌压暗，等新牌换上来（不要压太黑，否则像坏了）
+    &.is-refreshing .featured-item {
+      opacity: 0.5;
+      filter: saturate(0.65) brightness(0.92);
     }
   }
 
+  // === 单张卡片：一张摊在暗箱里的明信片 ===
+  // 不再有金属框：卡片本身就是纸——暖白卡纸、细纤维、微微歪着；
+  // 照片像贴在纸上的相纸，编号与媒体类型印在右上角的邮票里。
+  .featured-item {
+    --tilt: -0.55deg;
+
+    position: relative;
+    flex-shrink: 0;
+    padding: 8px 8px 0;
+    border-radius: 2px;
+    cursor: pointer;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.16 0.05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23p)'/%3E%3C/svg%3E")
+        0 0 / 120px 120px,
+      repeating-linear-gradient(
+        0deg,
+        rgba(#a98d5e, 0.045) 0 1px,
+        transparent 1px 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(#a98d5e, 0.03) 0 1px,
+        transparent 1px 4px
+      ),
+      // 右下角一圈陈旧的水渍，纸放久了会这样
+      radial-gradient(82% 58% at 86% 99%, rgba(#8b6a37, 0.1), transparent 64%),
+      radial-gradient(
+        125% 95% at 26% 4%,
+        #f0e2c3 0%,
+        #e2cfa6 44%,
+        #c9ae80 100%
+      );
+    box-shadow:
+      inset 0 1px 0 rgba(#fff, 0.72),
+      inset 0 0 0 1px rgba(#fff, 0.34),
+      inset 0 0 18px -8px rgba(#7a5d32, 0.45),
+      0 2px 0 rgba(#c0aa83, 0.55),
+      0 3px 1px rgba(#6d5a3a, 0.5),
+      0 14px 24px -8px rgba(#000, 0.82),
+      0 3px 7px -2px rgba(#000, 0.45);
+    transform: rotate(var(--tilt));
+    transition:
+      transform 0.36s cubic-bezier(0.2, 0.8, 0.3, 1),
+      box-shadow 0.36s ease;
+    animation: cardIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+
+    // 一左一右交替，像随手摊在桌上的照片，而不是排好的网格
+    &:nth-child(even) {
+      --tilt: 0.5deg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba($amber, 0.85);
+      outline-offset: 4px;
+    }
+
+    // 抬起：扶正、离桌面更远，影子跟着拉长
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-5px) rotate(0deg);
+      box-shadow:
+        inset 0 1px 0 rgba(#fff, 0.95),
+        inset 0 0 0 1px rgba(#fff, 0.5),
+        0 2px 0 rgba(#cdb995, 0.55),
+        0 3px 1px rgba(#6d5a3a, 0.5),
+        0 22px 34px -10px rgba(#000, 0.88),
+        0 5px 12px -3px rgba(#000, 0.5),
+        0 0 22px rgba($amber, 0.14);
+    }
+  }
+
+  // 相片：贴在卡纸上的一张相纸，比纸面高一点点
+  .pc-photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1px;
+    aspect-ratio: 3 / 2;
+    background: #0b0d10;
+    box-shadow:
+      0 0 0 1px rgba(#8a7148, 0.5),
+      0 1px 0 rgba(#fff, 0.95),
+      0 4px 10px -3px rgba(#6b5334, 0.55),
+      inset 0 0 0 1px rgba(#000, 0.35);
+
+    // 相纸光泽：很淡的一层斜光，不要玻璃感
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          148deg,
+          rgba(#fff, 0.12) 0%,
+          rgba(#fff, 0.03) 24%,
+          transparent 44%
+        ),
+        linear-gradient(0deg, rgba(#04060a, 0.3) 0%, transparent 18%);
+    }
+
+    // 颗粒 + 四角暗角
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.42;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(
+          ellipse at 50% 50%,
+          transparent 48%,
+          rgba(#000, 0.3) 100%
+        );
+      background-size:
+        140px 140px,
+        100% 100%;
+    }
+
+    // LandscapeImage 的 img 在组件内部，需 :deep 才能命中
+    :deep(img) {
+      transition:
+        transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1),
+        filter 0.35s ease;
+      filter: saturate(0.96) contrast(1.03);
+    }
+  }
+
+  .featured-item:hover .pc-photo :deep(img),
+  .featured-item:focus-visible .pc-photo :deep(img) {
+    transform: scale(1.05);
+    filter: saturate(1.08) contrast(1.05);
+  }
+
+  // 光泽扫过
+  .pc-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 34%,
+      rgba(#fff, 0.2) 46%,
+      rgba($amber-hi, 0.12) 53%,
+      transparent 64%
+    );
+  }
+
+  .featured-item:hover .pc-sheen {
+    animation: sheenSweep 0.9s ease-out;
+  }
+
+  // 邮票：编号与媒体类型都印在票面上，压在相片右上角
+  .pc-stamp {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    z-index: 4;
+    width: 42px;
+    height: 50px;
+    transform: rotate(3.2deg);
+    filter: drop-shadow(0 4px 5px rgba(#15100a, 0.5));
+    transition:
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1),
+      filter 0.32s ease;
+  }
+
+  .pc-stamp-in {
+    --hole: 2.4px;
+    --tile: 6px;
+
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: #6b5226;
+    background: radial-gradient(
+      circle at 48% 36%,
+      #fdf6e4 0%,
+      #f1e2bf 54%,
+      #ddc89c 100%
+    );
+
+    // 票面内框：印刷的细线框，与齿孔之间留一圈纸边
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(#a4813f, 0.42);
+      border-radius: 1px;
+      pointer-events: none;
+    }
+
+    // 齿孔：四边各打一排半圆孔（多层 mask 取并集，中心块内缩让出孔位）
+    -webkit-mask:
+      radial-gradient(
+          circle at 50% 0,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 0 / var(--tile) var(--tile) repeat-x,
+      radial-gradient(
+          circle at 50% 100%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 100% / var(--tile) var(--tile) repeat-x,
+      radial-gradient(
+          circle at 0 50%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 0 / var(--tile) var(--tile) repeat-y,
+      radial-gradient(
+          circle at 100% 50%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        100% 0 / var(--tile) var(--tile) repeat-y,
+      linear-gradient(#000, #000) 50% 50% / calc(100% - var(--hole) * 2)
+        calc(100% - var(--hole) * 2) no-repeat;
+    mask:
+      radial-gradient(
+          circle at 50% 0,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 0 / var(--tile) var(--tile) repeat-x,
+      radial-gradient(
+          circle at 50% 100%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 100% / var(--tile) var(--tile) repeat-x,
+      radial-gradient(
+          circle at 0 50%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        0 0 / var(--tile) var(--tile) repeat-y,
+      radial-gradient(
+          circle at 100% 50%,
+          transparent var(--hole),
+          #000 calc(var(--hole) + 0.4px)
+        )
+        100% 0 / var(--tile) var(--tile) repeat-y,
+      linear-gradient(#000, #000) 50% 50% / calc(100% - var(--hole) * 2)
+        calc(100% - var(--hole) * 2) no-repeat;
+
+    svg {
+      width: 11px;
+      height: 11px;
+      opacity: 0.85;
+    }
+
+    b {
+      font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    // 面值行：相片写 35MM，视频写时长
+    i {
+      width: 22px;
+      padding-top: 2px;
+      border-top: 1px solid rgba(#8a6b35, 0.4);
+      font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+      font-size: 0.42rem;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.1em;
+      text-align: center;
+      opacity: 0.72;
+    }
+  }
+
+  // 抬卡时邮票抬得更高一点，形成一点视差
+  .featured-item:hover .pc-stamp,
+  .featured-item:focus-visible .pc-stamp {
+    transform: rotate(1.2deg) translateY(-3px);
+    filter: drop-shadow(0 8px 10px rgba(#15100a, 0.55));
+  }
+
+  // 说明：印在卡纸上的两行字，上面一道浅压印横线
+  .pc-caption {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 10px;
+    padding: 9px 4px 11px;
+    border-top: 1px solid rgba(#b8a077, 0.45);
+    box-shadow: inset 0 1px 0 rgba(#fff, 0.85);
+
+    h4 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #2b2318;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 0 rgba(#fff, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pc-loc {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #453318;
+      text-shadow: 0 1px 0 rgba(#fff, 0.6);
+    }
+
+    .pc-loc-text {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    // 地点前的小铜点：纸上的一枚定位钉
+    .pc-pin {
+      width: 5px;
+      height: 5px;
+      flex-shrink: 0;
+      transform: rotate(45deg);
+      background: linear-gradient(
+        135deg,
+        #d6ac5d 0%,
+        #a5761f 70%,
+        #8a6118 100%
+      );
+      box-shadow:
+        0 0 0 1px rgba(#fff, 0.6),
+        0 1px 1px rgba(#6b5024, 0.45);
+    }
+  }
+
+  // === 底沿压条：给箱体收口 ===
+  .sidebar-foot {
+    position: relative;
+    z-index: 6;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 9px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(#fff, 0.022) 0 1px,
+        transparent 1px 2px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(#fff, 0.018) 0 1px,
+        transparent 1px 4px
+      ),
+      linear-gradient(180deg, #313943 0%, #171c23 44%, #090c10 100%);
+    border-top: 1px solid rgba(#000, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba($steel-hi, 0.2),
+      inset 0 3px 7px -4px rgba(#000, 0.95),
+      inset 0 -1px 0 rgba($amber, 0.14),
+      0 -10px 16px -12px rgba(#000, 0.95);
+
+    .foot-rivet {
+      @include rivet(6px);
+    }
+
+    .foot-line {
+      flex: 1 1 auto;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(#fff, 0.14) 22%,
+        rgba(#fff, 0.14) 78%,
+        transparent
+      );
+      box-shadow: 0 1px 0 rgba(#000, 0.65);
+    }
+
+    .foot-text {
+      flex-shrink: 0;
+      padding: 2px 7px 3px;
+      border-radius: 2px;
+      font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: rgba(#c3ccd9, 0.52);
+      background: linear-gradient(180deg, #080b0e, #12181e);
+      box-shadow:
+        inset 0 1px 2px rgba(#000, 0.9),
+        0 1px 0 rgba(#fff, 0.09);
+      text-shadow: 0 1px 0 rgba(#000, 0.9);
+    }
+  }
+
+  // === 空态 ===
   .featured-empty {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.1rem;
+    gap: 0.55rem;
     padding: 1.5rem 1.25rem;
-    animation: empty-enter 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    text-align: center;
 
-    .empty-scene {
+    .empty-star {
       position: relative;
-      width: 170px;
-      height: 118px;
-
-      .orbit-track {
-        position: absolute;
-        top: 52px;
-        left: 8px;
-        right: 8px;
-        height: 1.5px;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          rgba($red, 0.35) 18%,
-          rgba($red-light, 0.28) 82%,
-          transparent
-        );
-        transform: rotate(-14deg);
-        transform-origin: center;
-
-        &::before {
-          content: '';
-          position: absolute;
-          inset: -4px 0;
-          background: repeating-linear-gradient(
-            90deg,
-            transparent 0 7px,
-            rgba($red, 0.3) 7px 10px
-          );
-          mask-image: linear-gradient(
-            90deg,
-            transparent,
-            #000 20%,
-            #000 80%,
-            transparent
-          );
-        }
-      }
-
-      .dormant-star {
-        position: absolute;
-        top: 34px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 38px;
-        height: 38px;
-
-        .star-core {
-          position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          background:
-            radial-gradient(
-              circle at 34% 30%,
-              rgba($red-light, 0.35),
-              transparent 55%
-            ),
-            radial-gradient(
-              circle at 50% 55%,
-              rgba($red-dark, 0.4),
-              rgba(12, 8, 8, 0.9) 75%
-            );
-          border: 1.5px solid rgba($red, 0.5);
-          box-shadow:
-            inset 0 2px 6px rgba($red-dark, 0.5),
-            inset 0 -1px 2px rgba(0, 0, 0, 0.6),
-            0 4px 14px rgba(0, 0, 0, 0.45),
-            0 0 18px rgba($red, 0.16);
-          animation: dormant-breathe 3.8s ease-in-out infinite;
-        }
-
-        .pulse-ring {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          border: 1.5px solid rgba($red-light, 0.55);
-          transform: translate(-50%, -50%);
-          opacity: 0;
-          animation: ring-search 3.2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-          pointer-events: none;
-
-          &.r-2 {
-            animation-delay: 1.6s;
-          }
-        }
-      }
-
-      .lit-star {
-        position: absolute;
-        background: linear-gradient(160deg, $red-light, $red-dark);
-        clip-path: polygon(
-          50% 0,
-          61% 39%,
-          100% 50%,
-          61% 61%,
-          50% 100%,
-          39% 61%,
-          0 50%,
-          39% 39%
-        );
-        filter: drop-shadow(0 0 5px rgba($red, 0.6));
-        animation: lit-twinkle 2.8s ease-in-out infinite;
-
-        &.s-1 {
-          top: 26px;
-          right: 18px;
-          width: 11px;
-          height: 11px;
-        }
-
-        &.s-2 {
-          bottom: 18px;
-          left: 22px;
-          width: 8px;
-          height: 8px;
-          animation-delay: 1.3s;
-        }
-      }
-
-      .dust {
-        position: absolute;
-        border-radius: 50%;
-        background: rgba($red-light, 0.8);
-        animation: lit-twinkle 3.4s ease-in-out infinite;
-
-        &.d-1 {
-          top: 8px;
-          left: 34px;
-          width: 2.5px;
-          height: 2.5px;
-          box-shadow: 0 0 5px rgba($red, 0.7);
-        }
-
-        &.d-2 {
-          top: 66px;
-          right: 44px;
-          width: 2px;
-          height: 2px;
-          background: rgba(255, 255, 255, 0.5);
-          animation-delay: 0.9s;
-        }
-
-        &.d-3 {
-          bottom: 6px;
-          right: 24px;
-          width: 2.5px;
-          height: 2.5px;
-          background: rgba($red-light, 0.55);
-          animation-delay: 1.8s;
-        }
-      }
-    }
-
-    .empty-copy {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 0.45rem;
-      text-align: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      color: rgba($amber, 0.6);
+      background: radial-gradient(
+        circle at 38% 28%,
+        rgba(#4a515c, 0.9),
+        #0e1216 72%
+      );
+      box-shadow:
+        inset 0 1px 0 rgba($steel-hi, 0.24),
+        inset 0 -2px 4px rgba(#000, 0.7),
+        0 0 0 1px rgba(#05070a, 0.9),
+        0 3px 6px rgba(#000, 0.6),
+        0 0 18px rgba($amber, 0.12);
 
-      .copy-tag {
-        padding: 3px 12px;
-        border-radius: 999px;
-        background: linear-gradient(
-          180deg,
-          rgba($red, 0.16),
-          rgba($red-dark, 0.2)
-        );
-        border: 1px solid rgba($red, 0.35);
-        color: rgba($red-light, 0.9);
-        font-size: 0.62rem;
-        font-weight: 700;
-        letter-spacing: 0.3em;
-        text-indent: 0.3em;
-        font-family: Consolas, Monaco, monospace;
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.08),
-          0 2px 6px rgba(0, 0, 0, 0.3);
+      svg {
+        width: 18px;
+        height: 18px;
       }
+    }
 
-      .copy-title {
-        margin: 0;
-        font-size: 1.02rem;
-        font-weight: 700;
-        color: rgba(255, 255, 255, 0.9);
-        letter-spacing: 0.03em;
-        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-      }
+    .empty-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e7ded0;
+      text-shadow: 0 1px 0 rgba(#000, 0.8);
+    }
 
-      .copy-hint {
-        margin: 0;
-        font-size: 0.8rem;
-        line-height: 1.6;
-        color: rgba(255, 255, 255, 0.42);
-        max-width: 190px;
-      }
+    .empty-hint {
+      margin: 0;
+      font-size: 0.7rem;
+      color: rgba(#b9c1cd, 0.55);
     }
   }
 }
 
-@keyframes empty-enter {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+// 窄屏隐藏：父组件的规则落在 grid 容器上，组件自身必须自己收口
+@media (max-width: 1200px) {
+  .featured-sidebar {
+    display: none;
   }
 }
 
-@keyframes dormant-breathe {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 2px 6px rgba($red-dark, 0.5),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.6),
-      0 4px 14px rgba(0, 0, 0, 0.45),
-      0 0 18px rgba($red, 0.16);
-  }
-
-  50% {
-    box-shadow:
-      inset 0 2px 6px rgba($red-dark, 0.5),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.6),
-      0 4px 14px rgba(0, 0, 0, 0.45),
-      0 0 30px rgba($red, 0.34);
-  }
-}
-
-@keyframes ring-search {
-  0% {
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0.8;
-  }
-
-  70% {
-    opacity: 0.12;
-  }
-
-  100% {
-    transform: translate(-50%, -50%) scale(1.9);
-    opacity: 0;
-  }
-}
-
-@keyframes lit-twinkle {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.82);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes featured-appear {
-  from {
-    opacity: 0;
-    transform: translateX(40px) scale(0.9);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
+@media (prefers-reduced-motion: reduce) {
+  .featured-sidebar {
+    .featured-item,
+    .pc-sheen,
+    .film-btn {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }

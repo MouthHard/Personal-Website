@@ -4,11 +4,6 @@ export const OSS =
 export const dimensions = [
   { id: 'theme', name: '主题', icon: '🎨' },
   { id: 'location', name: '地点', icon: '📍' },
-  { id: 'time', name: '时间', icon: '⏰' },
-  { id: 'weather', name: '天气', icon: '🌤️' },
-  { id: 'technique', name: '技术', icon: '📷' },
-  { id: 'style', name: '风格', icon: '🎭' },
-  { id: 'element', name: '元素', icon: '✨' },
 ];
 
 export const mainNavs = [
