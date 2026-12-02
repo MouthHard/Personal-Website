@@ -8,14 +8,18 @@ import type { Category } from '@/typesOfPages/landscape';
 export type { Category };
 
 // ============================================
-// 一级分类：主题分类（3 组 / 12 末级）
+// 一级分类：主题分类（5 组 / 21 末级）
+// 按「拍摄主体」单一标准切分，组间与末级间互斥：
+// 山川地貌 / 水域水景 / 森林植被 / 天象光影 / 城乡人文
+// 季节、时段、天气、技法、风格、元素均为卡片装饰标签，不进导航。
+// 0 件热门题材（雪景/河流/湿地/古迹古镇）保留占位，点进对应空态。
 // ============================================
 const themeCategories: Category[] = [
   {
-    id: 'nature',
-    name: '自然风物',
-    icon: '🌿',
-    description: '山川原野与季节风物',
+    id: 'landform',
+    name: '山川地貌',
+    icon: '🏔️',
+    description: '山峰、峡谷、沙漠与冰川',
     children: [
       {
         id: 'mountain',
@@ -30,6 +34,70 @@ const themeCategories: Category[] = [
         description: '峡谷、沟壑、峡湾',
       },
       {
+        id: 'desert',
+        name: '沙漠',
+        icon: '🏜️',
+        description: '沙漠、戈壁、沙丘',
+      },
+      {
+        id: 'glacier',
+        name: '冰川',
+        icon: '🧊',
+        description: '冰川、冰盖、冰原',
+      },
+      {
+        id: 'snow-scene',
+        name: '雪景',
+        icon: '❄️',
+        description: '积雪、雪原、冬日雪景',
+      },
+    ],
+  },
+  {
+    id: 'water',
+    name: '水域水景',
+    icon: '🌊',
+    description: '海岸、湖泊与瀑布',
+    children: [
+      {
+        id: 'beach',
+        name: '海岸',
+        icon: '🏖️',
+        description: '海滩、海岛、水上屋',
+      },
+      {
+        id: 'lake',
+        name: '湖泊',
+        icon: '💧',
+        description: '湖泊、静水、倒影',
+      },
+      {
+        id: 'waterfall',
+        name: '瀑布',
+        icon: '💦',
+        description: '瀑布、跌水',
+      },
+      {
+        id: 'river',
+        name: '河流',
+        icon: '🏞️',
+        description: '江河、溪流、水道',
+      },
+      {
+        id: 'wetland',
+        name: '湿地',
+        icon: '🦆',
+        description: '沼泽、滩涂、湿地',
+      },
+    ],
+  },
+  {
+    id: 'vegetation',
+    name: '森林植被',
+    icon: '🌲',
+    description: '森林、草原与花卉',
+    children: [
+      {
         id: 'forest',
         name: '森林',
         icon: '🌲',
@@ -42,16 +110,10 @@ const themeCategories: Category[] = [
         description: '草原、牧场、原野',
       },
       {
-        id: 'beach',
-        name: '海岸',
-        icon: '🏖️',
-        description: '海滩、海岛、水上屋',
-      },
-      {
-        id: 'spring',
-        name: '春日',
+        id: 'flowers',
+        name: '花卉',
         icon: '🌸',
-        description: '樱花、春花、新绿',
+        description: '樱花、花海、花卉',
       },
     ],
   },
@@ -59,7 +121,7 @@ const themeCategories: Category[] = [
     id: 'sky',
     name: '天象光影',
     icon: '🌌',
-    description: '日出日落与星空极光',
+    description: '日出日落、星空与极光',
     children: [
       {
         id: 'morning-glow',
@@ -79,13 +141,19 @@ const themeCategories: Category[] = [
         icon: '🌌',
         description: '北极光、极光光帘',
       },
+      {
+        id: 'clouds',
+        name: '云海云雾',
+        icon: '☁️',
+        description: '云海、云雾、雾气',
+      },
     ],
   },
   {
     id: 'urban',
-    name: '城市人文',
+    name: '城乡人文',
     icon: '🏙️',
-    description: '城市建筑与街头人文',
+    description: '天际线、夜景与人文古迹',
     children: [
       {
         id: 'skyline',
@@ -105,12 +173,18 @@ const themeCategories: Category[] = [
         icon: '🛣️',
         description: '街道、巷弄、人文纪实',
       },
+      {
+        id: 'heritage',
+        name: '古迹古镇',
+        icon: '🏛️',
+        description: '古建筑、古镇、乡村田园',
+      },
     ],
   },
 ];
 
 // ============================================
-// 一级分类：地点分类（2 组 / 9 末级）
+// 一级分类：地点分类（2 组 / 10 末级）
 // ============================================
 const locationCategories: Category[] = [
   {
@@ -180,6 +254,12 @@ const locationCategories: Category[] = [
         name: '非洲',
         icon: '🦁',
         description: '北非、东非、南非',
+      },
+      {
+        id: 'antarctica',
+        name: '南极洲',
+        icon: '🐧',
+        description: '南极大陆、极地考察站',
       },
     ],
   },

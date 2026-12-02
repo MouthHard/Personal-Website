@@ -139,7 +139,12 @@
               {{ formatNumber(getCount(item.id).shares) }}
             </span>
           </button>
-          <button class="act-chip act-download" type="button" @click.stop>
+          <button
+            class="act-chip act-download"
+            type="button"
+            aria-label="下载"
+            @click.stop="handleDownload(item)"
+          >
             <span class="chip-face">
               <DownloadIcon :stroke-width="2" />
             </span>
@@ -155,13 +160,18 @@
     ></div>
   </div>
 
-  <ShareMenu v-model:visible="showShareMenu" :work="shareWork" />
+  <ShareMenu
+    v-model:visible="showShareMenu"
+    :work="shareWork"
+    :share-url="shareUrl"
+  />
 </template>
 
 <script setup lang="ts">
   import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
   import { useInteractionStore } from '@/stores/landscape';
   import { formatNumber } from '@/utils/landscape/format';
+  import { buildItemShareUrl } from '@/utils/landscape/share';
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
@@ -186,6 +196,7 @@
     'toggle-like': [item: LandscapeItem];
     'toggle-love': [item: LandscapeItem];
     'toggle-favorite': [item: LandscapeItem];
+    download: [item: LandscapeItem];
   }>();
 
   const interactionStore = useInteractionStore();
@@ -207,6 +218,17 @@
   const handleShare = (item: LandscapeItem) => {
     currentShareItem.value = item;
     showShareMenu.value = true;
+  };
+
+  /** 分享出去的是作品深链，不是当前分类页地址 */
+  const shareUrl = computed(() =>
+    currentShareItem.value
+      ? buildItemShareUrl(currentShareItem.value.id)
+      : undefined,
+  );
+
+  const handleDownload = (item: LandscapeItem) => {
+    emit('download', item);
   };
 
   const getCount = (id: number | string) =>

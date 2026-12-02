@@ -3,6 +3,7 @@
     <div class="main-layout">
       <CategorySidebar
         :count-items="countItems"
+        :result-count="filteredItems.length"
         :search-query="searchQuery"
         :active-dimension="activeDimension"
         :selected-category="selectedCategory"
@@ -36,6 +37,7 @@
           @toggle-like="toggleLike"
           @toggle-love="toggleLove"
           @toggle-favorite="toggleFavorite"
+          @download="handleDownload"
         />
         <div v-else class="empty-state">
           <div class="empty-card">
@@ -155,25 +157,34 @@
 
     <CategoryDetailModal
       :item="selectedDetail"
-      @close="selectedDetail = null"
+      @close="closeDetail"
       @toggle-like="toggleLike"
       @toggle-love="toggleLove"
       @toggle-favorite="toggleFavorite"
       @share="handleShare"
-      @download="$emit('download', $event)"
+      @download="handleDownload"
+    />
+
+    <ShareMenu
+      v-model:visible="showShareMenu"
+      :work="shareWork"
+      :share-url="shareUrl"
     />
   </div>
-
-  <ShareMenu v-model:visible="showShareMenu" :work="shareWork" />
 </template>
 
 <script setup lang="ts">
   defineOptions({ name: 'Category' });
-  import { ref, computed, onMounted, onActivated, watch, toRef } from 'vue';
+  import { ref, computed, onActivated, watch, toRef } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { useInteractionStore } from '@/stores/landscape';
   import type { InteractionItem } from '@/typesOfPages/landscape';
-  import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
+  import {
+    showMessage,
+    createSimpleInteractionItem,
+    downloadMedia,
+    buildItemShareUrl,
+  } from '@/utils/landscape';
   import { useCategoryFilter } from '@/composables/landscape/category';
   import type { LandscapeItem } from '@/typesOfPages/landscape';
   import { categoryGroups } from '@/constants/landscape/categories';
@@ -217,12 +228,18 @@
     showShareMenu.value = true;
   };
 
+  /** 分享作品深链，收到链接的人能直接打开同一件作品 */
+  const shareUrl = computed(() =>
+    currentShareItem.value
+      ? buildItemShareUrl(currentShareItem.value.id)
+      : undefined,
+  );
+
   const emit = defineEmits<{
     'update:searchQuery': [value: string];
     'open-detail': [item: LandscapeItem];
     'toggle-like': [item: LandscapeItem];
     share: [item: LandscapeItem];
-    download: [item: LandscapeItem];
   }>();
 
   const itemsRef = toRef(props, 'items');
@@ -281,12 +298,6 @@
         return '观测数据尚未就绪，稍后再来或刷新试试';
     }
   });
-
-  /** 重置筛选的同时清掉搜索词，保证「重置」真的能救回空态 */
-  const resetAll = () => {
-    resetFilters();
-    emit('update:searchQuery', '');
-  };
 
   const goFullSearch = () => {
     const q = props.searchQuery.trim();
@@ -372,15 +383,26 @@
     }
   };
 
+  /** 卡片与弹窗的下载按钮统一走这里，之前只有 @click.stop 没有行为 */
+  const handleDownload = (item: LandscapeItem) => {
+    const source =
+      (item.type === 'video'
+        ? item.videoUrl || item.fullImage
+        : item.fullImage) ||
+      item.thumbnail ||
+      '';
+    const ext = /\.([a-z0-9]+)(?:\?|$)/i.exec(source)?.[1] ?? 'webp';
+    void downloadMedia(source, `${item.title}-${item.id}.${ext}`);
+  };
+
   const handleNavigationParams = () => {
     const { dimension, category, subCategory } = route.query;
 
     if (dimension && category && subCategory) {
       activeDimension.value = dimension as string;
 
-      if (!expandedDimensions.value.includes(dimension as string)) {
-        expandedDimensions.value.push(dimension as string);
-      }
+      // URL 直达同样只展开目标维度，先收起其他一级维度
+      expandedDimensions.value = [dimension as string];
 
       const group = categoryGroups.find((g) => g.key === dimension);
       if (group) {
@@ -389,9 +411,13 @@
           selectedCategory.value = cat;
 
           const categoryKey = `${dimension}-${category}`;
-          if (!expandedCategories.value.includes(categoryKey)) {
-            expandedCategories.value.push(categoryKey);
-          }
+          // URL 直达也遵守二级手风琴：同维度只展开当前分类所在的组
+          expandedCategories.value = [
+            ...expandedCategories.value.filter(
+              (key) => !key.startsWith(`${dimension}-`),
+            ),
+            categoryKey,
+          ];
 
           if (cat.children) {
             const subCat = cat.children.find((c) => c.id === subCategory);
@@ -404,32 +430,86 @@
     }
   };
 
+  /** 去掉 URL 上的 keyword 参数，其余 query 原样保留 */
+  const dropKeywordFromUrl = () => {
+    if (!('keyword' in route.query)) return;
+    const { keyword: _keyword, ...rest } = route.query;
+    void _keyword;
+    router.replace({ query: rest });
+  };
+
   const clearSearch = () => {
     emit('update:searchQuery', '');
+    dropKeywordFromUrl();
   };
 
-  // 从卡片「查看详情」带过来的检索词
+  /** 重置筛选的同时清掉搜索词与 URL 参数，保证「重置」真的能救回空态 */
+  const resetAll = () => {
+    resetFilters();
+    clearSearch();
+  };
+
+  /**
+   * 从卡片「查看详情」带过来的检索词。
+   * keyword 是「一次性意图」：读到就写进搜索框，并立刻从 URL 消费掉。
+   * 否则清空搜索后切走再回来，旧词会被 URL 重新复活，用户改过的词也会被覆盖。
+   */
   const applyKeywordFromRoute = () => {
     const { keyword } = route.query;
-    if (typeof keyword === 'string' && keyword.trim()) {
-      emit('update:searchQuery', keyword.trim());
-    }
+    if (typeof keyword !== 'string' || !keyword.trim()) return;
+    emit('update:searchQuery', keyword.trim());
+    dropKeywordFromUrl();
   };
 
-  onMounted(() => {
-    handleNavigationParams();
-  });
+  /** 深链 ?item= 进入时直接打开对应作品 */
+  const applyItemFromRoute = () => {
+    const { item } = route.query;
+    if (typeof item !== 'string' || !item) return;
+    const target = props.items.find((it) => getItemId(it.id) === item);
+    if (target) selectedDetail.value = target;
+  };
 
+  /** 关弹窗时把 URL 上的 item 一并收掉，避免刷新后又弹出来 */
+  const closeDetail = () => {
+    selectedDetail.value = null;
+    if (!('item' in route.query)) return;
+    const { item: _item, ...rest } = route.query;
+    void _item;
+    router.replace({ query: rest });
+  };
+
+  // 只在分类三参数真的变化时才重放，否则关弹窗触发的 query 变更
+  // 会把用户在侧栏里新选的分类覆盖回 URL 上的旧值。
+  let navSignature = '';
+  const syncNavigationFromRoute = () => {
+    const { dimension, category, subCategory } = route.query;
+    const signature = [dimension, category, subCategory].join('|');
+    if (signature === navSignature) return;
+    navSignature = signature;
+    handleNavigationParams();
+  };
+
+  const syncFromRoute = () => {
+    syncNavigationFromRoute();
+    applyKeywordFromRoute();
+    applyItemFromRoute();
+  };
+
+  // 首页热门话题 / 分类卡片是同页跳转，参数在组件存活期间就会变；
+  // 被 keep-alive 缓存后再次进入时 onActivated 再兜一次。
   watch(
-    () => route.query.keyword,
-    () => applyKeywordFromRoute(),
+    () => [
+      route.query.dimension,
+      route.query.category,
+      route.query.subCategory,
+      route.query.keyword,
+      route.query.item,
+    ],
+    () => syncFromRoute(),
     { immediate: true },
   );
 
-  // 页面被 keep-alive 缓存后，再次进入时同步检索词
-  onActivated(() => {
-    applyKeywordFromRoute();
-  });
+  onActivated(() => syncFromRoute());
 
   watch(
     () => props.items,
@@ -447,6 +527,8 @@
             },
           })),
         );
+        // 深链是冷启动进来的：数据到达前 props.items 还是空，这里补一次
+        applyItemFromRoute();
       }
     },
     { immediate: true },

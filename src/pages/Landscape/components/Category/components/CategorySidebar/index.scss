@@ -2105,3 +2105,13 @@
     animation: none;
   }
 }
+
+// 只在键盘导航时出现的焦点环，鼠标点击不显示
+.tree-sidebar {
+  .level-1-item > .item-header:focus-visible,
+  .level-2-item > .item-header:focus-visible,
+  .level-3-item:focus-visible {
+    outline: 2px solid rgba(186, 230, 253, 0.55);
+    outline-offset: 2px;
+  }
+}

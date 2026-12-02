@@ -8,19 +8,32 @@ import type { ContactChannel } from '@/typesOfPages/landscape/common';
 import { parseCount } from './format';
 
 const categoryTagLabels: Record<string, string> = {
-  // 主题
+  // 主题 · 山川地貌
   mountain: '山峦',
   valley: '峡谷',
+  desert: '沙漠',
+  glacier: '冰川',
+  'snow-scene': '雪景',
+  // 主题 · 水域水景
+  beach: '海岸',
+  lake: '湖泊',
+  waterfall: '瀑布',
+  river: '河流',
+  wetland: '湿地',
+  // 主题 · 森林植被
   forest: '森林',
   grassland: '草原',
-  beach: '海岸',
   spring: '春日',
+  // 主题 · 天象光影
   'morning-glow': '日出日落',
   starry: '星空',
   aurora: '极光',
+  clouds: '云海云雾',
+  // 主题 · 城乡人文
   skyline: '城市天际线',
   nightview: '城市夜景',
   street: '街景人文',
+  heritage: '古迹古镇',
   architecture: '建筑',
   water: '水域',
   // 地点
@@ -33,6 +46,7 @@ const categoryTagLabels: Record<string, string> = {
   asia: '亚洲',
   oceania: '大洋洲',
   africa: '非洲',
+  antarctica: '南极洲',
   // 时间
   dawn: '黎明',
   'sunrise-time': '日出',

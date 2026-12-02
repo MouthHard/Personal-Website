@@ -49,13 +49,9 @@ export function useCategoryFilter(
   const selectedSubCategory = ref<Category | null>(null);
   const activeFilter = ref('latest');
   const mediaType = ref<'all' | 'image' | 'video'>('all');
-  // 两个维度默认全展开：分类导航要让人一眼看到全部条目，
-  // 哪怕某个分类当前是 0 条，也保留入口去展示空态。
-  // 窄屏（≤768px）侧栏会叠到结果上方，全展开会把结果推到一屏之外，只留「主题」。
-  const isWideLayout = typeof window === 'undefined' || window.innerWidth > 768;
-  const expandedDimensions = ref<string[]>(
-    isWideLayout ? ['theme', 'location'] : ['theme'],
-  );
+  // 一级维度也用手风琴：同一时间只展开一个维度，默认展开「主题」。
+  // 避免两个一级下各有一个二级组同时展开，把侧栏撑得过长。
+  const expandedDimensions = ref<string[]>(['theme']);
   const expandedCategories = ref<string[]>([]);
 
   const currentFilterTitle = computed(() => {
