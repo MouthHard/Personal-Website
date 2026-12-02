@@ -15,7 +15,11 @@
 
           <div class="album-page page-left" :class="item.type">
             <div class="page-texture"></div>
-            <div class="photo-slot" :class="item.type">
+            <div
+              class="photo-slot"
+              :class="item.type"
+              :style="{ '--photo-src': photoUrl }"
+            >
               <div class="photo-stack" :class="item.type">
                 <div class="stack-photo p1"></div>
                 <div class="stack-photo p2"></div>
@@ -28,13 +32,20 @@
 
               <div class="photo-print" :class="item.type">
                 <div class="photo-white-frame">
-                  <LandscapeImage
-                    v-if="item.type === 'image'"
-                    loading="lazy"
-                    :src="item.fullImage"
-                    :alt="item.title"
-                  />
-                  <video v-else :src="item.videoUrl" controls autoplay></video>
+                  <div class="photo-plate">
+                    <LandscapeImage
+                      v-if="item.type === 'image'"
+                      loading="lazy"
+                      :src="item.fullImage"
+                      :alt="item.title"
+                    />
+                    <video
+                      v-else
+                      :src="item.videoUrl"
+                      controls
+                      autoplay
+                    ></video>
+                  </div>
                   <div class="photo-foot">
                     <span class="photo-watermark">
                       {{ item.type === 'image' ? 'IMAGE' : 'VIDEO' }} ·
@@ -44,27 +55,12 @@
                   </div>
                 </div>
               </div>
-
-              <div class="photo-stamp" :class="item.type">
-                <span class="stamp-mark">
-                  {{ item.type === 'image' ? 'PHOTO' : 'CLIP' }}
-                </span>
-                <span class="stamp-sep">·</span>
-                <span class="stamp-no">
-                  {{ String(getCount().views).padStart(4, '0') }}
-                </span>
-              </div>
-
-              <span class="photo-folio">— {{ item.id }} —</span>
             </div>
           </div>
 
           <div class="album-binding" :class="item.type">
             <span class="bind-cap cap-top"></span>
             <span class="bind-rod"></span>
-            <span class="bind-rivet r1"></span>
-            <span class="bind-rivet r2"></span>
-            <span class="bind-rivet r3"></span>
             <span class="bind-cap cap-bottom"></span>
             <span class="bind-ribbon" :class="item.type"></span>
           </div>
@@ -129,6 +125,7 @@
                   :class="item.type"
                   :style="{
                     '--rot': (i % 2 === 0 ? -1 : 1) * (2 + (i % 3)) + 'deg',
+                    '--dy': (i % 3 === 0 ? 0 : i % 3 === 1 ? -1.5 : 1.5) + 'px',
                   }"
                 >
                   {{ tag }}
@@ -140,7 +137,7 @@
               <button
                 class="postmark pm-like"
                 :class="[{ active: isLiked }, item.type]"
-                :style="{ '--pm-rot': '-3deg' }"
+                :aria-pressed="isLiked"
                 @click="handleToggleLike"
               >
                 <span class="pm-inner">
@@ -150,13 +147,16 @@
                   <span class="pm-count">
                     {{ formatNumber(getCount().likes) }}
                   </span>
-                  <span class="pm-text">LIKE</span>
+                </span>
+                <span class="pm-text">
+                  <span class="pm-text-cn">点赞</span>
+                  <span class="pm-text-en">LIKE</span>
                 </span>
               </button>
               <button
                 class="postmark pm-love"
                 :class="[{ active: isLoved }, item.type]"
-                :style="{ '--pm-rot': '2.5deg' }"
+                :aria-pressed="isLoved"
                 @click="handleToggleLove"
               >
                 <span class="pm-inner">
@@ -166,13 +166,16 @@
                   <span class="pm-count">
                     {{ formatNumber(getCount().loves) }}
                   </span>
-                  <span class="pm-text">LOVE</span>
+                </span>
+                <span class="pm-text">
+                  <span class="pm-text-cn">喜欢</span>
+                  <span class="pm-text-en">LOVE</span>
                 </span>
               </button>
               <button
                 class="postmark pm-keep"
                 :class="[{ active: isFavorited }, item.type]"
-                :style="{ '--pm-rot': '-1.5deg' }"
+                :aria-pressed="isFavorited"
                 @click="handleToggleFavorite"
               >
                 <span class="pm-inner">
@@ -182,13 +185,15 @@
                   <span class="pm-count">
                     {{ formatNumber(getCount().favorites) }}
                   </span>
-                  <span class="pm-text">KEEP</span>
+                </span>
+                <span class="pm-text">
+                  <span class="pm-text-cn">收藏</span>
+                  <span class="pm-text-en">KEEP</span>
                 </span>
               </button>
               <button
                 class="postmark pm-share"
                 :class="item.type"
-                :style="{ '--pm-rot': '3deg' }"
                 @click="$emit('share', item)"
               >
                 <span class="pm-inner">
@@ -196,26 +201,32 @@
                   <span class="pm-count">
                     {{ formatNumber(getCount().shares) }}
                   </span>
-                  <span class="pm-text">SHARE</span>
+                </span>
+                <span class="pm-text">
+                  <span class="pm-text-cn">分享</span>
+                  <span class="pm-text-en">SHARE</span>
                 </span>
               </button>
               <button
                 class="postmark pm-save"
                 :class="item.type"
-                :style="{ '--pm-rot': '-2.5deg' }"
                 @click="$emit('download', item)"
               >
                 <span class="pm-inner">
                   <span class="pm-icon">
                     <DownloadIcon :stroke-width="2.2" />
                   </span>
-                  <span class="pm-text">SAVE</span>
+                </span>
+                <span class="pm-text">
+                  <span class="pm-text-cn">下载</span>
+                  <span class="pm-text-en">SAVE</span>
                 </span>
               </button>
             </div>
           </div>
 
           <button
+            ref="closeBtn"
             class="album-close"
             :class="item.type"
             aria-label="合上相册"
@@ -231,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
   import { useInteractionStore } from '@/stores/landscape';
   import { formatNumber } from '@/utils/landscape/format';
   import type { LandscapeItem } from '@/typesOfPages/landscape';
@@ -262,6 +273,12 @@
 
   const interactionStore = useInteractionStore();
 
+  /** 背后散放的照片堆用当前作品缩略图做相纸内容，沿用同一张图不新增资源 */
+  const photoUrl = computed(() => {
+    const src = props.item?.thumbnail || props.item?.fullImage;
+    return src ? `url("${src}")` : 'none';
+  });
+
   const getCount = () => {
     if (!props.item)
       return { likes: 0, views: 0, loves: 0, favorites: 0, shares: 0 };
@@ -277,6 +294,50 @@
   const isFavorited = computed(() =>
     props.item ? interactionStore.isFavorited(String(props.item.id)) : false,
   );
+
+  // ==================== 打开时的页面级交互 ====================
+  // 相册盖在页面上，背景不该还能滚；Esc 也应该能合上它。
+
+  const closeBtn = ref<HTMLButtonElement | null>(null);
+  let previousOverflow = '';
+  let scrollLocked = false;
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    emit('close');
+  };
+
+  const lockBackground = () => {
+    if (scrollLocked || typeof document === 'undefined') return;
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    scrollLocked = true;
+    window.addEventListener('keydown', handleKeydown);
+  };
+
+  const unlockBackground = () => {
+    if (!scrollLocked) return;
+    document.body.style.overflow = previousOverflow;
+    scrollLocked = false;
+    window.removeEventListener('keydown', handleKeydown);
+  };
+
+  watch(
+    () => props.item,
+    (item) => {
+      if (item) {
+        lockBackground();
+        // 焦点移到关闭按钮，键盘和读屏用户不至于困在背景里
+        void nextTick(() => closeBtn.value?.focus());
+      } else {
+        unlockBackground();
+      }
+    },
+    { immediate: true },
+  );
+
+  onBeforeUnmount(unlockBackground);
 
   const handleToggleLike = () => {
     if (!props.item) return;
