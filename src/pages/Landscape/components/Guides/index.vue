@@ -11,6 +11,17 @@
         <main ref="contentAreaRef" class="content-area">
           <!-- 排序栏 -->
           <div class="sort-bar">
+            <button
+              class="mobile-filter-btn"
+              type="button"
+              @click="filtersOpen = true"
+            >
+              <FilterIcon class="mobile-filter-icon" :stroke-width="2" />
+              <span>筛选</span>
+              <span v-if="activeFilterCount" class="mobile-filter-count">
+                {{ activeFilterCount }}
+              </span>
+            </button>
             <div class="result-count">
               <SearchIcon class="result-icon" />
               共找到
@@ -48,6 +59,25 @@
                 {{ sort.label }}
               </button>
             </div>
+          </div>
+
+          <!-- 已选条件：可逐条移除，避免收起组后忘记选了什么 -->
+          <div v-if="selectedChips.length" class="active-filters">
+            <span class="active-filters-label">当前条件</span>
+            <button
+              v-for="chip in selectedChips"
+              :key="chip.key"
+              class="filter-chip"
+              type="button"
+              @click="toggleFilter(chip.category, chip.value)"
+            >
+              <span class="chip-group">{{ chip.group }}</span>
+              <span class="chip-value">{{ chip.label }}</span>
+              <CloseIcon class="chip-close" />
+            </button>
+            <button class="filters-clear" type="button" @click="clearFilters">
+              清空筛选
+            </button>
           </div>
 
           <!-- 攻略列表 -->
@@ -92,12 +122,35 @@
               <CompassIcon class="reset-icon" :stroke-width="2" />
               <span>重新规划路线</span>
             </button>
+
+            <!-- 解法建议：放宽单个条件后能命中多少篇 -->
+            <div v-if="emptySuggestions.length" class="empty-suggestions">
+              <span class="empty-suggestions-title">或先放宽一个条件：</span>
+              <button
+                v-for="suggestion in emptySuggestions"
+                :key="suggestion.key"
+                class="empty-suggestion-btn"
+                type="button"
+                @click="suggestion.remove()"
+              >
+                {{ suggestion.label }}
+                <strong>+{{ suggestion.count }}</strong>
+              </button>
+            </div>
           </div>
         </main>
       </div>
 
+      <!-- 移动端筛选抽屉遮罩 -->
+      <div
+        v-if="filtersOpen"
+        class="filter-backdrop"
+        @click="filtersOpen = false"
+      ></div>
+
       <!-- 右侧列：筛选菜单 - 极简卡片式设计 -->
       <FilterSidebar
+        :class="{ 'mobile-open': filtersOpen }"
         :facets="facets"
         :selected-filters="selectedFilters"
         :active-filter-count="activeFilterCount"
@@ -106,6 +159,7 @@
         @toggle-section="toggleSection"
         @toggle-filter="toggleFilter"
         @clear-all-filters="clearFilters"
+        @close-drawer="filtersOpen = false"
       />
     </div>
 
@@ -134,12 +188,17 @@
     useLandscapeDataStore,
   } from '@/stores/landscape';
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
-  import { useGuidesSearchState } from '@/composables/landscape/guides/useGuidesSearchState';
+  import {
+    useGuidesSearchState,
+    FILTER_GROUP_LABELS,
+  } from '@/composables/landscape/guides/useGuidesSearchState';
   import TopNav from './components/TopNav/index.vue';
   import FilterSidebar from './components/FilterSidebar/index.vue';
   import GuideCard from './components/GuideCard/index.vue';
   import GuideModal from './components/GuideModal/index.vue';
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
+  import FilterIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/FilterIcon.vue';
+  import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import CompassIcon from '@/pages/Landscape/icons/common/CompassIcon.vue';
   import EmptyJourneyIcon from '@/pages/Landscape/icons/components/guides/Guides/EmptyJourneyIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
@@ -160,6 +219,7 @@
   const {
     searchKeyword,
     facets,
+    emptySuggestions,
     selectedFilters,
     activeCategory,
     expandedSections,
@@ -174,6 +234,32 @@
   } = useGuidesSearchState(guides);
 
   const selectedGuide = ref<Guide | null>(null);
+  const filtersOpen = ref(false);
+
+  // 已选条件票根：按分组顺序展开，支持逐条移除
+  const selectedChips = computed(() => {
+    const chips: Array<{
+      key: string;
+      category: string;
+      value: string;
+      group: string;
+      label: string;
+    }> = [];
+
+    for (const facet of facets.value) {
+      for (const value of selectedFilters.value[facet.id]) {
+        chips.push({
+          key: `${facet.id}:${value}`,
+          category: facet.id,
+          value,
+          group: FILTER_GROUP_LABELS[facet.id],
+          label: facet.items.find((item) => item.id === value)?.label ?? value,
+        });
+      }
+    }
+
+    return chips;
+  });
 
   const contentAreaRef = ref<HTMLElement | null>(null);
 

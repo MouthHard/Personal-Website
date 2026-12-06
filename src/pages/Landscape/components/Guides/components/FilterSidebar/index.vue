@@ -23,6 +23,14 @@
         <TrashIcon :stroke-width="2" />
         <span>重置</span>
       </button>
+      <button
+        class="drawer-close"
+        type="button"
+        aria-label="关闭筛选"
+        @click="emit('closeDrawer')"
+      >
+        ×
+      </button>
     </div>
 
     <div class="filter-content">
@@ -165,6 +173,7 @@
   import GroupDurationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupDurationIcon.vue';
   import GroupSeasonIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSeasonIcon.vue';
   import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
+  import { FILTER_GROUP_LABELS } from '@/composables/landscape/guides/useGuidesSearchState';
 
   // 一级分组徽章图标：按 group.id 取用
   const groupIconMap: Record<string, Component> = {
@@ -208,31 +217,31 @@
     { label: string; caption: string; accent: string; deep: string }
   > = {
     location: {
-      label: '目的地',
+      label: FILTER_GROUP_LABELS.location,
       caption: 'WHERE TO GO',
       accent: '96, 205, 190',
       deep: '18, 92, 84',
     },
     travelMode: {
-      label: '出行方式',
+      label: FILTER_GROUP_LABELS.travelMode,
       caption: 'HOW TO MOVE',
       accent: '240, 194, 127',
       deep: '124, 79, 24',
     },
     sceneryTheme: {
-      label: '风景题材',
+      label: FILTER_GROUP_LABELS.sceneryTheme,
       caption: 'WHAT TO SEE',
       accent: '129, 178, 240',
       deep: '32, 76, 138',
     },
     duration: {
-      label: '行程天数',
+      label: FILTER_GROUP_LABELS.duration,
       caption: 'HOW LONG',
       accent: '180, 150, 240',
       deep: '86, 58, 140',
     },
     season: {
-      label: '最佳季节',
+      label: FILTER_GROUP_LABELS.season,
       caption: 'BEST SEASON',
       accent: '244, 152, 170',
       deep: '140, 56, 80',
@@ -265,6 +274,7 @@
     (e: 'toggleSection', section: string): void;
     (e: 'toggleFilter', category: string, value: string): void;
     (e: 'clearAllFilters'): void;
+    (e: 'closeDrawer'): void;
   }>();
 
   const toggleSection = (section: string) => {

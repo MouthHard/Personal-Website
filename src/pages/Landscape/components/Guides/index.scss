@@ -510,6 +510,73 @@
           }
         }
 
+        // 已选条件票根：收起分组后仍能一眼看清当前组合
+        .active-filters {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.5rem;
+          margin: 0 0 1.25rem;
+
+          .active-filters-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #7f8ea3;
+          }
+
+          .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.32rem 0.65rem;
+            border: 1px solid rgba(240, 194, 127, 0.32);
+            border-radius: 999px;
+            background: rgba(240, 194, 127, 0.08);
+            color: #d8c49a;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition:
+              background 180ms ease,
+              border-color 180ms ease;
+
+            .chip-group {
+              font-size: 0.68rem;
+              color: #7f8ea3;
+            }
+
+            .chip-close {
+              width: 12px;
+              height: 12px;
+              opacity: 0.55;
+            }
+
+            &:hover {
+              background: rgba(240, 194, 127, 0.16);
+              border-color: rgba(240, 194, 127, 0.55);
+
+              .chip-close {
+                opacity: 1;
+              }
+            }
+          }
+
+          .filters-clear {
+            margin-left: auto;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: #7f8ea3;
+            font-size: 0.76rem;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+
+            &:hover {
+              color: #f0c27f;
+            }
+          }
+        }
+
         .guides-container {
           padding-bottom: 3rem;
 
@@ -788,6 +855,94 @@
 
   100% {
     transform: translateY(-2px) scale(1) rotate(0deg);
+  }
+}
+
+/* 移动端筛选入口与遮罩 */
+.mobile-filter-btn {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .mobile-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid rgba(240, 194, 127, 0.35);
+    border-radius: 0.6rem;
+    background: rgba(240, 194, 127, 0.08);
+    color: #f0c27f;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .mobile-filter-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .mobile-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: #f0c27f;
+    color: #1a1206;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .filter-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(2, 5, 12, 0.62);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* 空态：逐条放宽条件的解法建议 */
+.empty-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  max-width: 34rem;
+
+  .empty-suggestions-title {
+    font-size: 0.78rem;
+    color: #8b9bb0;
+  }
+
+  .empty-suggestion-btn {
+    padding: 0.38rem 0.72rem;
+    border: 1px dashed rgba(240, 194, 127, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: #d8c49a;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition:
+      background 180ms ease,
+      border-color 180ms ease;
+
+    strong {
+      margin-left: 0.2rem;
+      color: #f0c27f;
+      font-weight: 700;
+    }
+
+    &:hover {
+      border-style: solid;
+      border-color: rgba(240, 194, 127, 0.7);
+      background: rgba(240, 194, 127, 0.12);
+    }
   }
 }
 

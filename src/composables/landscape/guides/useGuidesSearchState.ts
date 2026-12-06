@@ -40,6 +40,15 @@ const FILTER_CATEGORIES: FilterCategory[] = [
 const DEFAULT_SORT = 'latest';
 const SORT_VALUES = new Set(guideSortOptions.map((option) => option.value));
 
+// 分组展示名（侧栏与已选条件 chips 共用，避免两处各写一份）
+export const FILTER_GROUP_LABELS: Record<FilterCategory, string> = {
+  location: '目的地',
+  travelMode: '出行方式',
+  sceneryTheme: '风景题材',
+  duration: '行程天数',
+  season: '最佳季节',
+};
+
 const createEmptyFilters = (): Record<FilterCategory, string[]> => ({
   location: [],
   travelMode: [],
@@ -123,6 +132,78 @@ export function useGuidesSearchState(guides: Ref<GlobalGuide[]>) {
     { id: 'duration', items: withCount(durations, 'duration') },
     { id: 'season', items: withCount(seasons, 'season') },
   ]);
+
+  // 空态解法建议：分别放宽一个条件后能命中多少篇，按收益排序取前 3
+  const emptySuggestions = computed(() => {
+    if (filterState.filteredGuides.value.length > 0) return [];
+
+    const keyword = searchKeyword.value.trim();
+    const normalizedKeyword = keyword.toLowerCase();
+
+    const countWith = (
+      excluded?: { category: FilterCategory; value: string },
+      withoutKeyword = false,
+    ): number =>
+      guides.value.filter((guide) => {
+        if (
+          !withoutKeyword &&
+          normalizedKeyword &&
+          !guideMatchesKeyword(guide, normalizedKeyword)
+        ) {
+          return false;
+        }
+
+        for (const category of FILTER_CATEGORIES) {
+          const values = selectedFilters.value[category];
+          if (!values.length) continue;
+          const remaining =
+            excluded && excluded.category === category
+              ? values.filter((value) => value !== excluded.value)
+              : values;
+          if (!remaining.length) continue;
+          if (!guideMatchesCategory(guide, category, remaining)) return false;
+        }
+
+        return true;
+      }).length;
+
+    const suggestions: Array<{
+      key: string;
+      label: string;
+      count: number;
+      remove: () => void;
+    }> = [];
+
+    if (keyword) {
+      suggestions.push({
+        key: 'keyword',
+        label: `不限关键词「${keyword}」`,
+        count: countWith(undefined, true),
+        remove: () => {
+          searchKeyword.value = '';
+        },
+      });
+    }
+
+    for (const category of FILTER_CATEGORIES) {
+      for (const value of selectedFilters.value[category]) {
+        const facet = facets.value.find((item) => item.id === category);
+        const label =
+          facet?.items.find((item) => item.id === value)?.label ?? value;
+        suggestions.push({
+          key: `${category}:${value}`,
+          label: `不限「${label}」`,
+          count: countWith({ category, value }),
+          remove: () => filterState.toggleFilter(category, value),
+        });
+      }
+    }
+
+    return suggestions
+      .filter((suggestion) => suggestion.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 3);
+  });
 
   const normalizeRouteFilters = (query: LocationQuery): string => {
     const filters = parseFilters(query.filters);
@@ -211,6 +292,7 @@ export function useGuidesSearchState(guides: Ref<GlobalGuide[]>) {
   return {
     searchKeyword,
     facets,
+    emptySuggestions,
     ...filterState,
   };
 }
