@@ -15,7 +15,9 @@
       </h3>
       <div class="info-terminal">
         <div v-if="spot.location" class="info-strip">
-          <span class="strip-port"><LocationIcon width="16" height="16" /></span>
+          <span class="strip-port">
+            <LocationIcon width="16" height="16" />
+          </span>
           <span class="strip-label">坐标</span>
           <span class="strip-value">{{ spot.location }}</span>
           <span class="strip-line"></span>
@@ -27,7 +29,9 @@
           <span class="strip-line"></span>
         </div>
         <div v-if="spot.bestTime" class="info-strip">
-          <span class="strip-port"><CalendarIcon width="16" height="16" /></span>
+          <span class="strip-port">
+            <CalendarIcon width="16" height="16" />
+          </span>
           <span class="strip-label">最佳季节</span>
           <span class="strip-value">{{ spot.bestTime }}</span>
           <span class="strip-line"></span>
@@ -44,7 +48,11 @@
               class="time-row"
             >
               <span class="time-dot"></span>
-              <span class="time-text">{{ t.season }}<template v-if="t.months">（{{ t.months }}）</template> {{ t.time }}</span>
+              <span class="time-text">
+                {{ t.season }}
+                <template v-if="t.months">（{{ t.months }}）</template>
+                {{ t.time }}
+              </span>
             </div>
           </div>
         </div>
@@ -57,7 +65,10 @@
         <div v-if="spot.rating" class="info-strip">
           <span class="strip-port"><FireIcon width="16" height="16" /></span>
           <span class="strip-label">热度</span>
-          <span class="strip-value">{{ '★'.repeat(Math.round(spot.rating)) }}{{ '☆'.repeat(5 - Math.round(spot.rating)) }}</span>
+          <span class="strip-value">
+            {{ '★'.repeat(Math.round(spot.rating))
+            }}{{ '☆'.repeat(5 - Math.round(spot.rating)) }}
+          </span>
           <span class="strip-line"></span>
         </div>
       </div>
@@ -71,7 +82,6 @@
         <span>景点简介</span>
       </h3>
       <div class="brief-card">
-
         <div v-if="spot.highlight" class="brief-quote">
           <span class="quote-icon">"</span>
           <span class="quote-text">{{ spot.highlight }}</span>
@@ -135,7 +145,6 @@
       </div>
     </section>
 
-
     <!-- 门票详情 -->
     <section v-if="spot.ticketDetails?.length" class="modal-section">
       <h3 class="section-title">
@@ -157,7 +166,9 @@
           <span class="tk-perf"></span>
           <div class="ticket-stub">
             <span v-if="t.price" class="tk-price">{{ t.price }}</span>
-            <span v-else class="tk-no">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span v-else class="tk-no">
+              {{ String(i + 1).padStart(2, '0') }}
+            </span>
             <span class="tk-bar"></span>
           </div>
         </div>
@@ -236,7 +247,9 @@
                       <span
                         v-if="k < it.detail.split('→').length - 1"
                         class="path-arrow"
-                      >→</span>
+                      >
+                        →
+                      </span>
                     </template>
                   </div>
                 </div>
@@ -271,7 +284,9 @@
               v-if="facilityIconMap[f.split(':')[0]]"
               :size="22"
             />
-            <span v-else class="ff-badge-text">{{ f.split(':')[0].charAt(0) }}</span>
+            <span v-else class="ff-badge-text">
+              {{ f.split(':')[0].charAt(0) }}
+            </span>
           </div>
           <div class="ff-body">
             <div class="ff-type">{{ f.split(':')[0] }}</div>
@@ -319,8 +334,16 @@
           <span class="slot-screw sr"></span>
           <div class="polaroid">
             <div class="polaroid-photo">
-              <img v-if="p.image" :src="p.image" :alt="p.name" class="polaroid-img" loading="lazy" />
-              <span class="photo-id">F{{ String(i + 1).padStart(2, '0') }}</span>
+              <img
+                v-if="p.image"
+                :src="p.image"
+                :alt="p.name"
+                class="polaroid-img"
+                loading="lazy"
+              />
+              <span class="photo-id">
+                F{{ String(i + 1).padStart(2, '0') }}
+              </span>
             </div>
             <div class="polaroid-label">{{ p.name }}</div>
           </div>
@@ -343,27 +366,62 @@
           <span class="crt-screw bl"></span>
           <span class="crt-screw br"></span>
           <div class="crt-bezel">
-            <svg class="crt-bezel-marks" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">
-              <g v-for="a in 72" :key="a" :transform="`rotate(${a * 5} 150 150)`">
+            <svg
+              class="crt-bezel-marks"
+              viewBox="0 0 300 300"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <g
+                v-for="a in 72"
+                :key="a"
+                :transform="`rotate(${a * 5} 150 150)`"
+              >
                 <line
-                  x1="148" y1="10"
+                  x1="148"
+                  y1="10"
                   :x2="148"
                   :y2="a % 6 === 0 ? 18 : 14"
                   class="bezel-tick"
                   :class="{ 'bezel-tick-major': a % 6 === 0 }"
                 />
               </g>
-              <text x="150" y="8" class="bezel-compass" text-anchor="middle">N</text>
-              <text x="294" y="154" class="bezel-compass" text-anchor="middle">E</text>
-              <text x="150" y="298" class="bezel-compass" text-anchor="middle">S</text>
-              <text x="6" y="154" class="bezel-compass" text-anchor="middle">W</text>
+              <text x="150" y="8" class="bezel-compass" text-anchor="middle">
+                N
+              </text>
+              <text x="294" y="154" class="bezel-compass" text-anchor="middle">
+                E
+              </text>
+              <text x="150" y="298" class="bezel-compass" text-anchor="middle">
+                S
+              </text>
+              <text x="6" y="154" class="bezel-compass" text-anchor="middle">
+                W
+              </text>
             </svg>
             <div class="crt-screen">
-              <svg class="radar-grid" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">
+              <svg
+                class="radar-grid"
+                viewBox="0 0 300 300"
+                preserveAspectRatio="xMidYMid meet"
+              >
                 <defs>
-                  <linearGradient id="rg-sweep-grad" x1="0%" y1="0%" x2="100%" y2="50%">
-                    <stop offset="0%" stop-color="#ffaa00" stop-opacity="0.45" />
-                    <stop offset="60%" stop-color="#ffaa00" stop-opacity="0.12" />
+                  <linearGradient
+                    id="rg-sweep-grad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="50%"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#ffaa00"
+                      stop-opacity="0.45"
+                    />
+                    <stop
+                      offset="60%"
+                      stop-color="#ffaa00"
+                      stop-opacity="0.12"
+                    />
                     <stop offset="100%" stop-color="#ffaa00" stop-opacity="0" />
                   </linearGradient>
                   <radialGradient id="rg-screen-grad" cx="42%" cy="38%" r="65%">
@@ -371,22 +429,65 @@
                     <stop offset="100%" stop-color="#000000" stop-opacity="0" />
                   </radialGradient>
                 </defs>
-                <circle cx="150" cy="150" r="138" class="rg-ring rg-ring-outer" />
+                <circle
+                  cx="150"
+                  cy="150"
+                  r="138"
+                  class="rg-ring rg-ring-outer"
+                />
                 <circle cx="150" cy="150" r="104" class="rg-ring rg-ring-mid" />
-                <circle cx="150" cy="150" r="70" class="rg-ring rg-ring-inner" />
+                <circle
+                  cx="150"
+                  cy="150"
+                  r="70"
+                  class="rg-ring rg-ring-inner"
+                />
                 <circle cx="150" cy="150" r="36" class="rg-ring rg-ring-core" />
                 <line x1="12" y1="150" x2="288" y2="150" class="rg-axis" />
                 <line x1="150" y1="12" x2="150" y2="288" class="rg-axis" />
-                <line x1="52" y1="52" x2="248" y2="248" class="rg-axis rg-axis-diag" />
-                <line x1="248" y1="52" x2="52" y2="248" class="rg-axis rg-axis-diag" />
+                <line
+                  x1="52"
+                  y1="52"
+                  x2="248"
+                  y2="248"
+                  class="rg-axis rg-axis-diag"
+                />
+                <line
+                  x1="248"
+                  y1="52"
+                  x2="52"
+                  y2="248"
+                  class="rg-axis rg-axis-diag"
+                />
                 <g class="rg-sweep">
-                  <path d="M150,150 L150,12 A138,138 0 0,1 248,52 Z" class="rg-sweep-fill" />
-                  <line x1="150" y1="150" x2="150" y2="12" class="rg-sweep-line" />
+                  <path
+                    d="M150,150 L150,12 A138,138 0 0,1 248,52 Z"
+                    class="rg-sweep-fill"
+                  />
+                  <line
+                    x1="150"
+                    y1="150"
+                    x2="150"
+                    y2="12"
+                    class="rg-sweep-line"
+                  />
                 </g>
-                <text x="156" y="118" class="rg-label">{{ radarLabels[0] }}km</text>
-                <text x="156" y="84" class="rg-label">{{ radarLabels[1] }}km</text>
-                <text x="156" y="50" class="rg-label">{{ radarLabels[2] }}km</text>
-                <rect x="0" y="0" width="300" height="300" fill="url(#rg-screen-grad)" />
+                <text x="156" y="118" class="rg-label">
+                  {{ radarLabels[0] }}km
+                </text>
+                <text x="156" y="84" class="rg-label">
+                  {{ radarLabels[1] }}km
+                </text>
+                <text x="156" y="50" class="rg-label">
+                  {{ radarLabels[2] }}km
+                </text>
+                <rect
+                  x="0"
+                  y="0"
+                  width="300"
+                  height="300"
+                  fill="url(#rg-screen-grad)"
+                />
               </svg>
               <div class="radar-center">
                 <span class="rc-core"></span>
@@ -398,7 +499,7 @@
                 class="radar-blip"
                 :class="{
                   'blip-ghost': !pt.hasKm,
-                  'blip-active': activeBlip === i
+                  'blip-active': activeBlip === i,
                 }"
                 :style="{ left: pt.x + '%', top: pt.y + '%' }"
                 @mouseenter="activeBlip = i"
@@ -451,7 +552,10 @@
     </section>
 
     <!-- 季节指南 — 四季连票车票 -->
-    <section v-if="spot.seasonalGuide?.length" class="modal-section season-section">
+    <section
+      v-if="spot.seasonalGuide?.length"
+      class="modal-section season-section"
+    >
       <h3 class="section-title">
         <span class="section-num">13</span>
         <CalendarIcon width="15" height="15" />
@@ -466,19 +570,27 @@
         >
           <div class="ticket-stub">
             <span class="stub-line">季节专列</span>
-            <span class="stub-glyph">{{ ['春', '夏', '秋', '冬'][i] || '·' }}</span>
+            <span class="stub-glyph">
+              {{ ['春', '夏', '秋', '冬'][i] || '·' }}
+            </span>
             <span class="stub-no">No.{{ String(i + 1).padStart(2, '0') }}</span>
           </div>
           <div class="ticket-perf"></div>
           <div class="ticket-body">
             <div class="ticket-head">
-              <span class="ticket-season">{{ ['春', '夏', '秋', '冬'][i] || '·' }}季指南</span>
-              <span class="ticket-meta">二〇二六·{{ ['春', '夏', '秋', '冬'][i] || '·' }}</span>
+              <span class="ticket-season">
+                {{ ['春', '夏', '秋', '冬'][i] || '·' }}季指南
+              </span>
+              <span class="ticket-meta">
+                二〇二六·{{ ['春', '夏', '秋', '冬'][i] || '·' }}
+              </span>
             </div>
             <span class="ticket-desc">{{ s }}</span>
             <div class="ticket-foot">
               <span class="ticket-bar"></span>
-              <span class="ticket-seal">{{ ['春', '夏', '秋', '冬'][i] || '·' }}</span>
+              <span class="ticket-seal">
+                {{ ['春', '夏', '秋', '冬'][i] || '·' }}
+              </span>
             </div>
           </div>
         </div>
@@ -535,7 +647,8 @@
   const radarLabels = computed(() => {
     const max = radarMaxKm.value;
     if (max <= 0) return ['', '', ''];
-    const fmt = (v: number) => (v >= 10 ? Math.round(v).toString() : v.toFixed(1));
+    const fmt = (v: number) =>
+      v >= 10 ? Math.round(v).toString() : v.toFixed(1);
     return [fmt(max * 0.5), fmt(max), fmt(max * 1.5)];
   });
 
@@ -558,18 +671,21 @@
 
   const ticketParsed = computed(() =>
     (props.spot?.ticketDetails ?? []).map((t) => {
-      if (typeof t === 'object' && t !== null) return { main: t.type || '', price: t.price || '' };
+      if (typeof t === 'object' && t !== null)
+        return { main: t.type || '', price: t.price || '' };
       return { main: String(t), price: '' };
     }),
   );
 
   const facilityIconMap: Record<string, unknown> = {
-    '索道': CableCarIcon,
-    '餐饮': RestaurantIcon,
-    '住宿': HotelIcon,
-    '停车场': ParkingIcon,
-    '卫生间': RestroomIcon,
+    索道: CableCarIcon,
+    餐饮: RestaurantIcon,
+    住宿: HotelIcon,
+    停车场: ParkingIcon,
+    卫生间: RestroomIcon,
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

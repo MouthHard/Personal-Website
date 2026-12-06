@@ -532,7 +532,6 @@
   import EmotionSealIcon from '../../icons/PoemModal/EmotionSealIcon.vue';
   import HighlightSealIcon from '../../icons/PoemModal/HighlightSealIcon.vue';
   import StatusSealIcon from '../../icons/PoemModal/StatusSealIcon.vue';
-  import './index.scss';
 
   const props = defineProps<{
     visible: boolean;
@@ -717,3 +716,7 @@
     };
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

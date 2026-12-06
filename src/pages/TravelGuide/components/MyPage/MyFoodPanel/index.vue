@@ -301,4 +301,6 @@
   </div>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

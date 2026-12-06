@@ -19,7 +19,10 @@
                   <div class="skeleton-tag skeleton-shimmer"></div>
                 </div>
                 <div class="skeleton-card-desc skeleton-shimmer"></div>
-                <div class="skeleton-card-desc skeleton-shimmer" style="width: 60%;"></div>
+                <div
+                  class="skeleton-card-desc skeleton-shimmer"
+                  style="width: 60%"
+                ></div>
               </div>
             </div>
           </div>
@@ -30,15 +33,25 @@
     <template v-else-if="type === 'detail'">
       <div class="skeleton-detail-header skeleton-shimmer"></div>
       <div class="skeleton-detail-tabs">
-        <div v-for="i in 5" :key="i" class="skeleton-tab skeleton-shimmer"></div>
+        <div
+          v-for="i in 5"
+          :key="i"
+          class="skeleton-tab skeleton-shimmer"
+        ></div>
       </div>
       <div class="skeleton-detail-content">
         <div class="skeleton-detail-image skeleton-shimmer"></div>
         <div class="skeleton-detail-info">
           <div class="skeleton-detail-title skeleton-shimmer"></div>
           <div class="skeleton-detail-row skeleton-shimmer"></div>
-          <div class="skeleton-detail-row skeleton-shimmer" style="width: 70%;"></div>
-          <div class="skeleton-detail-row skeleton-shimmer" style="width: 50%;"></div>
+          <div
+            class="skeleton-detail-row skeleton-shimmer"
+            style="width: 70%"
+          ></div>
+          <div
+            class="skeleton-detail-row skeleton-shimmer"
+            style="width: 50%"
+          ></div>
         </div>
         <div class="skeleton-detail-grid">
           <div v-for="i in 4" :key="i" class="skeleton-detail-card">
@@ -57,4 +70,6 @@
   });
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

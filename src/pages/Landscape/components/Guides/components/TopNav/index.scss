@@ -1,177 +1,452 @@
+/* ============================================================
+   TopNav —— 「星图仪 / 天文观测」主题
+   搜索框 = 黄铜目镜寻星盘（纯净深空底 + 镜筒目镜 + 十字丝）
+   下拉面板 = 观测台金属星图屏（纯净深空底 + 蚀刻铭牌 + 星等徽章）
+   ============================================================ */
+
+$star-deep: #0a1228;
+$star-navy: #17264e;
+$star-navy-light: #22356b;
+$star-brass: #c9a961;
+$star-brass-light: #e8cf8f;
+$star-brass-dark: #7a5f27;
+$star-glow: #8fd0ff;
+$star-gold: #ffd76e;
+$star-paper: #f2ecd9;
+$star-ink: #141e3c;
+
 .top-nav {
   background:
+    radial-gradient(circle, rgba(143, 208, 255, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 215, 110, 0.4) 0 1px, transparent 1.8px),
     linear-gradient(
       135deg,
-      rgba(13, 27, 58, 0.25) 0%,
-      rgba(30, 58, 138, 0.15) 50%,
-      rgba(15, 23, 42, 0.2) 100%
+      rgba(13, 22, 46, 0.92) 0%,
+      rgba(23, 38, 78, 0.85) 50%,
+      rgba(10, 18, 40, 0.92) 100%
     ),
-    rgba(5, 5, 10, 0.7);
-  backdrop-filter: blur(30px) saturate(180%);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+    rgba(4, 8, 18, 0.85);
+  background-size:
+    64px 52px,
+    89px 71px,
+    100% 100%,
+    100% 100%;
+  background-position:
+    7px 13px,
+    41px 29px,
+    0 0,
+    0 0;
+  backdrop-filter: blur(30px) saturate(140%);
+  border-bottom: 2px solid rgba($star-brass, 0.55);
   position: sticky;
   top: 0;
   z-index: 100;
   box-shadow:
-    0 4px 30px rgba(0, 0, 0, 0.4),
-    0 0 50px rgba(56, 189, 248, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 4px 30px rgba(0, 0, 0, 0.55),
+    0 2px 18px rgba(143, 208, 255, 0.12),
+    inset 0 1px 0 rgba(232, 207, 143, 0.14);
 
   .nav-container {
     max-width: 100%;
     margin: 0 auto;
     padding: 1rem 2rem;
-    display: flex;
+
+    /* 三列网格：品牌靠左、搜索框绝对居中、右列平衡占位 */
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 680px) 1fr;
     align-items: center;
-    gap: 2rem;
+    column-gap: 2rem;
 
     @media (max-width: 768px) {
       padding: 1rem;
-      gap: 1rem;
+      column-gap: 1rem;
     }
 
+    /* ---------- 品牌：黄铜经纬仪徽章 ---------- */
     .nav-brand {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       flex-shrink: 0;
       cursor: pointer;
-      transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
 
       &:hover {
-        transform: scale(1.05);
+        transform: translateY(-2px);
 
         .brand-icon {
-          transform: scale(1.15) rotate(-6deg);
-          filter: drop-shadow(0 0 35px rgba(56, 189, 248, 0.7));
+          transform: rotate(-4deg) scale(1.06);
+          box-shadow:
+            0 3px 0 #05091a,
+            0 8px 16px rgba(0, 0, 0, 0.58),
+            0 0 20px rgba(143, 208, 255, 0.35),
+            inset 0 2px 1px rgba(255, 252, 235, 0.85),
+            inset 0 -3px 4px rgba(70, 50, 14, 0.55),
+            inset 0 0 6px rgba(2, 5, 14, 0.6);
+        }
+
+        .brand-text {
+          filter: drop-shadow(0 1px 0 #3a2c10)
+            drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65))
+            drop-shadow(0 0 12px rgba(255, 215, 110, 0.45));
         }
       }
 
       .brand-icon {
-        width: 1.75rem;
-        height: 1.75rem;
-        color: #7dd3fc;
-        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-        filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.5));
-        animation: starPulse 3s ease-in-out infinite;
+        box-sizing: border-box;
+        width: 2.2rem;
+        height: 2.2rem;
+        padding: 0.32rem;
+        color: $star-gold;
+        background:
+          // 环面左上环境光：金属受光面
+          radial-gradient(
+            circle at 32% 24%,
+            rgba(255, 255, 255, 0.42) 0%,
+            rgba(255, 255, 255, 0.08) 30%,
+            transparent 52%
+          ),
+          // 内凹盘面：中心深、边缘随环壁翻起
+          radial-gradient(
+              circle,
+              #31447c 0 52%,
+              #1d2c58 66%,
+              #0d1730 82%,
+              transparent 84%
+            ),
+          // 外环黄铜车削反射：锥形渐变模拟旋削金属的多向反光
+          conic-gradient(
+              from 214deg at 50% 50%,
+              #f0dba0,
+              #a8823e 16%,
+              #e8cf8f 33%,
+              #7a5f27 52%,
+              #e2c47c 70%,
+              #8a6d33 86%,
+              #f0dba0
+            );
+        border: 2px solid #4a3818;
+        border-top-color: #f0dba0;
+        border-radius: 50%;
+        box-shadow:
+          // 侧壁厚度 + 接触投影
+          0 3px 0 #05091a,
+          0 6px 12px rgba(0, 0, 0, 0.55),
+          0 0 12px rgba(255, 215, 110, 0.2),
+          // 外环受光缘 / 背光缘
+          inset 0 2px 1px rgba(255, 252, 235, 0.75),
+          inset 0 -3px 4px rgba(70, 50, 14, 0.55),
+          // 盘面凹陷的环境光遮蔽
+          inset 0 0 6px rgba(2, 5, 14, 0.65);
+        transition: all 240ms cubic-bezier(0.4, 0, 0.2, 1);
         flex-shrink: 0;
       }
 
       .brand-text {
         font-family: 'Playfair Display', 'Songti SC', serif;
-        font-size: 1.5rem;
-        font-weight: 700;
+        font-size: 1.45rem;
+        font-weight: 800;
+
+        // 金属字：纵向黄铜受光渐变 + 裁切到字形
         background: linear-gradient(
-          135deg,
-          rgba(125, 211, 252, 0.95) 0%,
-          rgba(56, 189, 248, 0.85) 40%,
-          rgba(14, 165, 233, 0.95) 100%
+          180deg,
+          #fff3cf 0%,
+          #f0d99a 36%,
+          #c9a961 60%,
+          #8f6f2d 100%
         );
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
         background-clip: text;
-        text-shadow: 0 0 50px rgba(56, 189, 248, 0.4);
-        letter-spacing: 0.02em;
+        -webkit-background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 1px 0 #3a2c10)
+          drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+        letter-spacing: 0.08em;
+        position: relative;
+
+        /* 黄铜刻线：一块有厚度的铭牌横条 */
+        &::after {
+          content: '';
+          position: absolute;
+          left: 2px;
+          right: 2px;
+          bottom: -4px;
+          height: 3px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            #f0dba0 14%,
+            #c9a961 42%,
+            #8f6f2d 74%,
+            transparent
+          );
+          border-radius: 2px;
+          box-shadow:
+            0 1px 0 rgba(0, 0, 0, 0.65),
+            0 2px 4px rgba(0, 0, 0, 0.4),
+            inset 0 1px 0 rgba(255, 252, 235, 0.7);
+        }
       }
     }
 
     .nav-search {
-      flex: 1;
-      max-width: 600px;
+      /* 居中列：列宽上限 680px（比原 600px 放大些许） */
+      grid-column: 2;
+      width: 100%;
       position: relative;
 
+      /* ---------- 搜索框：黄铜寻星盘 ---------- */
       .search-box {
         position: relative;
         display: flex;
         align-items: center;
         height: 54px;
         padding: 0 0.5rem 0 3.4rem;
-        border-radius: 16px;
+        border-radius: 10px;
         background:
-          linear-gradient(180deg, #0e1626 0%, #0a1020 50%, #060a14 100%)
-            padding-box,
-          linear-gradient(
-              165deg,
-              rgba(125, 211, 252, 0.6) 0%,
-              rgba(56, 189, 248, 0.3) 45%,
-              rgba(14, 165, 233, 0.5) 100%
-            )
-            border-box;
-        border: 1.5px solid transparent;
-        transition: all 320ms cubic-bezier(0.4, 0, 0.2, 1);
+          // 顶部环境光：舱内光从上前方打进来
+          radial-gradient(
+            120% 150% at 50% -8%,
+            rgba(88, 124, 204, 0.22) 0%,
+            transparent 52%
+          ),
+          // 纯净深空底：不再叠星点与斜线纹理，保证文字清晰
+          linear-gradient(168deg, #22366d 0%, $star-navy 52%, $star-deep 100%);
+        background-size: 100% 100%;
+        border: 2px solid #5d4a1e;
+        border-top-color: #e8cf8f;
+        border-bottom-color: #3a2c10;
         box-shadow:
-          0 10px 30px rgba(0, 0, 0, 0.5),
-          0 3px 10px rgba(0, 0, 0, 0.35),
-          0 0 24px rgba(56, 189, 248, 0.08),
-          inset 0 2px 0 rgba(255, 255, 255, 0.08),
-          inset 0 -3px 6px rgba(0, 0, 0, 0.28),
-          inset 1px 0 0 rgba(255, 255, 255, 0.03),
-          inset -1px 0 0 rgba(0, 0, 0, 0.12);
+          // 外框侧壁厚度：像一块镶在面板上的仪表
+          0 4px 0 #05091a,
+          0 8px 14px rgba(0, 0, 0, 0.45),
+          0 18px 30px rgba(0, 0, 0, 0.32),
+          // 外框受光缘 / 背光缘
+          inset 0 2px 1px rgba(232, 207, 143, 0.34),
+          inset 0 -4px 8px rgba(2, 5, 14, 0.48),
+          // 内腔四周环境光遮蔽
+          inset 0 0 22px rgba(2, 5, 14, 0.5);
+        transition: all 320ms cubic-bezier(0.4, 0, 0.2, 1);
         cursor: text;
 
-        /* 玻璃反光高光 */
+        /* 四角铆钉：凸起的圆头螺钉（受光面偏上 + 暗色落影圈） */
         &::before {
           content: '';
           position: absolute;
-          inset: 0;
-          border-radius: 16px;
-          background: linear-gradient(
-            120deg,
-            rgba(255, 255, 255, 0.12) 0%,
-            transparent 34%
-          );
-          pointer-events: none;
+          inset: 6px 8px;
           z-index: 3;
+          opacity: 0.9;
+          pointer-events: none;
+          background:
+            radial-gradient(
+                circle at 35% 32%,
+                #f0dba0 0 1.1px,
+                $star-brass 1.1px 1.9px,
+                rgba(48, 34, 10, 0.92) 2px 2.6px,
+                transparent 3px
+              )
+              left top / 9px 9px no-repeat,
+            radial-gradient(
+                circle at 35% 32%,
+                #f0dba0 0 1.1px,
+                $star-brass 1.1px 1.9px,
+                rgba(48, 34, 10, 0.92) 2px 2.6px,
+                transparent 3px
+              )
+              right top / 9px 9px no-repeat,
+            radial-gradient(
+                circle at 35% 32%,
+                #f0dba0 0 1.1px,
+                $star-brass 1.1px 1.9px,
+                rgba(48, 34, 10, 0.92) 2px 2.6px,
+                transparent 3px
+              )
+              left bottom / 9px 9px no-repeat,
+            radial-gradient(
+                circle at 35% 32%,
+                #f0dba0 0 1.1px,
+                $star-brass 1.1px 1.9px,
+                rgba(48, 34, 10, 0.92) 2px 2.6px,
+                transparent 3px
+              )
+              right bottom / 9px 9px no-repeat,
+            // 上下细刻度线：仪表盘边缘
+            repeating-linear-gradient(
+                90deg,
+                rgba($star-brass, 0.55) 0 1px,
+                transparent 1px 9px
+              )
+              left top / 100% 1px no-repeat,
+            repeating-linear-gradient(
+                90deg,
+                rgba($star-brass, 0.4) 0 1px,
+                transparent 1px 9px
+              )
+              left bottom / 100% 1px no-repeat;
         }
 
+        /* 聚焦时星光地平辉光 */
         .search-glow {
           position: absolute;
           left: 12%;
           right: 12%;
-          bottom: -4px;
-          height: 14px;
+          bottom: -5px;
+          height: 12px;
           border-radius: 50%;
           background: radial-gradient(
             ellipse at center,
-            rgba(56, 189, 248, 0.55),
+            rgba(143, 208, 255, 0.55),
             transparent 70%
           );
-          filter: blur(7px);
+          filter: blur(6px);
           opacity: 0;
           transition: opacity 320ms ease;
           pointer-events: none;
           z-index: 0;
         }
 
+        /* 星芒从寻星环晕开 */
+        .ink-bloom {
+          position: absolute;
+          left: 6px;
+          top: 50%;
+          width: 60px;
+          height: 60px;
+          margin-top: -30px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(255, 215, 110, 0.3) 0%,
+            rgba(143, 208, 255, 0.16) 38%,
+            transparent 70%
+          );
+          opacity: 0;
+          transform: scale(0.3);
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        /* 黄铜目镜：旋削金属环 + 凹面深空镜片 + 玻璃环境反射 */
         .search-icon-wrap {
           position: absolute;
-          left: 0.9rem;
+          left: 0.75rem;
           top: 50%;
           transform: translateY(-50%);
-          width: 36px;
-          height: 36px;
+          width: 38px;
+          height: 38px;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 11px;
-          background: linear-gradient(
-            145deg,
-            rgba(56, 189, 248, 0.2) 0%,
-            rgba(8, 47, 120, 0.28) 100%
-          );
-          border: 1px solid rgba(56, 189, 248, 0.28);
+          border-radius: 50%;
+          background:
+            // 玻璃镜面反射：左上环境光在镜片上的柔和高光
+            radial-gradient(
+              circle at 33% 26%,
+              rgba(255, 255, 255, 0.5) 0%,
+              rgba(214, 235, 255, 0.14) 24%,
+              transparent 44%
+            ),
+            // 镜片内的星云反光
+            radial-gradient(
+                circle at 60% 66%,
+                rgba(143, 208, 255, 0.28) 0%,
+                rgba(143, 208, 255, 0.06) 34%,
+                transparent 52%
+              ),
+            // 深空镜片：边缘向中心弯折的凹面（外圈更暗）
+            radial-gradient(
+                circle,
+                #0a1530 0 44%,
+                #12234a 56%,
+                #1c305e 62%,
+                transparent 65%
+              ),
+            // 外环黄铜车削反射：锥形渐变模拟旋削金属
+            conic-gradient(
+                from 214deg at 50% 50%,
+                #f0dba0,
+                #a8823e 16%,
+                #e8cf8f 33%,
+                #7a5f27 52%,
+                #e2c47c 70%,
+                #8a6d33 86%,
+                #f0dba0
+              );
+          border: 2px solid #3a2c10;
+          border-top-color: #f0dba0;
           box-shadow:
-            inset 0 2px 4px rgba(0, 0, 0, 0.4),
-            inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+            // 镜筒伸出面板：侧壁 + 接触投影
+            0 3px 0 rgba(5, 9, 26, 0.92),
+            0 5px 10px rgba(0, 0, 0, 0.5),
+            0 9px 18px rgba(0, 0, 0, 0.34),
+            0 0 12px rgba(143, 208, 255, 0.2),
+            // 环壁受光缘 / 背光缘
+            inset 0 2px 1px rgba(255, 252, 235, 0.8),
+            inset 0 -3px 4px rgba(70, 50, 14, 0.5),
+            // 镜片凹腔的环境光遮蔽
+            inset 0 0 7px rgba(2, 5, 14, 0.7);
           transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
           z-index: 2;
+
+          /* 目镜内环刻线：金属台阶的受光棱线 */
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba($star-brass-light, 0.4);
+            border-bottom-color: rgba(48, 34, 10, 0.55);
+            border-radius: 50%;
+            pointer-events: none;
+          }
+
+          /* 黄铜刻度环：聚焦时缓缓旋转 */
+          .compass-ring {
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            background: repeating-conic-gradient(
+              from 0deg,
+              rgba(255, 250, 225, 0.62) 0deg 3deg,
+              transparent 3deg 30deg
+            );
+            -webkit-mask: radial-gradient(
+              circle,
+              transparent 0 62%,
+              #000 64% 100%
+            );
+            mask: radial-gradient(circle, transparent 0 62%, #000 64% 100%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 300ms ease;
+          }
+
+          /* 十字横丝：聚焦时收拢锁定 */
+          .compass-needle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 22px;
+            height: 2px;
+            margin: -1px 0 0 -11px;
+            background: repeating-linear-gradient(
+              90deg,
+              $star-glow 0 3px,
+              transparent 3px 6px
+            );
+            box-shadow: 0 0 5px rgba(143, 208, 255, 0.7);
+            pointer-events: none;
+            opacity: 0;
+            transform: scaleX(1.6);
+          }
 
           .search-icon {
             width: 17px;
             height: 17px;
-            color: #7dd3fc;
-            filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.55));
+            color: $star-glow;
+            box-sizing: content-box;
+            padding: 1px;
+            filter: drop-shadow(0 0 4px rgba(143, 208, 255, 0.55));
             transition: all 300ms ease;
+            z-index: 1;
           }
         }
 
@@ -181,63 +456,77 @@
           background: transparent;
           border: none;
           outline: none;
-          color: #f0f9ff;
+          color: $star-paper;
           font-size: 0.9375rem;
-          font-weight: 500;
+          font-weight: 600;
           height: 100%;
           letter-spacing: 0.01em;
           z-index: 2;
 
           &::placeholder {
-            color: rgba(186, 230, 253, 0.75);
-            transition: all 260ms ease;
+            color: rgba(242, 236, 217, 0.5);
+            transition: color 260ms ease;
           }
 
           &:focus::placeholder {
-            color: rgba(186, 230, 253, 0.45);
-            transform: translateX(4px);
+            color: rgba(242, 236, 217, 0.3);
           }
         }
 
+        /* 清空：黄铜小旋钮 */
         .clear-btn {
           position: relative;
           flex-shrink: 0;
-          width: 28px;
-          height: 28px;
-          margin-right: 0.35rem;
+          width: 26px;
+          height: 26px;
+          margin-right: 0.4rem;
           display: flex;
           align-items: center;
           justify-content: center;
-          background: linear-gradient(
-            145deg,
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.02)
+          background:
+            // 球面受光：左上高光向右下暗部过渡
+            radial-gradient(
+            circle at 34% 28%,
+            #f0dba0 0%,
+            #c9a961 44%,
+            #8a6d33 76%,
+            #4a3818 100%
           );
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          border: 1px solid #2c2010;
           border-radius: 50%;
-          color: rgba(203, 213, 225, 0.75);
+
+          /* 浅色黄铜球面 → 深色图标，保证对比度 */
+          color: #2c2010;
           cursor: pointer;
           padding: 0;
+          box-shadow:
+            0 2px 0 #05091a,
+            0 3px 6px rgba(0, 0, 0, 0.42),
+            inset 0 2px 1px rgba(255, 252, 235, 0.55),
+            inset 0 -2px 3px rgba(40, 28, 8, 0.6);
           transition: all 260ms cubic-bezier(0.4, 0, 0.2, 1);
           z-index: 2;
 
           svg {
-            width: 13px;
-            height: 13px;
+            width: 12px;
+            height: 12px;
             transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
           }
 
           &:hover {
-            background: linear-gradient(
-              145deg,
-              rgba(239, 68, 68, 0.35),
-              rgba(239, 68, 68, 0.18)
+            background: radial-gradient(
+              circle at 34% 28%,
+              #f8e8b8 0%,
+              #d4b165 44%,
+              #96763a 76%,
+              #55401a 100%
             );
-            border-color: rgba(239, 68, 68, 0.65);
-            color: #fca5a5;
+            color: #1a1206;
             box-shadow:
-              0 0 16px rgba(239, 68, 68, 0.4),
-              inset 0 1px 0 rgba(255, 255, 255, 0.18);
+              0 2px 0 #05091a,
+              0 4px 10px rgba(255, 215, 110, 0.3),
+              inset 0 2px 1px rgba(255, 252, 235, 0.65),
+              inset 0 -2px 3px rgba(40, 28, 8, 0.6);
 
             svg {
               transform: rotate(90deg) scale(1.1);
@@ -245,10 +534,14 @@
           }
 
           &:active {
-            transform: scale(0.92);
+            transform: translateY(2px);
+            box-shadow:
+              0 0 0 #05091a,
+              inset 0 2px 6px rgba(0, 0, 0, 0.55);
           }
         }
 
+        /* 搜索按钮：北极星光钮（实心黄铜面 + 四芒星 + 按下星光喷射） */
         .explore-btn {
           position: relative;
           flex-shrink: 0;
@@ -257,52 +550,104 @@
           display: flex;
           align-items: center;
           gap: 0.4rem;
-          background: linear-gradient(
-            180deg,
-            #fde68a 0%,
-            #facc15 45%,
-            #ca8a04 100%
-          );
-          border: 1px solid rgba(202, 138, 4, 0.65);
-          border-top-color: rgba(254, 240, 138, 0.85);
-          border-bottom-color: rgba(120, 80, 0, 0.5);
-          border-radius: 12px;
-          color: #3a2a00;
+          background:
+            linear-gradient(
+              168deg,
+              rgba(255, 255, 255, 0.3) 0%,
+              rgba(255, 255, 255, 0) 46%
+            ),
+            linear-gradient(
+              158deg,
+              $star-brass-light 0%,
+              $star-brass 48%,
+              #8a6d33 100%
+            );
+          border: 2px solid #6d531f;
+          border-top-color: $star-brass-light;
+          border-radius: 8px;
+          color: $star-ink;
           font-size: 0.875rem;
           font-weight: 800;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.05em;
           cursor: pointer;
-          overflow: hidden;
           z-index: 2;
           box-shadow:
-            0 4px 14px rgba(250, 204, 21, 0.45),
-            0 2px 6px rgba(0, 0, 0, 0.35),
-            inset 0 2px 0 rgba(255, 255, 255, 0.5),
-            inset 0 -3px 0 rgba(120, 80, 0, 0.35),
-            inset 1px 0 0 rgba(255, 255, 255, 0.22);
+            // 侧壁厚度 + 接触投影 + 远投影
+            0 4px 0 #4a3818,
+            0 8px 16px rgba(0, 0, 0, 0.5),
+            0 16px 26px rgba(0, 0, 0, 0.3),
+            0 0 16px rgba(255, 215, 110, 0.22),
+            // 正面受光棱线 / 底部背光棱线
+            inset 0 2px 1px rgba(255, 252, 235, 0.72),
+            inset 0 -4px 7px rgba(90, 66, 20, 0.45),
+            // 正面边缘环境光遮蔽
+            inset 0 0 10px rgba(90, 66, 20, 0.18);
           transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
 
+          /* 按下的星光光环 */
+          &::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border: 2px solid rgba(255, 215, 110, 0.85);
+            border-radius: 12px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+          }
+
+          /* 星光喷射层：十字主芒 + 斜向副芒 + 中心辉光，按下时从中心炸开 */
           &::after {
             content: '';
             position: absolute;
-            top: 2px;
-            left: 0.6rem;
-            right: 0.6rem;
-            height: 8px;
-            border-radius: 8px;
-            background: linear-gradient(
-              180deg,
-              rgba(255, 255, 255, 0.55),
-              transparent
-            );
+            inset: 0;
+            border-radius: 5px;
+            opacity: 0;
             pointer-events: none;
-            opacity: 0.85;
+            z-index: 3;
+            background:
+              linear-gradient(
+                0deg,
+                transparent 44%,
+                rgba(255, 248, 220, 0.95) 48% 52%,
+                transparent 56%
+              ),
+              linear-gradient(
+                90deg,
+                transparent 44%,
+                rgba(255, 248, 220, 0.95) 48% 52%,
+                transparent 56%
+              ),
+              linear-gradient(
+                45deg,
+                transparent 47%,
+                rgba(143, 208, 255, 0.75) 49.5% 50.5%,
+                transparent 53%
+              ),
+              linear-gradient(
+                135deg,
+                transparent 47%,
+                rgba(143, 208, 255, 0.75) 49.5% 50.5%,
+                transparent 53%
+              ),
+              radial-gradient(
+                circle,
+                rgba(255, 215, 110, 0.9) 0 7%,
+                rgba(255, 215, 110, 0.28) 26%,
+                transparent 46%
+              );
           }
 
+          /* 悬停环境光罩：左上受光增强（非扫光，静态受光面变化） */
           .explore-btn-bg {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, #fef08a, #fde047);
+            background: radial-gradient(
+              110% 130% at 30% 0%,
+              rgba(255, 252, 235, 0.38) 0%,
+              rgba(255, 252, 235, 0.12) 40%,
+              transparent 66%
+            );
             opacity: 0;
             transition: opacity 260ms ease;
             pointer-events: none;
@@ -313,188 +658,439 @@
             height: 15px;
             position: relative;
             z-index: 1;
+            color: $star-ink;
+            filter: drop-shadow(0 1px 0 rgba(255, 252, 235, 0.55));
             transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
           }
 
           .explore-text {
             position: relative;
             z-index: 1;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+            text-shadow: 0 1px 0 rgba(255, 252, 235, 0.4);
           }
 
           &:hover {
             transform: translateY(-2px);
+            background:
+              linear-gradient(
+                168deg,
+                rgba(255, 255, 255, 0.38) 0%,
+                rgba(255, 255, 255, 0) 46%
+              ),
+              linear-gradient(158deg, #f4e2a4 0%, #d4b165 48%, #9a7830 100%);
             box-shadow:
-              0 8px 24px rgba(250, 204, 21, 0.55),
-              0 4px 8px rgba(0, 0, 0, 0.4),
-              0 0 30px rgba(250, 204, 21, 0.25),
-              inset 0 2px 0 rgba(255, 255, 255, 0.6),
-              inset 0 -3px 0 rgba(120, 80, 0, 0.35),
-              inset 1px 0 0 rgba(255, 255, 255, 0.24);
+              0 6px 0 #4a3818,
+              0 12px 22px rgba(0, 0, 0, 0.52),
+              0 22px 32px rgba(0, 0, 0, 0.3),
+              0 0 24px rgba(255, 215, 110, 0.4),
+              inset 0 2px 1px rgba(255, 252, 235, 0.82),
+              inset 0 -4px 7px rgba(90, 66, 20, 0.45),
+              inset 0 0 10px rgba(90, 66, 20, 0.18);
 
             .explore-btn-bg {
               opacity: 1;
             }
 
             .explore-icon {
-              transform: rotate(360deg);
+              transform: rotate(360deg) scale(1.15);
+              filter: drop-shadow(0 0 5px rgba(255, 248, 220, 0.75));
             }
           }
 
           &:active {
-            transform: translateY(1px) scale(0.97);
+            transform: translateY(2px);
             box-shadow:
-              0 2px 6px rgba(250, 204, 21, 0.3),
-              inset 0 3px 8px rgba(120, 80, 0, 0.4),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+              0 1px 0 #5d4517,
+              0 3px 8px rgba(0, 0, 0, 0.42),
+              inset 0 2px 6px rgba(70, 50, 14, 0.55);
 
             .explore-btn-bg {
               opacity: 0;
             }
           }
-        }
 
-        &:hover {
-          box-shadow:
-            0 14px 36px rgba(0, 0, 0, 0.55),
-            0 4px 12px rgba(0, 0, 0, 0.4),
-            0 0 32px rgba(56, 189, 248, 0.14),
-            inset 0 2px 0 rgba(255, 255, 255, 0.1),
-            inset 0 -3px 6px rgba(0, 0, 0, 0.26),
-            inset 1px 0 0 rgba(255, 255, 255, 0.04),
-            inset -1px 0 0 rgba(0, 0, 0, 0.1);
+          /* 北极星压下：抬起 → 按下 → 回弹，同时星光从中心喷射 */
+          &.stamping {
+            animation: stampDown 620ms cubic-bezier(0.3, 0.7, 0.3, 1) 1;
 
-          .search-icon-wrap {
-            background: linear-gradient(
-              145deg,
-              rgba(56, 189, 248, 0.28) 0%,
-              rgba(8, 47, 120, 0.36) 100%
-            );
-            border-color: rgba(56, 189, 248, 0.45);
+            &::before {
+              animation: inkRing 620ms ease-out 1;
+            }
 
-            .search-icon {
-              transform: scale(1.1);
+            &::after {
+              animation: starSpray 700ms cubic-bezier(0.2, 0.6, 0.36, 1) 1;
             }
           }
         }
 
-        &.focused {
-          border-color: rgba(56, 189, 248, 0.65);
+        /* 自然态 hover：星盘压边加深 */
+        &:hover {
           box-shadow:
-            0 0 0 4px rgba(56, 189, 248, 0.22),
-            0 12px 40px rgba(56, 189, 248, 0.22),
-            0 4px 14px rgba(0, 0, 0, 0.45),
-            0 0 60px rgba(56, 189, 248, 0.15),
-            inset 0 2px 0 rgba(255, 255, 255, 0.1),
-            inset 0 -3px 6px rgba(0, 0, 0, 0.24),
-            inset 1px 0 0 rgba(255, 255, 255, 0.04),
-            inset -1px 0 0 rgba(0, 0, 0, 0.1);
+            0 5px 0 #05091a,
+            0 10px 18px rgba(0, 0, 0, 0.48),
+            0 20px 34px rgba(0, 0, 0, 0.34),
+            inset 0 1px 0 rgba(232, 207, 143, 0.24),
+            inset 0 -6px 12px rgba(2, 5, 14, 0.42);
+        }
+
+        /* 聚焦：星光压边 + 寻星环点亮、星座连线增亮 */
+        &.focused {
+          border-color: #8a6d33;
+          border-top-color: #f8e8b8;
+          box-shadow:
+            0 0 0 3px rgba(143, 208, 255, 0.22),
+            0 4px 0 #05091a,
+            0 12px 26px rgba(0, 0, 0, 0.52),
+            0 0 32px rgba(255, 215, 110, 0.18),
+            inset 0 2px 1px rgba(232, 207, 143, 0.4),
+            inset 0 -4px 8px rgba(2, 5, 14, 0.48),
+            inset 0 0 22px rgba(2, 5, 14, 0.5);
+
+          &::before {
+            opacity: 1;
+          }
 
           .search-glow {
             opacity: 1;
           }
 
+          .ink-bloom {
+            animation: inkSpread 900ms ease-out forwards;
+          }
+
           .search-icon-wrap {
-            background: linear-gradient(
-              145deg,
-              rgba(56, 189, 248, 0.35) 0%,
-              rgba(8, 47, 120, 0.42) 100%
-            );
-            border-color: rgba(56, 189, 248, 0.55);
+            background:
+              // 聚焦：镜面反射增强
+
+              radial-gradient(
+                circle at 33% 26%,
+                rgba(255, 255, 255, 0.62) 0%,
+                rgba(214, 235, 255, 0.2) 24%,
+                transparent 44%
+              ),
+              radial-gradient(
+                circle at 60% 66%,
+                rgba(143, 208, 255, 0.36) 0%,
+                rgba(143, 208, 255, 0.08) 34%,
+                transparent 52%
+              ),
+              radial-gradient(
+                circle,
+                #0d1a3c 0 44%,
+                #16294f 56%,
+                #22386a 62%,
+                transparent 65%
+              ),
+              conic-gradient(
+                from 214deg at 50% 50%,
+                #f8e8b8,
+                #b8924a 16%,
+                #f0dba0 33%,
+                #8a6d33 52%,
+                #eccd84 70%,
+                #96763a 86%,
+                #f8e8b8
+              );
+            border-color: #2a1e08;
+            border-top-color: #f8e8b8;
             box-shadow:
-              inset 0 2px 4px rgba(0, 0, 0, 0.35),
-              inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-              0 0 18px rgba(56, 189, 248, 0.35);
+              0 3px 0 rgba(5, 9, 26, 0.92),
+              0 5px 10px rgba(0, 0, 0, 0.52),
+              0 9px 18px rgba(0, 0, 0, 0.36),
+              0 0 20px rgba(255, 215, 110, 0.5),
+              inset 0 2px 1px rgba(255, 252, 235, 0.9),
+              inset 0 -3px 4px rgba(70, 50, 14, 0.5),
+              inset 0 0 7px rgba(2, 5, 14, 0.7);
+
+            .compass-ring {
+              opacity: 0.8;
+              animation: compassSpin 6s linear infinite;
+            }
+
+            .compass-needle {
+              opacity: 1;
+              animation: needleSeek 620ms cubic-bezier(0.34, 1.4, 0.64, 1) 1
+                forwards;
+            }
 
             .search-icon {
-              color: #bae6fd;
-              filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.8));
+              transform: scale(1.08);
+              color: $star-gold;
+              filter: drop-shadow(0 0 6px rgba(255, 215, 110, 0.6));
             }
           }
         }
       }
 
+      /* ---------- 下拉面板：黄铜观测仪外框 + 凹陷深空玻璃屏 ---------- */
       .search-dropdown {
         position: absolute;
         top: calc(100% + 14px);
         left: 0;
         right: 0;
-        background: linear-gradient(
-          180deg,
-          #0e1626 0%,
-          #0a1020 50%,
-          #060a14 100%
+        background:
+          // 深空玻璃屏：中上部受环境冷光，四周沉入框体暗部
+          radial-gradient(
+          120% 90% at 50% 0%,
+          #25407e 0%,
+          $star-navy 48%,
+          $star-deep 100%
         );
-        border: 1.5px solid rgba(125, 211, 252, 0.18);
-        border-radius: 18px;
+        background-size: 100% 100%;
+        border: 2px solid;
+        border-color:
+          // 斜切棱线：顶面受光、侧面入影
+          rgba($star-brass-light, 0.85) rgba(90, 70, 30, 0.9)
+          rgba(60, 45, 18, 0.95) rgba($star-brass, 0.8);
+        border-radius: 12px;
         padding: 0.6rem 0;
-        backdrop-filter: blur(28px);
         box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.62),
-          0 12px 30px rgba(0, 0, 0, 0.45),
-          0 0 60px rgba(56, 189, 248, 0.12),
-          inset 0 2px 0 rgba(255, 255, 255, 0.07),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-          inset 1px 0 0 rgba(255, 255, 255, 0.03),
-          inset -1px 0 0 rgba(0, 0, 0, 0.15);
+          // 框体侧壁厚度
+          0 6px 0 rgba(10, 14, 30, 0.92),
+          0 7px 0 rgba(4, 6, 14, 0.95),
+          // 落台接触投影
+          0 26px 52px rgba(0, 0, 0, 0.62),
+          0 12px 24px rgba(0, 0, 0, 0.5),
+          // 金属框身漫反射微光
+          0 2px 6px rgba(201, 169, 97, 0.14),
+          // 玻璃屏内凹：顶部内缘受光、底部 AO 沉暗
+          inset 0 1px 0 rgba(232, 207, 143, 0.4),
+          inset 0 2px 1px rgba(255, 244, 214, 0.14),
+          inset 0 -10px 22px rgba(2, 5, 14, 0.55),
+          inset 3px 0 8px rgba(2, 5, 14, 0.3),
+          inset -3px 0 8px rgba(2, 5, 14, 0.3);
         z-index: 1000;
         max-height: 420px;
         overflow-y: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        color: $star-paper;
 
         &::-webkit-scrollbar {
           display: none;
         }
 
+        /* 四角沉头螺丝：金属圆头 + 十字槽，旋入框体 */
         &::before {
           content: '';
           position: absolute;
-          top: -10px;
-          left: 34px;
-          width: 18px;
-          height: 18px;
-          background: linear-gradient(135deg, #0e1626, #060a14);
-          border-left: 1.5px solid rgba(125, 211, 252, 0.22);
-          border-top: 1.5px solid rgba(125, 211, 252, 0.22);
-          transform: rotate(45deg);
-          border-radius: 3px;
+          inset: 7px 9px;
+          z-index: 3;
           pointer-events: none;
+          background:
+            // 左上螺丝：球面圆头 + 十字槽
+            radial-gradient(
+                circle at 34% 30%,
+                #f4e6b6 0%,
+                $star-brass 38%,
+                $star-brass-dark 82%,
+                rgba(40, 28, 8, 0.9) 100%
+              )
+              left top / 9px 9px no-repeat,
+            linear-gradient(
+                45deg,
+                transparent 42%,
+                rgba(35, 24, 6, 0.85) 42% 58%,
+                transparent 58%
+              )
+              left top / 9px 9px no-repeat,
+            linear-gradient(
+                -45deg,
+                transparent 42%,
+                rgba(35, 24, 6, 0.85) 42% 58%,
+                transparent 58%
+              )
+              left top / 9px 9px no-repeat,
+            // 右上螺丝
+            radial-gradient(
+                circle at 34% 30%,
+                #f4e6b6 0%,
+                $star-brass 38%,
+                $star-brass-dark 82%,
+                rgba(40, 28, 8, 0.9) 100%
+              )
+              right top / 9px 9px no-repeat,
+            linear-gradient(
+                45deg,
+                transparent 42%,
+                rgba(35, 24, 6, 0.85) 42% 58%,
+                transparent 58%
+              )
+              right top / 9px 9px no-repeat,
+            linear-gradient(
+                -45deg,
+                transparent 42%,
+                rgba(35, 24, 6, 0.85) 42% 58%,
+                transparent 58%
+              )
+              right top / 9px 9px no-repeat,
+            // 左下螺丝
+            radial-gradient(
+                circle at 34% 30%,
+                #e8d29a 0%,
+                #a8894a 38%,
+                #5c4718 82%,
+                rgba(30, 22, 6, 0.9) 100%
+              )
+              left bottom / 9px 9px no-repeat,
+            linear-gradient(
+                45deg,
+                transparent 42%,
+                rgba(28, 20, 5, 0.85) 42% 58%,
+                transparent 58%
+              )
+              left bottom / 9px 9px no-repeat,
+            linear-gradient(
+                -45deg,
+                transparent 42%,
+                rgba(28, 20, 5, 0.85) 42% 58%,
+                transparent 58%
+              )
+              left bottom / 9px 9px no-repeat,
+            // 右下螺丝
+            radial-gradient(
+                circle at 34% 30%,
+                #e8d29a 0%,
+                #a8894a 38%,
+                #5c4718 82%,
+                rgba(30, 22, 6, 0.9) 100%
+              )
+              right bottom / 9px 9px no-repeat,
+            linear-gradient(
+                45deg,
+                transparent 42%,
+                rgba(28, 20, 5, 0.85) 42% 58%,
+                transparent 58%
+              )
+              right bottom / 9px 9px no-repeat,
+            linear-gradient(
+                -45deg,
+                transparent 42%,
+                rgba(28, 20, 5, 0.85) 42% 58%,
+                transparent 58%
+              )
+              right bottom / 9px 9px no-repeat;
+        }
+
+        /* 玻璃屏体：静态环境反射 + 内腔体积暗角（非扫光） */
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background:
+            // 上缘玻璃对框内灯的静态反射
+            linear-gradient(
+              180deg,
+              rgba(143, 208, 255, 0.1) 0%,
+              rgba(143, 208, 255, 0.02) 14%,
+              transparent 26%
+            ),
+            // 玻璃两侧体积暗角
+            linear-gradient(
+                90deg,
+                rgba(2, 5, 14, 0.34) 0%,
+                transparent 9%,
+                transparent 91%,
+                rgba(2, 5, 14, 0.34) 100%
+              ),
+            // 屏面极淡星尘（不干扰文字）
+            radial-gradient(
+                circle at 82% 18%,
+                rgba(232, 207, 143, 0.07) 0 1px,
+                transparent 2px
+              )
+              0 0 / 100% 60% no-repeat;
+          pointer-events: none;
+          z-index: 1;
         }
 
         .dropdown-section {
           padding: 0.9rem 0;
 
+          /* 分区之间：蚀刻凹槽（暗刃口 + 黄铜亮棱，加强对比） */
           &:not(:last-child) {
-            border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+            background:
+              linear-gradient(rgba(2, 4, 12, 0.72), rgba(2, 4, 12, 0.72)) left
+                bottom / 100% 1px no-repeat,
+              linear-gradient(rgba($star-brass, 0.38), rgba($star-brass, 0.38))
+                left calc(100% - 1px) / 100% 1px no-repeat,
+              linear-gradient(
+                  rgba($star-brass-light, 0.22),
+                  rgba($star-brass-light, 0.22)
+                )
+                left calc(100% - 2px) / 100% 1px no-repeat;
           }
 
           .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.35rem 1.5rem 0.4rem;
+            padding: 0.35rem 1.3rem 0.4rem;
 
+            /* 黄铜铭牌：锻压金属底 + 双端铆钉 + 雕刻字 */
             .section-title {
-              font-size: 0.8125rem;
-              font-weight: 700;
-              color: #7dd3fc;
-              letter-spacing: 0.06em;
-              text-transform: uppercase;
+              font-size: 0.875rem;
+              font-weight: 800;
+              color: $star-gold;
+              letter-spacing: 0.1em;
               display: flex;
               align-items: center;
               gap: 0.5rem;
-              text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+              padding: 0.2rem 0.7rem 0.22rem 0.55rem;
+              background:
+                // 金属横向锻纹
+                repeating-linear-gradient(
+                  0deg,
+                  rgba(255, 255, 255, 0.05) 0 1px,
+                  transparent 1px 3px
+                ),
+                // 铭牌面：顶受光、底沉暗的弧面金属
+                linear-gradient(
+                    172deg,
+                    #3d548f 0%,
+                    #22366d 40%,
+                    #16244c 82%,
+                    #0d1734 100%
+                  );
+              border: 1px solid;
+              border-color:
+                // 斜切棱线
+                rgba($star-brass-light, 0.75) rgba(90, 70, 30, 0.8)
+                rgba(70, 52, 20, 0.9) rgba($star-brass, 0.65);
+              border-radius: 4px;
+              box-shadow:
+                // 铭牌钉在面板上的厚度
+                0 2px 0 rgba(8, 12, 26, 0.9),
+                0 3px 5px rgba(0, 0, 0, 0.45),
+                // 牌面内凹边
+                inset 0 1px 0 rgba(143, 208, 255, 0.16),
+                inset 0 -4px 7px rgba(2, 5, 14, 0.42);
 
+              /* 雕刻字：上缘吃暗、下缘受光，字陷进金属里 */
+              text-shadow:
+                0 -1px 0 rgba(10, 6, 0, 0.7),
+                0 1px 0 rgba(255, 240, 200, 0.22),
+                0 0 9px rgba(255, 215, 110, 0.28);
+
+              /* 左端铆钉：球面金属圆头压在凹座上 */
               &::before {
                 content: '';
-                width: 6px;
-                height: 6px;
-                background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
-                transform: rotate(45deg);
-                border-radius: 1px;
-                box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: radial-gradient(
+                  circle at 34% 28%,
+                  #fff4c2 0%,
+                  $star-gold 34%,
+                  #b98a2c 68%,
+                  #4d3810 100%
+                );
+                box-shadow:
+                  0 1px 2px rgba(0, 0, 0, 0.55),
+                  0 0 0 2px rgba(6, 10, 22, 0.6),
+                  0 0 0 3px rgba(201, 169, 97, 0.3),
+                  0 0 5px rgba(255, 215, 110, 0.45);
               }
             }
 
@@ -503,65 +1099,165 @@
               align-items: center;
               gap: 0.6rem;
 
+              /* 金属按键：常态凸起受顶光，按下陷入面板 */
               .section-action-btn {
-                font-size: 0.75rem;
-                font-weight: 600;
-                color: rgba(186, 230, 253, 0.75);
-                background: transparent;
-                border: 1px solid rgba(125, 211, 252, 0.25);
-                border-radius: 8px;
-                padding: 0.2rem 0.65rem;
+                font-size: 0.8125rem;
+                font-weight: 700;
+                color: $star-paper;
+                background: linear-gradient(
+                  178deg,
+                  #35508e,
+                  #1a2a58 72%,
+                  #12203f
+                );
+                border: 1px solid;
+                border-color: rgba($star-brass-light, 0.55)
+                  rgba(80, 62, 26, 0.85) rgba(60, 46, 18, 0.9)
+                  rgba($star-brass, 0.5);
+                border-radius: 3px;
+                padding: 0.2rem 0.6rem;
                 cursor: pointer;
-                transition: all 200ms ease;
+                transition:
+                  transform 120ms ease,
+                  box-shadow 160ms ease,
+                  background 200ms ease,
+                  color 200ms ease;
+                box-shadow:
+                  // 键帽厚度
+                  0 2px 0 rgba(8, 12, 26, 0.9),
+                  0 3px 4px rgba(0, 0, 0, 0.4),
+                  inset 0 1px 0 rgba(143, 208, 255, 0.2),
+                  inset 0 -3px 5px rgba(2, 5, 14, 0.4);
 
                 &:hover {
-                  color: #7dd3fc;
-                  border-color: rgba(56, 189, 248, 0.5);
-                  background: rgba(56, 189, 248, 0.08);
+                  color: #fff;
+                  background: linear-gradient(
+                    178deg,
+                    #40599c,
+                    #22366d 72%,
+                    #182748
+                  );
+                  box-shadow:
+                    0 2px 0 rgba(8, 12, 26, 0.9),
+                    0 3px 6px rgba(0, 0, 0, 0.48),
+                    0 0 8px rgba(255, 215, 110, 0.16),
+                    inset 0 1px 0 rgba(143, 208, 255, 0.26),
+                    inset 0 -3px 5px rgba(2, 5, 14, 0.36);
+                }
+
+                /* 按下：键帽压入面板，改内凹光影 */
+                &:active {
+                  transform: translateY(2px);
+                  box-shadow:
+                    0 0 0 rgba(8, 12, 26, 0.9),
+                    0 1px 2px rgba(0, 0, 0, 0.4),
+                    inset 0 2px 5px rgba(2, 5, 14, 0.6),
+                    inset 0 -1px 0 rgba(143, 208, 255, 0.1);
                 }
 
                 &.danger:hover {
-                  color: #fca5a5;
-                  border-color: rgba(248, 113, 113, 0.5);
-                  background: rgba(239, 68, 68, 0.1);
+                  border-color: rgba($star-glow, 0.75);
+                  box-shadow:
+                    0 2px 0 rgba(8, 12, 26, 0.9),
+                    0 3px 6px rgba(0, 0, 0, 0.48),
+                    0 0 9px rgba(143, 208, 255, 0.28),
+                    inset 0 1px 0 rgba(143, 208, 255, 0.3),
+                    inset 0 -3px 5px rgba(2, 5, 14, 0.36);
                 }
               }
             }
           }
 
+          /* 搜索历史：黄铜夹框星图玻璃切片（默认一行，展开后换行） */
           .history-tags {
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            padding: 0.35rem 1.5rem 0.4rem;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            gap: 0.6rem;
+            padding: 0.35rem 1.3rem 0.4rem;
+
+            &.expanded {
+              flex-wrap: wrap;
+              overflow: visible;
+            }
 
             .history-tag {
+              position: relative;
               display: flex;
               align-items: center;
               gap: 0.4rem;
-              padding: 0.42rem 0.85rem;
-              background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.07),
-                rgba(255, 255, 255, 0.03)
+              padding: 0.4rem 0.8rem 0.42rem 0.7rem;
+              background:
+                // 玻璃面：上部受环境光、下部沉入内腔
+                linear-gradient(
+                176deg,
+                #2e4788 0%,
+                #1d2f60 44%,
+                #14224a 78%,
+                #0c1734 100%
               );
-              border: 1px solid rgba(255, 255, 255, 0.1);
-              border-top-color: rgba(255, 255, 255, 0.16);
-              border-bottom-color: rgba(0, 0, 0, 0.25);
-              border-radius: 2rem;
-              font-size: 0.8125rem;
-              color: #e0f2fe;
+              border: 1px solid;
+              border-color:
+                // 夹框斜切棱线：顶面受光
+                rgba($star-brass-light, 0.7) rgba(86, 66, 28, 0.85)
+                rgba(64, 48, 18, 0.92) rgba($star-brass, 0.6);
+              border-radius: 5px;
+              font-size: 0.9375rem;
+              color: $star-paper;
               cursor: pointer;
-              transition: all 220ms cubic-bezier(0.4, 0, 0.2, 1);
               box-shadow:
-                0 2px 6px rgba(0, 0, 0, 0.28),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                // 夹框侧壁厚度
+                0 3px 0 rgba(9, 13, 28, 0.92),
+                // 落台投影
+                0 5px 9px rgba(0, 0, 0, 0.42),
+                // 玻璃内凹：顶缘受光、底部体积暗角
+                inset 0 1px 0 rgba(143, 208, 255, 0.22),
+                inset 0 -7px 12px rgba(2, 5, 14, 0.42),
+                inset 2px 0 5px rgba(2, 5, 14, 0.24),
+                inset -2px 0 5px rgba(2, 5, 14, 0.24);
+              transition:
+                transform 160ms cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 200ms ease,
+                border-color 200ms ease,
+                color 200ms ease;
+
+              /* 顶部夹片高光：黄铜夹口咬住玻璃的受光边 */
+              &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 7px;
+                right: 7px;
+                height: 1px;
+                background: linear-gradient(
+                  90deg,
+                  transparent,
+                  rgba(255, 244, 214, 0.55),
+                  transparent
+                );
+                pointer-events: none;
+              }
 
               .history-icon {
-                width: 13px;
-                height: 13px;
-                color: rgba(125, 211, 252, 0.75);
+                width: 16px;
+                height: 16px;
+                padding: 2px;
+                box-sizing: content-box;
+                border-radius: 50%;
+                color: $star-gold;
                 flex-shrink: 0;
+
+                /* 凹表座：图标嵌进面板小凹坑里 */
+                background: radial-gradient(
+                  circle at 50% 42%,
+                  #060b1c 0%,
+                  #0a1430 62%,
+                  #16244c 100%
+                );
+                box-shadow:
+                  inset 0 1.5px 3px rgba(0, 0, 0, 0.75),
+                  inset 0 -1px 0 rgba(143, 208, 255, 0.14),
+                  0 1px 0 rgba(143, 208, 255, 0.1);
               }
 
               .history-text {
@@ -571,167 +1267,339 @@
                 white-space: nowrap;
               }
 
+              /* 删除铆钉：小金属圆头，hover 时烧红 */
               .history-remove {
-                width: 15px;
-                height: 15px;
+                width: 17px;
+                height: 17px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background: rgba(255, 255, 255, 0.08);
                 border-radius: 50%;
-                color: rgba(203, 213, 225, 0.55);
+                color: rgba(232, 207, 143, 0.7);
                 cursor: pointer;
                 transition: all 200ms ease;
                 margin-left: 2px;
-                opacity: 0.6;
+                opacity: 0.8;
+                background: radial-gradient(
+                  circle at 36% 30%,
+                  rgba(232, 207, 143, 0.28),
+                  rgba(20, 30, 62, 0.9) 70%
+                );
+                box-shadow:
+                  0 1px 1px rgba(0, 0, 0, 0.5),
+                  inset 0 1px 1px rgba(255, 244, 214, 0.18),
+                  inset 0 -1px 2px rgba(0, 0, 0, 0.5);
 
                 svg {
-                  width: 9px;
-                  height: 9px;
+                  width: 10px;
+                  height: 10px;
                 }
 
                 &:hover {
-                  background: rgba(239, 68, 68, 0.55);
+                  background: radial-gradient(
+                    circle at 36% 30%,
+                    #ffb9a0,
+                    #c65b3a 55%,
+                    #6e2412 100%
+                  );
                   color: #fff;
-                  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+                  opacity: 1;
+                  box-shadow:
+                    0 1px 2px rgba(0, 0, 0, 0.5),
+                    0 0 7px rgba(255, 120, 80, 0.4);
                 }
               }
 
               &:hover {
+                border-color: rgba($star-brass-light, 0.9)
+                  rgba(110, 86, 38, 0.9) rgba(80, 60, 24, 0.95)
+                  rgba($star-brass, 0.75);
+                color: #fff;
+
+                /* 抬起：侧壁不变，投影加深，玻璃受光面扩大 */
+                transform: translateY(-2px);
                 background: linear-gradient(
-                  145deg,
-                  rgba(56, 189, 248, 0.16),
-                  rgba(14, 165, 233, 0.1)
+                  176deg,
+                  #3a559c 0%,
+                  #25396e 44%,
+                  #1a2c5c 78%,
+                  #0f1d40 100%
                 );
-                border-color: rgba(56, 189, 248, 0.4);
-                color: #bae6fd;
-                transform: translateY(-1px);
                 box-shadow:
-                  0 4px 12px rgba(56, 189, 248, 0.2),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.08);
+                  0 3px 0 rgba(9, 13, 28, 0.92),
+                  0 8px 14px rgba(0, 0, 0, 0.5),
+                  0 0 10px rgba(255, 215, 110, 0.16),
+                  inset 0 1px 0 rgba(143, 208, 255, 0.3),
+                  inset 0 -7px 12px rgba(2, 5, 14, 0.38),
+                  inset 2px 0 5px rgba(2, 5, 14, 0.2),
+                  inset -2px 0 5px rgba(2, 5, 14, 0.2);
+              }
+
+              /* 按压：切片压回夹框，玻璃凹陷 */
+              &:active {
+                transform: translateY(1px);
+                box-shadow:
+                  0 1px 0 rgba(9, 13, 28, 0.92),
+                  0 2px 4px rgba(0, 0, 0, 0.4),
+                  inset 0 2px 6px rgba(2, 5, 14, 0.6),
+                  inset 0 -2px 4px rgba(2, 5, 14, 0.5);
               }
 
               &.active {
                 background: linear-gradient(
-                  145deg,
-                  rgba(56, 189, 248, 0.24),
-                  rgba(14, 165, 233, 0.14)
+                  176deg,
+                  #3d549c,
+                  #22366d 60%,
+                  #16244c
                 );
-                border-color: rgba(56, 189, 248, 0.6);
-                color: #e0f2fe;
+                border-color: $star-gold;
+                color: #fff;
                 box-shadow:
-                  0 0 0 3px rgba(56, 189, 248, 0.15),
-                  0 4px 14px rgba(56, 189, 248, 0.25);
+                  0 3px 0 rgba(9, 13, 28, 0.92),
+                  0 5px 10px rgba(0, 0, 0, 0.44),
+                  0 0 0 1px rgba(255, 215, 110, 0.3),
+                  0 0 14px rgba(255, 215, 110, 0.22),
+                  inset 0 1px 0 rgba(255, 244, 214, 0.28),
+                  inset 0 -7px 12px rgba(2, 5, 14, 0.4);
               }
             }
           }
 
+          /* 热门推荐：完整展示，一行不够换行，超出部分由更多收纳 */
           .hot-tags-list {
             display: flex;
-            align-items: center;
+            align-items: stretch;
+            flex-wrap: wrap;
             gap: 0.7rem;
-            padding: 0.35rem 1.5rem 0.4rem;
-
-            @media (max-width: 640px) {
-              flex-wrap: wrap;
-            }
+            padding: 0.35rem 1.3rem 0.4rem;
 
             .hot-tag {
               display: flex;
               align-items: center;
               gap: 0.5rem;
-              padding: 0.5rem 1rem 0.5rem 0.55rem;
+              padding: 0.5rem 0.8rem 0.5rem 0.5rem;
               background: linear-gradient(
-                145deg,
-                rgba(56, 189, 248, 0.14),
-                rgba(14, 165, 233, 0.08)
+                176deg,
+                #2e4788 0%,
+                #1d2f60 44%,
+                #14224a 78%,
+                #0c1734 100%
               );
-              border: 1px solid rgba(56, 189, 248, 0.28);
-              border-radius: 12px;
+              border: 1px solid;
+              border-color: rgba($star-brass-light, 0.7) rgba(86, 66, 28, 0.85)
+                rgba(64, 48, 18, 0.92) rgba($star-brass, 0.6);
+              border-radius: 6px;
               cursor: pointer;
-              transition: all 260ms cubic-bezier(0.4, 0, 0.2, 1);
-              flex: 1;
-              min-width: 0;
-              box-shadow:
-                0 3px 10px rgba(0, 0, 0, 0.25),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+              transition:
+                transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 220ms ease,
+                border-color 220ms ease;
 
+              /* 完整内容宽度：不压缩不截断，放不下由列表换行 */
+              flex: none;
+              box-shadow:
+                0 3px 0 rgba(9, 13, 28, 0.92),
+                0 5px 10px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(143, 208, 255, 0.2),
+                inset 0 -8px 14px rgba(2, 5, 14, 0.42),
+                inset 2px 0 6px rgba(2, 5, 14, 0.24),
+                inset -2px 0 6px rgba(2, 5, 14, 0.24);
+
+              /* 星等徽章：凸面金属穹顶，星越亮越金 */
               .hot-rank {
-                width: 22px;
-                height: 22px;
+                width: 26px;
+                height: 26px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 7px;
-                font-size: 0.75rem;
+                border-radius: 50%;
+                border: 1px solid rgba(255, 252, 235, 0.5);
+                font-size: 0.8125rem;
                 font-weight: 800;
-                background: rgba(255, 255, 255, 0.08);
-                color: rgba(186, 230, 253, 0.7);
+                color: #fff;
+                text-shadow:
+                  0 1px 2px rgba(0, 0, 0, 0.5),
+                  0 0 6px rgba(255, 255, 255, 0.5);
+                background: radial-gradient(
+                  circle at 32% 26%,
+                  rgba(255, 255, 255, 0.4) 0%,
+                  rgba(70, 56, 26, 0.9) 34%,
+                  rgba(30, 24, 12, 0.95) 72%,
+                  rgba(10, 8, 4, 1) 100%
+                );
+                box-shadow:
+                  // 穹顶立在卡面上
+                  0 3px 5px rgba(0, 0, 0, 0.45),
+                  // 球体明暗：顶部受光、底部反光暗部
+                  inset 0 2px 3px rgba(255, 255, 255, 0.22),
+                  inset 0 -3px 5px rgba(0, 0, 0, 0.6);
                 flex-shrink: 0;
 
                 &.rank-1 {
-                  background: linear-gradient(145deg, #fde68a, #facc15);
-                  color: #3a2a00;
-                  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+                  /* 浅色金穹顶 → 深色数字 */
+                  color: #3a2a08;
+                  text-shadow: 0 1px 1px rgba(255, 244, 214, 0.55);
+                  background: radial-gradient(
+                    circle at 32% 26%,
+                    #fffbe8 0%,
+                    #ffe9a8 22%,
+                    $star-gold 46%,
+                    #b98a2c 76%,
+                    #5c4212 100%
+                  );
+                  box-shadow:
+                    0 3px 5px rgba(0, 0, 0, 0.42),
+                    0 0 9px rgba(255, 215, 110, 0.45),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+                    inset 0 -3px 5px rgba(90, 58, 8, 0.75);
                 }
 
                 &.rank-2 {
-                  background: linear-gradient(145deg, #bae6fd, #7dd3fc);
-                  color: #0b2a3a;
+                  /* 浅色银蓝穹顶 → 深色数字 */
+                  color: #10233f;
+                  text-shadow: 0 1px 1px rgba(226, 240, 255, 0.55);
+                  background: radial-gradient(
+                    circle at 32% 26%,
+                    #fff 0%,
+                    #d8efff 24%,
+                    $star-glow 48%,
+                    #3d76b8 78%,
+                    #16305c 100%
+                  );
+                  box-shadow:
+                    0 3px 5px rgba(0, 0, 0, 0.42),
+                    0 0 8px rgba(143, 208, 255, 0.4),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+                    inset 0 -3px 5px rgba(14, 40, 80, 0.75);
                 }
 
                 &.rank-3 {
-                  background: linear-gradient(145deg, #fda4af, #fb7185);
-                  color: #3a0d14;
+                  /* 浅色黄铜穹顶 → 深色数字 */
+                  color: #33260c;
+                  text-shadow: 0 1px 1px rgba(248, 236, 210, 0.5);
+                  background: radial-gradient(
+                    circle at 32% 26%,
+                    #f8ecd2 0%,
+                    #ddc58e 24%,
+                    $star-brass 48%,
+                    #8a6d33 78%,
+                    #3d2e10 100%
+                  );
+                  box-shadow:
+                    0 3px 5px rgba(0, 0, 0, 0.42),
+                    0 0 6px rgba(201, 169, 97, 0.3),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+                    inset 0 -3px 5px rgba(50, 38, 10, 0.75);
                 }
               }
 
               .hot-text {
-                font-size: 0.875rem;
-                font-weight: 600;
-                color: #e0f2fe;
-                flex-shrink: 0;
+                /* 完整展示目的地名称，不截断 */
+                font-size: 1rem;
+                font-weight: 700;
+                color: $star-paper;
+                white-space: nowrap;
               }
 
+              /* 热度计数窗：仪器面板上的机械计数器 */
               .hot-count {
+                position: relative;
                 margin-left: auto;
-                font-size: 0.6875rem;
+
+                /* 计数窗自身绝不收缩：溢出风险由名称截断承担 */
+                flex-shrink: 0;
+                white-space: nowrap;
+                font-size: 0.8125rem;
                 font-weight: 700;
-                color: rgba(125, 211, 252, 0.55);
-                background: rgba(255, 255, 255, 0.05);
-                padding: 0.1rem 0.45rem;
-                border-radius: 2rem;
+                font-variant-numeric: tabular-nums;
+                color: $star-gold;
+                background:
+                  // 窗腔：数字区沉在暗腔里
+                  linear-gradient(180deg, #05091a, #0a1228);
+                border: 1px solid rgba(90, 70, 30, 0.9);
+                border-bottom-color: rgba($star-brass, 0.55);
+                padding: 0.14rem 0.5rem;
+                border-radius: 3px;
+                overflow: hidden;
+                text-shadow: 0 0 6px rgba(255, 215, 110, 0.4);
+                box-shadow:
+                  // 窗口凹进面板
+                  inset 0 2px 4px rgba(0, 0, 0, 0.8),
+                  inset 0 -1px 0 rgba(143, 208, 255, 0.14),
+                  // 窗口上缘金属刃口
+                  0 1px 0 rgba(255, 244, 214, 0.12);
+                transition: all 220ms ease;
+
+                /* 窗口玻璃：上缘一道静态反光 */
+                &::before {
+                  content: '';
+                  position: absolute;
+                  top: 0;
+                  left: 2px;
+                  right: 2px;
+                  height: 40%;
+                  background: linear-gradient(
+                    180deg,
+                    rgba(143, 208, 255, 0.16),
+                    transparent
+                  );
+                  border-radius: 2px 2px 0 0;
+                  pointer-events: none;
+                }
               }
 
               &:hover {
-                transform: translateY(-2px) scale(1.02);
+                transform: translateY(-2px);
+                border-color: rgba($star-brass-light, 0.9)
+                  rgba(110, 86, 38, 0.9) rgba(80, 60, 24, 0.95)
+                  rgba($star-brass, 0.75);
                 background: linear-gradient(
-                  145deg,
-                  rgba(56, 189, 248, 0.26),
-                  rgba(14, 165, 233, 0.16)
+                  176deg,
+                  #3a559c 0%,
+                  #25396e 44%,
+                  #1a2c5c 78%,
+                  #0f1d40 100%
                 );
-                border-color: rgba(56, 189, 248, 0.6);
                 box-shadow:
-                  0 6px 18px rgba(56, 189, 248, 0.28),
-                  0 0 24px rgba(56, 189, 248, 0.12),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.09);
+                  0 3px 0 rgba(9, 13, 28, 0.92),
+                  0 9px 16px rgba(0, 0, 0, 0.5),
+                  0 0 12px rgba(255, 215, 110, 0.18),
+                  inset 0 1px 0 rgba(143, 208, 255, 0.3),
+                  inset 0 -8px 14px rgba(2, 5, 14, 0.38),
+                  inset 2px 0 6px rgba(2, 5, 14, 0.2),
+                  inset -2px 0 6px rgba(2, 5, 14, 0.2);
 
+                /* 计数窗数字燃亮 */
                 .hot-count {
-                  color: #7dd3fc;
+                  color: #ffe9a8;
+                  border-color: rgba($star-brass-light, 0.7);
+                  text-shadow:
+                    0 0 8px rgba(255, 215, 110, 0.75),
+                    0 0 2px rgba(255, 244, 214, 0.9);
+                  box-shadow:
+                    inset 0 2px 4px rgba(0, 0, 0, 0.7),
+                    inset 0 0 8px rgba(255, 215, 110, 0.22),
+                    0 1px 0 rgba(255, 244, 214, 0.16);
                 }
               }
 
               &:active {
-                transform: translateY(0) scale(0.98);
+                transform: translateY(1px);
+                box-shadow:
+                  0 1px 0 rgba(9, 13, 28, 0.92),
+                  0 2px 4px rgba(0, 0, 0, 0.4),
+                  inset 0 2px 6px rgba(2, 5, 14, 0.6),
+                  inset 0 -2px 4px rgba(2, 5, 14, 0.5);
               }
             }
           }
 
+          /* 猜你想搜：星座索引行 */
           .suggestion-list {
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
-            padding: 0.2rem 0.75rem;
+            padding: 0.2rem 0.75rem 0.2rem 1.5rem;
             max-height: 260px;
             overflow-y: auto;
             scrollbar-width: none;
@@ -748,33 +1616,43 @@
               padding: 0.55rem 0.85rem;
               background: transparent;
               border: 1px solid transparent;
-              border-radius: 11px;
-              color: rgba(224, 242, 254, 0.85);
-              font-size: 0.875rem;
+              border-radius: 3px;
+              color: $star-paper;
+              font-size: 1rem;
+              font-weight: 600;
               cursor: pointer;
               transition: all 180ms ease;
               text-align: left;
               width: 100%;
 
               .suggest-icon-wrap {
-                width: 26px;
-                height: 26px;
+                width: 30px;
+                height: 30px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 8px;
-                background: linear-gradient(
-                  145deg,
-                  rgba(125, 211, 252, 0.12),
-                  rgba(56, 189, 248, 0.08)
+                border-radius: 50%;
+
+                /* 凹面镜片座：暗腔内镜缘受光 */
+                background: radial-gradient(
+                  circle at 50% 40%,
+                  #060b1c 0%,
+                  #0a1430 58%,
+                  #1a2c5c 88%,
+                  rgba($star-brass, 0.4) 100%
                 );
-                border: 1px solid rgba(125, 211, 252, 0.2);
+                box-shadow:
+                  inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                  inset 0 -1px 1px rgba(143, 208, 255, 0.12),
+                  0 1px 0 rgba(255, 244, 214, 0.1);
                 flex-shrink: 0;
+                transition: all 220ms ease;
 
                 .suggest-icon {
-                  width: 13px;
-                  height: 13px;
-                  color: rgba(125, 211, 252, 0.7);
+                  width: 15px;
+                  height: 15px;
+                  color: rgba($star-gold, 0.75);
+                  transition: all 220ms ease;
                 }
               }
 
@@ -785,39 +1663,60 @@
 
                 :deep(.highlight) {
                   background: linear-gradient(
-                    135deg,
-                    rgba(250, 204, 21, 0.4),
-                    rgba(251, 191, 36, 0.25)
+                    180deg,
+                    transparent 42%,
+                    rgba(143, 208, 255, 0.4) 42%
                   );
-                  color: #fde68a;
+                  color: $star-gold;
                   padding: 0 2px;
-                  border-radius: 3px;
-                  font-weight: 700;
-                  box-shadow: 0 0 8px rgba(250, 204, 21, 0.3);
+                  border-radius: 1px;
+                  font-weight: 800;
+                  text-shadow: 0 0 8px rgba(255, 215, 110, 0.45);
                 }
               }
 
               &:hover {
                 background: linear-gradient(
-                  145deg,
-                  rgba(56, 189, 248, 0.12),
-                  rgba(14, 165, 233, 0.06)
+                  90deg,
+                  rgba(143, 208, 255, 0.14),
+                  rgba(143, 208, 255, 0.04) 60%,
+                  transparent
                 );
-                border-color: rgba(56, 189, 248, 0.25);
-                color: #bae6fd;
+                border-color: rgba($star-brass, 0.55);
+                color: #fff;
+
+                /* 镜片点亮：腔内泛金光 */
+                .suggest-icon-wrap {
+                  background: radial-gradient(
+                    circle at 50% 40%,
+                    #2b3f74 0%,
+                    #16244c 62%,
+                    #22366d 100%
+                  );
+                  box-shadow:
+                    inset 0 2px 4px rgba(0, 0, 0, 0.65),
+                    0 0 8px rgba(255, 215, 110, 0.28),
+                    inset 0 0 6px rgba(255, 215, 110, 0.16);
+
+                  .suggest-icon {
+                    color: $star-gold;
+                    filter: drop-shadow(0 0 4px rgba(255, 215, 110, 0.55));
+                  }
+                }
               }
 
               &.active {
                 background: linear-gradient(
-                  145deg,
-                  rgba(56, 189, 248, 0.2),
-                  rgba(14, 165, 233, 0.1)
+                  90deg,
+                  rgba(143, 208, 255, 0.22),
+                  rgba(143, 208, 255, 0.06) 62%,
+                  transparent
                 );
-                border-color: rgba(56, 189, 248, 0.5);
-                color: #e0f2fe;
+                border-color: rgba($star-brass-light, 0.7);
+                color: #fff;
                 box-shadow:
-                  0 0 0 3px rgba(56, 189, 248, 0.12),
-                  0 4px 12px rgba(56, 189, 248, 0.18);
+                  inset 0 1px 0 rgba(143, 208, 255, 0.16),
+                  0 2px 8px rgba(0, 0, 0, 0.34);
               }
             }
           }
@@ -825,8 +1724,8 @@
           .no-suggestions {
             padding: 1.2rem 1.5rem;
             text-align: center;
-            font-size: 0.8125rem;
-            color: rgba(186, 230, 253, 0.6);
+            font-size: 0.9375rem;
+            color: rgba(242, 236, 217, 0.62);
           }
         }
       }
@@ -834,32 +1733,128 @@
   }
 }
 
-@keyframes starPulse {
-  0%,
-  100% {
-    opacity: 0.6;
-    transform: scale(1);
+/* 黄铜刻度环常转 */
+@keyframes compassSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 十字丝收拢锁定 */
+@keyframes needleSeek {
+  0% {
+    opacity: 0;
+    transform: scaleX(1.8);
   }
 
-  50% {
+  100% {
     opacity: 1;
-    transform: scale(1.15);
+    transform: scaleX(0.85);
+  }
+}
+
+/* 星芒从寻星环晕开 */
+@keyframes inkSpread {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.3);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* 寻星钮压下：抬起 → 按下 → 回弹 */
+@keyframes stampDown {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  22% {
+    transform: translateY(-6px) scale(1.06);
+  }
+
+  48% {
+    transform: translateY(4px) scale(0.9);
+  }
+
+  70% {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 星光光环飞散 */
+@keyframes inkRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* 北极星光喷射：十字主芒从中心炸开并旋转 */
+@keyframes starSpray {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.2) rotate(-18deg);
+  }
+
+  55% {
+    opacity: 0.65;
+    transform: scale(1.08) rotate(6deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5) rotate(20deg);
   }
 }
 
 .dropdown-enter-active,
 .dropdown-leave-active {
-  transition: all 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 300ms cubic-bezier(0.34, 1.2, 0.64, 1);
+  transform-origin: 50% 0;
 }
 
+/* 星图页展开：从上沿掀开 */
 .dropdown-enter-from {
   opacity: 0;
-  transform: translateY(-12px) scale(0.97);
+  transform: translateY(-14px) scale(0.97) rotateX(-10deg);
 }
 
 .dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.985);
+  transform: translateY(-6px) scale(0.985) rotateX(-4deg);
+}
+
+/* 尊重系统减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .top-nav {
+    .nav-brand .brand-icon,
+    .nav-search .search-box {
+      .compass-ring,
+      .compass-needle,
+      .ink-bloom,
+      .explore-btn {
+        animation: none !important;
+      }
+    }
+  }
+
+  .dropdown-enter-active,
+  .dropdown-leave-active {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -889,7 +1884,6 @@
         .hot-tags-list {
           .hot-tag {
             flex: none;
-            min-width: calc(50% - 0.35rem);
           }
         }
       }

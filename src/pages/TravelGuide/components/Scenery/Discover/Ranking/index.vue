@@ -18,7 +18,6 @@
             :class="{ active: sortKey === opt.key }"
             @click="sortKey = opt.key"
           >
-
             <SortActiveIndicator v-if="sortKey === opt.key" />
             <span class="sort-label">{{ opt.label }}</span>
           </button>
@@ -60,10 +59,16 @@
           <div class="rank-info">
             <div class="info-head">
               <span class="rank-name">{{ spot.name }}</span>
-              <span v-if="spot.rankBadge" class="rank-tag">{{ spot.rankBadge }}</span>
-              <span v-if="isSpotBeen(spot.id)" class="checked-stamp">已打卡</span>
+              <span v-if="spot.rankBadge" class="rank-tag">
+                {{ spot.rankBadge }}
+              </span>
+              <span v-if="isSpotBeen(spot.id)" class="checked-stamp">
+                已打卡
+              </span>
             </div>
-            <div class="rank-highlight">{{ spot.highlight || spot.description }}</div>
+            <div class="rank-highlight">
+              {{ spot.highlight || spot.description }}
+            </div>
             <div class="rank-tags">
               <span v-if="spot.level" class="tag-level">{{ spot.level }}</span>
               <span
@@ -73,21 +78,31 @@
               >
                 {{ t }}
               </span>
-              <span v-if="spot.bestTime" class="tag-time">{{ spot.bestTime }}</span>
+              <span v-if="spot.bestTime" class="tag-time">
+                {{ spot.bestTime }}
+              </span>
             </div>
           </div>
 
           <div class="rank-stats">
             <div class="stat-reputation">
               <div class="stat-rating">
-                <span class="rating-value">{{ (spot.rating || 4.5).toFixed(1) }}</span>
+                <span class="rating-value">
+                  {{ (spot.rating || 4.5).toFixed(1) }}
+                </span>
                 <span class="rating-star"><StarIcon :size="18" /></span>
               </div>
-              <span v-if="spot.reviewCount" class="meta-reviews">{{ spot.reviewCount }}</span>
+              <span v-if="spot.reviewCount" class="meta-reviews">
+                {{ spot.reviewCount }}
+              </span>
             </div>
             <div class="stat-decision">
-              <span v-if="spot.ticketPrice" class="meta-price">{{ spot.ticketPrice }}</span>
-              <span v-if="spot.distance" class="meta-dist">{{ spot.distance }}</span>
+              <span v-if="spot.ticketPrice" class="meta-price">
+                {{ spot.ticketPrice }}
+              </span>
+              <span v-if="spot.distance" class="meta-dist">
+                {{ spot.distance }}
+              </span>
             </div>
           </div>
 
@@ -98,7 +113,11 @@
               aria-label="点赞景点"
               @click.stop="handleToggleLike(spot.id)"
             >
-              <ThumbUpIcon class="btn-icon" :filled="isSpotLike(spot.id)" :size="16" />
+              <ThumbUpIcon
+                class="btn-icon"
+                :filled="isSpotLike(spot.id)"
+                :size="16"
+              />
             </button>
             <button
               class="rank-btn rank-want"
@@ -106,7 +125,11 @@
               aria-label="想去景点"
               @click.stop="handleToggleWant(spot.id)"
             >
-              <HeartIcon class="btn-icon" :filled="isSpotWant(spot.id)" :size="16" />
+              <HeartIcon
+                class="btn-icon"
+                :filled="isSpotWant(spot.id)"
+                :size="16"
+              />
             </button>
             <button
               class="rank-btn rank-share"
@@ -121,7 +144,11 @@
               aria-label="去过景点"
               @click.stop="handleToggleBeen(spot.id)"
             >
-              <FlagIcon class="btn-icon" :filled="isSpotBeen(spot.id)" :size="16" />
+              <FlagIcon
+                class="btn-icon"
+                :filled="isSpotBeen(spot.id)"
+                :size="16"
+              />
             </button>
           </div>
         </li>
@@ -147,7 +174,13 @@
   import { computed, ref } from 'vue';
   import { CheckedHoloIcon } from '@/pages/TravelGuide/icons/pages/scenery';
   import { SortActiveIndicator } from '@/pages/TravelGuide/icons/pages/scenery';
-  import { StarIcon, HeartIcon, ShareIcon, ThumbUpIcon, FlagIcon } from '@/pages/TravelGuide/icons/common';
+  import {
+    StarIcon,
+    HeartIcon,
+    ShareIcon,
+    ThumbUpIcon,
+    FlagIcon,
+  } from '@/pages/TravelGuide/icons/common';
   import { useTravelToast } from '@/composables/travelGuide/useTravelToast';
   import { useSceneryPrefs } from '@/composables/travelGuide/useSceneryPrefs';
   import TravelShareModal from '@/pages/TravelGuide/components/TravelShareModal/index.vue';
@@ -163,9 +196,22 @@
   }>();
 
   const { show: showToast } = useTravelToast();
-  const { isSpotLike, toggleSpotLike, isSpotWant, toggleSpotWant, isSpotBeen, toggleSpotBeen } = useSceneryPrefs();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
-
+  const {
+    isSpotLike,
+    toggleSpotLike,
+    isSpotWant,
+    toggleSpotWant,
+    isSpotBeen,
+    toggleSpotBeen,
+  } = useSceneryPrefs();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   type SortKey = 'comprehensive' | 'popular' | 'nearby';
   const sortKey = ref<SortKey>('comprehensive');
@@ -180,7 +226,10 @@
     toggleSpotLike(id);
     const spot = rankingSpots.value.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasLike ? `已取消点赞 ${name}` : `已点赞 ${name}` });
+    showToast({
+      type: 'success',
+      message: wasLike ? `已取消点赞 ${name}` : `已点赞 ${name}`,
+    });
   };
 
   const handleToggleWant = (id: string) => {
@@ -188,7 +237,10 @@
     toggleSpotWant(id);
     const spot = rankingSpots.value.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasWant ? `已移出想去清单 ${name}` : `已加入想去清单 ${name}` });
+    showToast({
+      type: 'success',
+      message: wasWant ? `已移出想去清单 ${name}` : `已加入想去清单 ${name}`,
+    });
   };
 
   const handleToggleBeen = (id: string) => {
@@ -196,7 +248,10 @@
     toggleSpotBeen(id);
     const spot = rankingSpots.value.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasBeen ? `已取消 ${name} 去过标记` : `已标记 ${name} 为去过` });
+    showToast({
+      type: 'success',
+      message: wasBeen ? `已取消 ${name} 去过标记` : `已标记 ${name} 为去过`,
+    });
   };
 
   const handleShare = (spot: ScenerySpot) => {
@@ -223,7 +278,8 @@
     const arr = [...props.sceneryData.spots];
     if (sortKey.value === 'popular') {
       arr.sort(
-        (a, b) => parseReviewCount(b.reviewCount) - parseReviewCount(a.reviewCount),
+        (a, b) =>
+          parseReviewCount(b.reviewCount) - parseReviewCount(a.reviewCount),
       );
     } else if (sortKey.value === 'nearby') {
       arr.sort((a, b) => parseDistance(a.distance) - parseDistance(b.distance));
@@ -234,4 +290,6 @@
   });
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -58,7 +58,14 @@
     toggleExperienceFavorite,
     toggleExperienceBeen,
   } = useSceneryPrefs();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const shareFestival = (item: any): void => {
     if (!item?.name) return;
@@ -70,14 +77,20 @@
     if (!item?.id) return;
     const wasFav = isExperienceFavorite(item.id, props.provinceId, 'festival');
     toggleExperienceFavorite(item.id, props.provinceId, 'festival');
-    showToast({ type: 'info', message: wasFav ? `已取消收藏 ${item.name}` : `已收藏 ${item.name}` });
+    showToast({
+      type: 'info',
+      message: wasFav ? `已取消收藏 ${item.name}` : `已收藏 ${item.name}`,
+    });
   };
 
   const onToggleBeen = (item: any): void => {
     if (!item?.id) return;
     const wasBeen = isExperienceBeen(item.id, props.provinceId, 'festival');
     toggleExperienceBeen(item.id, props.provinceId, 'festival');
-    showToast({ type: 'success', message: wasBeen ? `已取消体验 ${item.name}` : `已体验 ${item.name}` });
+    showToast({
+      type: 'success',
+      message: wasBeen ? `已取消体验 ${item.name}` : `已体验 ${item.name}`,
+    });
   };
 
   const props = defineProps<{
@@ -103,8 +116,18 @@
 
   const monthsList = computed(() => {
     const monthLabels = [
-      '1月', '2月', '3月', '4月', '5月', '6月',
-      '7月', '8月', '9月', '10月', '11月', '12月',
+      '1月',
+      '2月',
+      '3月',
+      '4月',
+      '5月',
+      '6月',
+      '7月',
+      '8月',
+      '9月',
+      '10月',
+      '11月',
+      '12月',
     ];
 
     const grouped: Record<string, any[]> = {};
@@ -117,11 +140,13 @@
     return monthLabels.map((label, idx) => {
       const value = idx + 1;
       const season = getSeason(value);
-      const festivals = (grouped[label] || []).slice().sort((a: any, b: any) => {
-        const dayA = parseInt(String(a.day).replace('日', '')) || 0;
-        const dayB = parseInt(String(b.day).replace('日', '')) || 0;
-        return dayA - dayB;
-      });
+      const festivals = (grouped[label] || [])
+        .slice()
+        .sort((a: any, b: any) => {
+          const dayA = parseInt(String(a.day).replace('日', '')) || 0;
+          const dayB = parseInt(String(b.day).replace('日', '')) || 0;
+          return dayA - dayB;
+        });
       return {
         value,
         label,
@@ -135,12 +160,17 @@
 
   const selectedMonthData = computed(() => {
     if (selectedMonth.value === null) return null;
-    return monthsList.value.find((m) => m.value === selectedMonth.value) || null;
+    return (
+      monthsList.value.find((m) => m.value === selectedMonth.value) || null
+    );
   });
 
   const totalPages = computed(() => {
     if (!selectedMonthData.value) return 1;
-    return Math.max(1, Math.ceil(selectedMonthData.value.festivals.length / pageSize));
+    return Math.max(
+      1,
+      Math.ceil(selectedMonthData.value.festivals.length / pageSize),
+    );
   });
 
   const pageFestivals = computed(() => {
@@ -156,9 +186,9 @@
     if (total <= 7) {
       return Array.from({ length: total }, (_, i) => i + 1);
     }
-    const nums = Array.from(
-      new Set([1, total, cur - 1, cur, cur + 1]),
-    ).filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+    const nums = Array.from(new Set([1, total, cur - 1, cur, cur + 1]))
+      .filter((n) => n >= 1 && n <= total)
+      .sort((a, b) => a - b);
     const result: (number | string)[] = [];
     nums.forEach((n, i) => {
       if (i > 0 && nums[i - 1] !== n - 1) result.push('...');
@@ -206,4 +236,6 @@
   onUnmounted(() => document.removeEventListener('keydown', onEscKey));
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

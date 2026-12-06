@@ -49,18 +49,18 @@
 </template>
 
 <script lang="ts">
-import { type Component } from 'vue';
-import SunIcon from '../../../icons/common/SunIcon.vue';
-import LeafIcon from '../../../icons/common/LeafIcon.vue';
-import SnowflakeIcon from '../../../icons/common/SnowflakeIcon.vue';
-import LeafAutumnIcon from '../../../icons/common/LeafAutumnIcon.vue';
+  import { type Component } from 'vue';
+  import SunIcon from '../../../icons/common/SunIcon.vue';
+  import LeafIcon from '../../../icons/common/LeafIcon.vue';
+  import SnowflakeIcon from '../../../icons/common/SnowflakeIcon.vue';
+  import LeafAutumnIcon from '../../../icons/common/LeafAutumnIcon.vue';
 
-const SEASON_ICONS: Record<string, Component> = {
-  spring: LeafIcon,
-  summer: SunIcon,
-  autumn: LeafAutumnIcon,
-  winter: SnowflakeIcon,
-};
+  const SEASON_ICONS: Record<string, Component> = {
+    spring: LeafIcon,
+    summer: SunIcon,
+    autumn: LeafAutumnIcon,
+    winter: SnowflakeIcon,
+  };
 </script>
 
 <script setup lang="ts">
@@ -83,13 +83,16 @@ const SEASON_ICONS: Record<string, Component> = {
   const selectedSeason = ref(props.seasonal[0]?.season || '');
 
   const currentSeason = computed(() => {
-    return props.seasonal.find((s) => s.season === selectedSeason.value) || null;
+    return (
+      props.seasonal.find((s) => s.season === selectedSeason.value) || null
+    );
   });
-
 
   const getSeasonIcon = (season: string): Component => {
     return SEASON_ICONS[season] || CalendarIcon;
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -1,7 +1,6 @@
 <template>
   <div class="artifact-list">
     <div class="artifact-layout">
-
       <FilterMenu
         v-model:modelSelectedTypes="selectedTypes"
         v-model:modelSelectedPeriods="selectedPeriods"
@@ -111,7 +110,10 @@
   const openArtifactDetail = async (artifact: Artifact) => {
     const detail = await store.getArtifactDetailById(artifact.id);
     if (detail) {
-      selectedArtifact.value = { ...detail, image: detail.image || artifact.image };
+      selectedArtifact.value = {
+        ...detail,
+        image: detail.image || artifact.image,
+      };
       activeArtifactId.value = artifact.id;
     }
   };
@@ -122,4 +124,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

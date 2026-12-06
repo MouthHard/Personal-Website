@@ -86,8 +86,22 @@
   }>();
 
   const { show: showToast } = useTravelToast();
-  const { isSpotLike, toggleSpotLike, isSpotWant, toggleSpotWant, isSpotBeen, toggleSpotBeen } = useSceneryPrefs();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    isSpotLike,
+    toggleSpotLike,
+    isSpotWant,
+    toggleSpotWant,
+    isSpotBeen,
+    toggleSpotBeen,
+  } = useSceneryPrefs();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   interface ThemeSpot {
     id: string;
@@ -147,7 +161,8 @@
   const activeMap = ref<Record<string, string | null>>({});
   const activeGroup = ref('nature');
 
-  const groupIcon = (key: string): Component => groupIconMap[key] || markRaw(GalaxyIcon);
+  const groupIcon = (key: string): Component =>
+    groupIconMap[key] || markRaw(GalaxyIcon);
 
   const selectTheme = (key: string) => {
     activeMap.value[activeGroup.value] = key;
@@ -164,7 +179,10 @@
           rating: s.rating ?? 4.5,
           ticketPrice: s.ticketPrice || '',
           visitDuration: s.visitDuration || '',
-          transport: (s.transportInfo && s.transportInfo[0]) ? `${s.transportInfo[0].mode}：${s.transportInfo[0].detail}` : '',
+          transport:
+            s.transportInfo && s.transportInfo[0]
+              ? `${s.transportInfo[0].mode}：${s.transportInfo[0].detail}`
+              : '',
           description: s.description || '',
           highlight: s.highlight || s.description || '',
           image: s.image || '',
@@ -209,17 +227,25 @@
       .filter((g) => g.items.length > 0);
   });
 
-  watch(themeGroups, (groups) => {
-    groups.forEach((g) => {
-      if (g.items.length && !activeMap.value[g.key]) activeMap.value[g.key] = g.items[0].key;
-    });
-    if (groups.length && !groups.find((g) => g.key === activeGroup.value)) {
-      activeGroup.value = groups[0].key;
-    }
-  }, { immediate: true });
+  watch(
+    themeGroups,
+    (groups) => {
+      groups.forEach((g) => {
+        if (g.items.length && !activeMap.value[g.key])
+          activeMap.value[g.key] = g.items[0].key;
+      });
+      if (groups.length && !groups.find((g) => g.key === activeGroup.value)) {
+        activeGroup.value = groups[0].key;
+      }
+    },
+    { immediate: true },
+  );
 
   const currentGroup = computed(() => {
-    return themeGroups.value.find((g) => g.key === activeGroup.value) || themeGroups.value[0];
+    return (
+      themeGroups.value.find((g) => g.key === activeGroup.value) ||
+      themeGroups.value[0]
+    );
   });
 
   const currentThemeKey = computed(() => activeMap.value[activeGroup.value]);
@@ -235,7 +261,10 @@
     toggleSpotLike(id);
     const spot = currentTheme.value?.spots.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasLike ? `已取消点赞 ${name}` : `已点赞 ${name}` });
+    showToast({
+      type: 'success',
+      message: wasLike ? `已取消点赞 ${name}` : `已点赞 ${name}`,
+    });
   };
 
   const handleToggleWant = (id: string) => {
@@ -243,7 +272,10 @@
     toggleSpotWant(id);
     const spot = currentTheme.value?.spots.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasWant ? `已移出想去清单 ${name}` : `已加入想去清单 ${name}` });
+    showToast({
+      type: 'success',
+      message: wasWant ? `已移出想去清单 ${name}` : `已加入想去清单 ${name}`,
+    });
   };
 
   const handleToggleBeen = (id: string) => {
@@ -251,7 +283,10 @@
     toggleSpotBeen(id);
     const spot = currentTheme.value?.spots.find((s) => s.id === id);
     const name = spot?.name ?? id;
-    showToast({ type: 'success', message: wasBeen ? `已取消 ${name} 去过标记` : `已标记 ${name} 为去过` });
+    showToast({
+      type: 'success',
+      message: wasBeen ? `已取消 ${name} 去过标记` : `已标记 ${name} 为去过`,
+    });
   };
 
   const handleShare = (spot: ThemeSpot) => {
@@ -262,4 +297,6 @@
   };
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

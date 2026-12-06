@@ -1,13 +1,7 @@
 <template>
   <svg width="48" height="48" viewBox="0 0 24 24">
     <defs>
-      <linearGradient
-        id="statsGradient"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
+      <linearGradient id="statsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="rgba(144, 238, 144, 0.9)" />
         <stop offset="50%" stop-color="rgba(135, 206, 235, 0.9)" />
         <stop offset="100%" stop-color="rgba(144, 238, 144, 0.9)" />
@@ -279,8 +273,5 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'StatsIcon' });
+  defineOptions({ name: 'StatsIcon' });
 </script>
-
-<style scoped>
-</style>

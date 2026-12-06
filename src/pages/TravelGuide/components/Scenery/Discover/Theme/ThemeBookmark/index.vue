@@ -13,7 +13,9 @@
     >
       <span class="bm-fold"></span>
       <span class="bm-stamp"></span>
-      <span class="bm-icon"><component :is="groupIcon(g.key)" :size="20" /></span>
+      <span class="bm-icon">
+        <component :is="groupIcon(g.key)" :size="20" />
+      </span>
       <span class="bm-info">
         <span class="bm-text">{{ g.title }}</span>
         <span class="bm-count">{{ g.items.length }}</span>
@@ -37,4 +39,6 @@
   }>();
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -2,7 +2,9 @@
   <section class="immersive-section">
     <div class="section-header">
       <h2 class="section-title">沉浸式体验</h2>
-      <button class="more-button" @click="emit('update:activeTab', 'special')">更多</button>
+      <button class="more-button" @click="emit('update:activeTab', 'special')">
+        更多
+      </button>
     </div>
     <div v-if="immersiveExperiences.length === 0" class="empty-state">
       <div class="empty-icon">
@@ -22,10 +24,18 @@
           <img v-if="item.image" loading="lazy" :src="item.image" />
         </div>
         <div class="immersive-info">
-          <h3 class="immersive-title"><SparkleIcon class="title-deco" /> {{ item.title }}</h3>
+          <h3 class="immersive-title">
+            <SparkleIcon class="title-deco" />
+            {{ item.title }}
+          </h3>
           <p class="immersive-description">{{ item.description }}</p>
           <div class="immersive-actions">
-            <button class="immersive-button" @click.stop="emit('update:activeTab', 'special')">体验详情</button>
+            <button
+              class="immersive-button"
+              @click.stop="emit('update:activeTab', 'special')"
+            >
+              体验详情
+            </button>
             <div class="action-buttons">
               <button
                 class="action-button like-button"
@@ -38,7 +48,10 @@
                 </span>
                 <span class="button-text">点赞</span>
               </button>
-              <button class="action-button share-button" @click.stop="handleShare(item)">
+              <button
+                class="action-button share-button"
+                @click.stop="handleShare(item)"
+              >
                 <span class="button-icon"><ShareIcon /></span>
                 <span class="button-text">分享</span>
               </button>
@@ -59,7 +72,13 @@
   import { computed, reactive, ref } from 'vue';
   import type { Museum, ImmersiveExperience } from '@/typesOfPages/museum';
   import { useMuseumDataStore } from '@/stores/museum';
-  import { VideoIcon, SparkleIcon, LikeIcon, LikeFilledIcon, ShareIcon } from '@/pages/Museum/icons/common';
+  import {
+    VideoIcon,
+    SparkleIcon,
+    LikeIcon,
+    LikeFilledIcon,
+    ShareIcon,
+  } from '@/pages/Museum/icons/common';
   import { ShareModal } from '@/pages/Museum/components/common';
   import { useMuseumMessage } from '@/composables/museum/useMessage';
 
@@ -100,4 +119,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

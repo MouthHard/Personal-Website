@@ -137,7 +137,7 @@
   import { ref, computed, onBeforeUnmount } from 'vue';
   import type { Poem } from '@/typesOfPages/aphorism/poem';
   import { useAphorismInteractionStore } from '@/stores/aphorism/interaction';
-  import FootprintIcon from '../../../icons/StudyRoom/FootprintIcon.vue';
+  import FootprintIcon from '../../../../icons/StudyRoom/FootprintIcon.vue';
   import { getBackgroundUrl } from '@/composables/aphorism/usePoemBackground';
 
   defineOptions({ name: 'ReadingLedger' });
@@ -273,3 +273,7 @@
     if (confirmResetTimer != null) clearTimeout(confirmResetTimer);
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -1,11 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="share-fade">
-      <div
-        v-if="visible"
-        class="share-mask"
-        @click.self="$emit('close')"
-      >
+      <div v-if="visible" class="share-mask" @click.self="$emit('close')">
         <div class="share-modal" role="dialog" aria-modal="true">
           <button class="share-close" aria-label="关闭" @click="$emit('close')">
             <CloseIcon class="close-icon" />
@@ -115,7 +111,24 @@
   import CheckIcon from '../../icons/common/CheckIcon.vue';
   import ShareTitleGlyphIcon from '../../icons/common/ShareTitleGlyphIcon.vue';
 
-  type PlatformKey = 'wechat' | 'moments' | 'weibo' | 'qq' | 'qzone' | 'zhihu' | 'douban' | 'tieba' | 'redbook' | 'bilibili' | 'douyin' | 'kuaishou' | 'dingtalk' | 'feishu' | 'twitter' | 'email' | 'copy';
+  type PlatformKey =
+    | 'wechat'
+    | 'moments'
+    | 'weibo'
+    | 'qq'
+    | 'qzone'
+    | 'zhihu'
+    | 'douban'
+    | 'tieba'
+    | 'redbook'
+    | 'bilibili'
+    | 'douyin'
+    | 'kuaishou'
+    | 'dingtalk'
+    | 'feishu'
+    | 'twitter'
+    | 'email'
+    | 'copy';
 
   const props = defineProps<{
     visible: boolean;
@@ -154,7 +167,11 @@
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   let copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const fullUrl = computed(() => props.shareUrl || (typeof window !== 'undefined' ? window.location.href : ''));
+  const fullUrl = computed(
+    () =>
+      props.shareUrl ||
+      (typeof window !== 'undefined' ? window.location.href : ''),
+  );
   const displayUrl = computed(() => {
     const url = fullUrl.value;
     return url.length > 42 ? url.slice(0, 42) + '...' : url;
@@ -187,7 +204,9 @@
   const showToast = (msg: string) => {
     toast.value = msg;
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.value = ''; }, 2500);
+    toastTimer = setTimeout(() => {
+      toast.value = '';
+    }, 2500);
   };
 
   const handleShare = async (key: PlatformKey) => {
@@ -218,8 +237,15 @@
       showToast(ok ? '文案已复制，可前往对应平台粘贴' : '复制失败，请手动复制');
     } else if (key === 'redbook') {
       const ok = await copyToClipboard(`${text} ${url}`);
-      showToast(ok ? '文案与链接已复制，可粘贴到小红书' : '复制失败，请手动复制');
-    } else if (key === 'bilibili' || key === 'douyin' || key === 'kuaishou' || key === 'feishu') {
+      showToast(
+        ok ? '文案与链接已复制，可粘贴到小红书' : '复制失败，请手动复制',
+      );
+    } else if (
+      key === 'bilibili' ||
+      key === 'douyin' ||
+      key === 'kuaishou' ||
+      key === 'feishu'
+    ) {
       const ok = await copyToClipboard(url);
       showToast(ok ? '链接已复制，可前往对应平台粘贴' : '复制失败，请手动复制');
     } else if (key === 'dingtalk') {
@@ -245,7 +271,9 @@
       copied.value = true;
       showToast('链接已复制到剪贴板');
       if (copiedTimer) clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => { copied.value = false; }, 2500);
+      copiedTimer = setTimeout(() => {
+        copied.value = false;
+      }, 2500);
     } else {
       showToast('复制失败，请手动复制');
     }
@@ -259,23 +287,30 @@
       textCopied.value = true;
       showToast('分享文案已复制');
       if (copiedTimer) clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => { textCopied.value = false; }, 2500);
+      copiedTimer = setTimeout(() => {
+        textCopied.value = false;
+      }, 2500);
     } else {
       showToast('复制失败，请手动复制');
     }
   };
 
-  watch(() => props.visible, (v) => {
-    if (typeof document === 'undefined') return;
-    document.body.style.overflow = v ? 'hidden' : '';
-    if (!v) {
-      copied.value = false;
-      textCopied.value = false;
-      toast.value = '';
-      if (toastTimer) clearTimeout(toastTimer);
-      if (copiedTimer) clearTimeout(copiedTimer);
-    }
-  });
+  watch(
+    () => props.visible,
+    (v) => {
+      if (typeof document === 'undefined') return;
+      document.body.style.overflow = v ? 'hidden' : '';
+      if (!v) {
+        copied.value = false;
+        textCopied.value = false;
+        toast.value = '';
+        if (toastTimer) clearTimeout(toastTimer);
+        if (copiedTimer) clearTimeout(copiedTimer);
+      }
+    },
+  );
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

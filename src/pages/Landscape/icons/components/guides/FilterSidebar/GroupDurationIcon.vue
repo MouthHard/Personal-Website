@@ -1,0 +1,10 @@
+<template>
+  <svg viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3.5 2" />
+  </svg>
+</template>
+
+<script setup lang="ts">
+  defineOptions({ name: 'GroupDurationIcon' });
+</script>

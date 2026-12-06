@@ -39,7 +39,6 @@
         :class="{
           eaten: isEaten(food.id),
           want: isWant(food.id),
-
         }"
         :style="{ '--item-index': index }"
         @click="openDetail(food)"
@@ -69,34 +68,32 @@
             <div class="item-title-row">
               <h3 class="item-name">{{ food.name }}</h3>
               <div class="item-status-tags">
-                <span
-                  v-if="isEaten(food.id)"
-                  class="status-tag status-eaten"
-                >
+                <span v-if="isEaten(food.id)" class="status-tag status-eaten">
                   <UtensilsIcon class="status-tag-icon" filled />
                   <span class="status-tag-label">已吃</span>
                 </span>
-                <span
-                  v-if="isWant(food.id)"
-                  class="status-tag status-want"
-                >
+                <span v-if="isWant(food.id)" class="status-tag status-want">
                   <HeartIcon class="status-tag-icon" filled />
                   <span class="status-tag-label">想吃</span>
                 </span>
               </div>
             </div>
-            <p class="item-tagline">{{ food.description || '地道风味，值得一试' }}</p>
+            <p class="item-tagline">
+              {{ food.description || '地道风味，值得一试' }}
+            </p>
             <div class="item-meta">
-              <span v-if="food.category" class="meta-category">{{ food.category }}</span>
+              <span v-if="food.category" class="meta-category">
+                {{ food.category }}
+              </span>
               <span class="meta-price">
-                <span class="price-symbol">¥</span>{{ food.price }}
+                <span class="price-symbol">¥</span>
+                {{ food.price }}
               </span>
             </div>
           </div>
 
           <div class="item-actions" @click.stop>
             <button
-
               class="checkin-btn like-btn"
               :class="{ active: isThumbsUp(food) }"
               aria-label="点赞"
@@ -197,13 +194,28 @@
 
   const { isWant, isEaten, toggleCheckin } = useCheckin();
 
-  const eatenInPopular = computed(() => props.popularFoods.filter((f) => isEaten(f.id)).length);
-  const progressPercent = computed(() => props.popularFoods.length ? Math.round(eatenInPopular.value / props.popularFoods.length * 100) : 0);
+  const eatenInPopular = computed(
+    () => props.popularFoods.filter((f) => isEaten(f.id)).length,
+  );
+  const progressPercent = computed(() =>
+    props.popularFoods.length
+      ? Math.round((eatenInPopular.value / props.popularFoods.length) * 100)
+      : 0,
+  );
 
   const { isThumbsUp, toggleThumbsUp } = useFoodPrefs();
-  const detailThumbsUp = computed(() => detailFood.value ? isThumbsUp(detailFood.value) : false);
+  const detailThumbsUp = computed(() =>
+    detailFood.value ? isThumbsUp(detailFood.value) : false,
+  );
 
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const { show: showToast } = useTravelToast();
 
@@ -226,16 +238,31 @@
   const toggleThumbsUpWithToast = (food: Food) => {
     const wasLiked = isThumbsUp(food);
     toggleThumbsUp(food);
-    showToast({ type: 'like', message: wasLiked ? `已取消「${food.name}」的点赞` : `已为「${food.name}」点赞` });
+    showToast({
+      type: 'like',
+      message: wasLiked
+        ? `已取消「${food.name}」的点赞`
+        : `已为「${food.name}」点赞`,
+    });
   };
 
   const toggleCheckinWithToast = (food: Food, status: 'want' | 'eaten') => {
     const wasStatus = status === 'want' ? isWant(food.id) : isEaten(food.id);
     toggleCheckin(food.id, status);
     if (status === 'want') {
-      showToast({ type: 'want', message: wasStatus ? `「${food.name}」已移出想吃清单` : `「${food.name}」已收入想吃清单` });
+      showToast({
+        type: 'want',
+        message: wasStatus
+          ? `「${food.name}」已移出想吃清单`
+          : `「${food.name}」已收入想吃清单`,
+      });
     } else {
-      showToast({ type: 'eaten', message: wasStatus ? `已取消品鉴「${food.name}」` : `已品鉴「${food.name}」` });
+      showToast({
+        type: 'eaten',
+        message: wasStatus
+          ? `已取消品鉴「${food.name}」`
+          : `已品鉴「${food.name}」`,
+      });
     }
   };
 
@@ -245,4 +272,6 @@
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

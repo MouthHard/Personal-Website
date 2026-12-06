@@ -189,5 +189,8 @@
 </script>
 
 <style lang="scss">
+  // 全局例外（R2）：本组件被 Setting 的 8 个 section 使用，而那些 section 目前仍是全局样式
+  // 并在其 scss 内直接样式化 .custom-select / .dropdown-header 等内部结构。若本组件改 scoped，
+  // 这些外部样式化会失效。需与 8 个 section 一并迁移，见 docs/style-conventions.md R2。
   @use './CustomSelect.scss';
 </style>

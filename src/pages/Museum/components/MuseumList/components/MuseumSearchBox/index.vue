@@ -38,7 +38,10 @@
             @mousedown.prevent="handleSuggestionClick(s)"
           >
             <SearchIcon class="suggest-icon" />
-            <span class="suggest-text" v-html="highlightMatch(s, searchQuery)"></span>
+            <span
+              class="suggest-text"
+              v-html="highlightMatch(s, searchQuery)"
+            ></span>
           </button>
         </div>
 
@@ -59,7 +62,11 @@
           >
             <div class="section-header">
               <h4 class="section-title">搜索历史</h4>
-              <button class="clear-history-btn" @mousedown.prevent @click.stop="clearHistory">
+              <button
+                class="clear-history-btn"
+                @mousedown.prevent
+                @click.stop="clearHistory"
+              >
                 清空
               </button>
             </div>
@@ -85,7 +92,13 @@
             </div>
           </div>
 
-          <div v-if="searchQuery.length === 0 || (searchQuery.length > 0 && suggestions.length === 0)" class="hot-section">
+          <div
+            v-if="
+              searchQuery.length === 0 ||
+              (searchQuery.length > 0 && suggestions.length === 0)
+            "
+            class="hot-section"
+          >
             <div class="section-header">
               <h4 class="section-title">热门探索</h4>
             </div>
@@ -135,9 +148,12 @@
   const activeSuggestionIndex = ref(-1);
   const searchBoxRef = ref<HTMLElement | null>(null);
 
-  const { history, addHistory, clearHistory, removeHistoryAt } = useMuseumSearchHistory();
+  const { history, addHistory, clearHistory, removeHistoryAt } =
+    useMuseumSearchHistory();
   const { hotSearchTags } = useMuseumHotTags(() => props.museums);
-  const { suggestions, updateSuggestions } = useMuseumSuggestions(() => props.museums);
+  const { suggestions, updateSuggestions } = useMuseumSuggestions(
+    () => props.museums,
+  );
 
   const filteredMuseums = computed<Museum[]>(() => {
     let result = props.museums;
@@ -278,13 +294,21 @@
   };
 
   const handleClickOutside = (event: MouseEvent) => {
-    if (searchBoxRef.value && !searchBoxRef.value.contains(event.target as Node)) {
+    if (
+      searchBoxRef.value &&
+      !searchBoxRef.value.contains(event.target as Node)
+    ) {
       showDropdown.value = false;
     }
   };
 
   const escapeHtml = (str: string): string =>
-    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   const highlightMatch = (text: string, keyword: string): string => {
     if (!keyword) return escapeHtml(text);
@@ -310,4 +334,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

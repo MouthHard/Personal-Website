@@ -29,7 +29,10 @@
   import SparklesIcon from '../../icons/common/SparklesIcon.vue';
   import CloseIcon from '../../icons/common/CloseIcon.vue';
   import WarningIcon from '../../icons/common/WarningIcon.vue';
-  import { useTravelToast, type ToastType } from '@/composables/travelGuide/useTravelToast';
+  import {
+    useTravelToast,
+    type ToastType,
+  } from '@/composables/travelGuide/useTravelToast';
 
   const { toasts, dismiss } = useTravelToast();
 
@@ -48,7 +51,10 @@
     warning: WarningIcon,
   };
 
-  const getIcon = (type: ToastType): Component => ICON_MAP[type] || SparklesIcon;
+  const getIcon = (type: ToastType): Component =>
+    ICON_MAP[type] || SparklesIcon;
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

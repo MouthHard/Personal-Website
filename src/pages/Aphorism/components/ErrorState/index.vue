@@ -26,9 +26,6 @@
 </template>
 
 <script setup lang="ts">
-  import './index.scss';
-  import './responsive.scss';
-
   defineOptions({ name: 'ErrorState' });
 
   defineProps<{
@@ -39,3 +36,8 @@
     (e: 'retry'): void;
   }>();
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

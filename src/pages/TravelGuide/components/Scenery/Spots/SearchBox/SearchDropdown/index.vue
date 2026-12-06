@@ -84,7 +84,8 @@
   const moveSuggestion = (dir: number) => {
     if (!searchSuggestions.value.length) return;
     const len = searchSuggestions.value.length;
-    activeSuggestionIndex.value = (activeSuggestionIndex.value + dir + len) % len;
+    activeSuggestionIndex.value =
+      (activeSuggestionIndex.value + dir + len) % len;
   };
 
   const selectSuggestion = (name: string) => {
@@ -102,8 +103,13 @@
   };
 
   const handleSearchEnter = () => {
-    if (activeSuggestionIndex.value >= 0 && activeSuggestionIndex.value < searchSuggestions.value.length) {
-      selectSuggestion(searchSuggestions.value[activeSuggestionIndex.value].name);
+    if (
+      activeSuggestionIndex.value >= 0 &&
+      activeSuggestionIndex.value < searchSuggestions.value.length
+    ) {
+      selectSuggestion(
+        searchSuggestions.value[activeSuggestionIndex.value].name,
+      );
       return;
     }
     if (searchQuery.value.trim()) {
@@ -133,7 +139,11 @@
 </script>
 
 <template>
-  <div class="search-box" @focusin="isSearchFocused = true" @focusout="handleSearchBlur">
+  <div
+    class="search-box"
+    @focusin="isSearchFocused = true"
+    @focusout="handleSearchBlur"
+  >
     <div class="search-icon-wrapper"><SearchIcon /></div>
     <input
       v-model="searchQuery"
@@ -145,7 +155,12 @@
       @keydown.up.prevent="moveSuggestion(-1)"
       @keydown.esc.prevent="handleSearchEsc"
     />
-    <button v-if="searchQuery" class="search-clear-btn" title="清空" @click="handleClear">
+    <button
+      v-if="searchQuery"
+      class="search-clear-btn"
+      title="清空"
+      @click="handleClear"
+    >
       <CloseIcon :size="16" :stroke-width="2.5" />
     </button>
 
@@ -159,7 +174,9 @@
       <span class="dropdown-rivet dropdown-rivet-br"></span>
       <div class="dropdown-header">
         <span class="dropdown-title">搜索建议</span>
-        <span class="suggestion-count">{{ searchSuggestions.length }} 条结果</span>
+        <span class="suggestion-count">
+          {{ searchSuggestions.length }} 条结果
+        </span>
       </div>
       <div class="suggestion-list">
         <div
@@ -170,8 +187,13 @@
           @mousedown.prevent="selectSuggestion(s.name)"
           @mouseenter="activeSuggestionIndex = i"
         >
-          <span class="suggestion-name" v-html="highlightText(s.name, debouncedQuery)" />
-          <span class="suggestion-meta">{{ s.location }} · {{ s.type === 'nature' ? '自然' : '人文' }}</span>
+          <span
+            class="suggestion-name"
+            v-html="highlightText(s.name, debouncedQuery)"
+          />
+          <span class="suggestion-meta">
+            {{ s.location }} · {{ s.type === 'nature' ? '自然' : '人文' }}
+          </span>
         </div>
       </div>
     </div>
@@ -234,4 +256,6 @@
   </div>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

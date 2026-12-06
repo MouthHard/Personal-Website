@@ -73,8 +73,6 @@
   import BackArrowIcon from '../../icons/common/BackArrowIcon.vue';
   import NextArrowIcon from '../../icons/common/NextArrowIcon.vue';
   import { PAGE_SIZE_OPTIONS } from '@/utils/aphorism/constants';
-  import './index.scss';
-  import './responsive.scss';
 
   const props = defineProps<{
     currentPage: number;
@@ -167,3 +165,8 @@
     }
   };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

@@ -62,8 +62,6 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import type { CSSProperties } from 'vue';
-  import './index.scss';
-  import './responsive.scss';
   import MessageCloseIcon from '@/pages/Landscape/icons/components/common/LandscapeMessage/MessageCloseIcon.vue';
   import StatusWeatherIcon from '@/pages/Landscape/icons/components/common/LandscapeMessage/StatusWeatherIcon.vue';
   import WaveDecorIcon from '@/pages/Landscape/icons/components/common/LandscapeMessage/WaveDecorIcon.vue';
@@ -155,3 +153,8 @@
     dismiss,
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

@@ -58,7 +58,9 @@
         <div class="card-info">
           <div class="info-head">
             <h3 class="info-name">{{ item.name }}</h3>
-            <span class="info-id">SPEC-{{ String(index + 1).padStart(3, '0') }}</span>
+            <span class="info-id">
+              SPEC-{{ String(index + 1).padStart(3, '0') }}
+            </span>
           </div>
           <p class="info-desc">{{ item.description }}</p>
 
@@ -85,7 +87,7 @@
               v-for="e in 5"
               :key="e"
               class="energy-bar"
-              :class="{ 'energy-active': e <= (index + 1) }"
+              :class="{ 'energy-active': e <= index + 1 }"
             ></span>
           </div>
 
@@ -135,7 +137,9 @@
     toggleWant(item.id);
     showToast({
       type: 'souvenir-want',
-      message: wasWant ? `「${item.name}」已移出想买清单` : `「${item.name}」已收入想买清单`,
+      message: wasWant
+        ? `「${item.name}」已移出想买清单`
+        : `「${item.name}」已收入想买清单`,
     });
   };
 
@@ -144,7 +148,9 @@
     toggleBought(item.id);
     showToast({
       type: 'souvenir-bought',
-      message: wasBought ? `已取消「${item.name}」的入手标记` : `已入手「${item.name}」`,
+      message: wasBought
+        ? `已取消「${item.name}」的入手标记`
+        : `已入手「${item.name}」`,
     });
   };
 
@@ -157,4 +163,6 @@
   });
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

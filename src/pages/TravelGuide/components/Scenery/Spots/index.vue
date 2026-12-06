@@ -11,9 +11,15 @@
       @debounced-query="debouncedQuery = $event"
     />
 
-    <div v-if="debouncedQuery && filteredSpots.length > 0" class="result-count-bar">
-      找到 <span class="result-count-num">{{ filteredSpots.length }}</span> 个与
-      <span class="result-count-keyword">"{{ debouncedQuery }}"</span> 相关的景点
+    <div
+      v-if="debouncedQuery && filteredSpots.length > 0"
+      class="result-count-bar"
+    >
+      找到
+      <span class="result-count-num">{{ filteredSpots.length }}</span>
+      个与
+      <span class="result-count-keyword">"{{ debouncedQuery }}"</span>
+      相关的景点
     </div>
 
     <SpotsList
@@ -75,7 +81,9 @@
   const sceneryData = ref<SceneryData | null>(null);
   const searchBoxRef = ref<InstanceType<typeof SearchBox> | null>(null);
 
-  const allSpots = computed<ScenerySpot[]>(() => sceneryData.value?.spots || []);
+  const allSpots = computed<ScenerySpot[]>(
+    () => sceneryData.value?.spots || [],
+  );
 
   const filteredSpots = computed(() => {
     let spots = allSpots.value;
@@ -90,10 +98,20 @@
         if (spot.level?.toLowerCase().includes(query)) return true;
         if (spot.landscapeType?.toLowerCase().includes(query)) return true;
         if (spot.cultureType?.toLowerCase().includes(query)) return true;
-        if ((spot.tags || []).some((t) => t.toLowerCase().includes(query))) return true;
-        if ((spot.landformTags || []).some((t) => t.toLowerCase().includes(query))) return true;
-        if ((spot.audienceTags || []).some((t) => t.toLowerCase().includes(query))) return true;
-        if ((spot.bestSeason || []).some((t) => t.toLowerCase().includes(query))) return true;
+        if ((spot.tags || []).some((t) => t.toLowerCase().includes(query)))
+          return true;
+        if (
+          (spot.landformTags || []).some((t) => t.toLowerCase().includes(query))
+        )
+          return true;
+        if (
+          (spot.audienceTags || []).some((t) => t.toLowerCase().includes(query))
+        )
+          return true;
+        if (
+          (spot.bestSeason || []).some((t) => t.toLowerCase().includes(query))
+        )
+          return true;
         return false;
       });
     }
@@ -134,39 +152,62 @@
     toggleSpotFavoriteRaw(spotId);
     const spot = allSpots.value.find((s) => s.id === spotId);
     const name = spot?.name ?? spotId;
-    showToast({ type: 'info', message: wasFav ? `已取消收藏 ${name}` : `已收藏 ${name}` });
+    showToast({
+      type: 'info',
+      message: wasFav ? `已取消收藏 ${name}` : `已收藏 ${name}`,
+    });
   };
   const toggleLike = (spotId: string): void => {
     const wasLiked = isSpotLike(spotId);
     toggleSpotLikeRaw(spotId);
     const spot = allSpots.value.find((s) => s.id === spotId);
     const name = spot?.name ?? spotId;
-    showToast({ type: 'like', message: wasLiked ? `已取消点赞 ${name}` : `已点赞 ${name}` });
+    showToast({
+      type: 'like',
+      message: wasLiked ? `已取消点赞 ${name}` : `已点赞 ${name}`,
+    });
   };
   const toggleWant = (spotId: string): void => {
     const wasWant = isSpotWant(spotId);
     toggleSpotWantRaw(spotId);
     const spot = allSpots.value.find((s) => s.id === spotId);
     const name = spot?.name ?? spotId;
-    showToast({ type: 'want', message: wasWant ? `已移除想去 ${name}` : `已加入想去 ${name}` });
+    showToast({
+      type: 'want',
+      message: wasWant ? `已移除想去 ${name}` : `已加入想去 ${name}`,
+    });
   };
   const toggleBeen = (spotId: string): void => {
     const wasBeen = isSpotBeen(spotId);
     toggleSpotBeenRaw(spotId);
     const spot = allSpots.value.find((s) => s.id === spotId);
     const name = spot?.name ?? spotId;
-    showToast({ type: 'eaten', message: wasBeen ? `已移除去过 ${name}` : `已标记去过 ${name}` });
+    showToast({
+      type: 'eaten',
+      message: wasBeen ? `已移除去过 ${name}` : `已标记去过 ${name}`,
+    });
   };
 
   const handleNavigate = (spotId: string) => {
     const spot = allSpots.value.find((s) => s.id === spotId);
     if (spot) {
       const query = encodeURIComponent(`${spot.name} ${spot.location}`);
-      window.open(`https://www.amap.com/search?query=${query}`, '_blank', 'noopener,noreferrer');
+      window.open(
+        `https://www.amap.com/search?query=${query}`,
+        '_blank',
+        'noopener,noreferrer',
+      );
     }
   };
 
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const handleShare = (spotId: string) => {
     const spot = allSpots.value.find((s) => s.id === spotId);
@@ -213,4 +254,6 @@
   );
 </script>
 
-<style scoped lang="scss" src="./index.scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

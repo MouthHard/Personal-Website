@@ -2,7 +2,7 @@
   <section class="creative-section">
     <!-- 落叶特效 -->
     <FallingLeaves />
-    
+
     <div class="page-header">
       <h2 class="page-title">
         <span class="title-icon"><PaletteIcon /></span>
@@ -48,4 +48,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

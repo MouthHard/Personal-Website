@@ -49,9 +49,7 @@
             <span class="stab-count">{{ follows.length }} 件</span>
           </span>
         </button>
-
       </nav>
-
     </aside>
 
     <!-- 右侧主区：卡片展示 -->
@@ -81,7 +79,9 @@
         >
           <span class="tab-empty-icon"><EmptyBoxIcon /></span>
           <h3 class="tab-empty-title">{{ activeTabLabel }}暂无内容</h3>
-          <p class="tab-empty-desc">去博物馆页面{{ activeTabHint }}，即可在此查看</p>
+          <p class="tab-empty-desc">
+            去博物馆页面{{ activeTabHint }}，即可在此查看
+          </p>
         </div>
 
         <!-- 卡片网格 -->
@@ -94,7 +94,12 @@
           >
             <!-- 大图区 -->
             <div class="card-figure" @click="openDetail(item)">
-              <img v-if="item.image" loading="lazy" :src="item.image" :alt="item.title" />
+              <img
+                v-if="item.image"
+                loading="lazy"
+                :src="item.image"
+                :alt="item.title"
+              />
               <span v-else class="figure-placeholder">
                 <component :is="typeIconMap[item.type]" />
               </span>
@@ -102,7 +107,9 @@
               <span class="figure-vignette" aria-hidden="true"></span>
 
               <!-- 左上类型徽章 -->
-              <span class="type-badge" :class="item.type">{{ item.typeName }}</span>
+              <span class="type-badge" :class="item.type">
+                {{ item.typeName }}
+              </span>
 
               <!-- 右上操作按钮组（浮层） -->
               <div class="figure-actions">
@@ -178,16 +185,13 @@
     LikeIcon,
     BellFilledIcon,
     BellIcon,
-
     EmptyBoxIcon,
     CloseIcon,
-
     MuseumBuildingIcon,
     VaseIcon,
     ImageIcon,
     PaletteIcon,
     LeafIcon,
-
     ShareIcon,
   } from '@/pages/Museum/icons/common';
   import FootprintDetailModal from './components/FootprintDetailModal/index.vue';
@@ -263,13 +267,15 @@
     toggleFavorite: activityToggleFavorite,
   } = useActivityPrefs(() => props.museumId);
 
-
   const museumName = (museumId: number): string => {
     const m = store.museums.find((x) => x.id === museumId);
     return m?.name || '未知博物馆';
   };
 
-  const buildArtifactItem = (id: number, status: ItemStatus): FootprintItem | null => {
+  const buildArtifactItem = (
+    id: number,
+    status: ItemStatus,
+  ): FootprintItem | null => {
     const a = store.artifacts.find((x) => x.id === id);
     if (!a) return null;
     return {
@@ -283,7 +289,10 @@
     };
   };
 
-  const buildExhibitionItem = (id: number, status: ItemStatus): FootprintItem | null => {
+  const buildExhibitionItem = (
+    id: number,
+    status: ItemStatus,
+  ): FootprintItem | null => {
     const e = store.exhibitions.find((x) => x.id === id);
     if (!e) return null;
     return {
@@ -297,7 +306,10 @@
     };
   };
 
-  const buildCreativeItem = (id: number, status: ItemStatus): FootprintItem | null => {
+  const buildCreativeItem = (
+    id: number,
+    status: ItemStatus,
+  ): FootprintItem | null => {
     const c = store.creativeProducts.find((x) => x.id === id);
     if (!c) return null;
     return {
@@ -311,7 +323,10 @@
     };
   };
 
-  const buildActivityItem = (id: number, status: ItemStatus): FootprintItem | null => {
+  const buildActivityItem = (
+    id: number,
+    status: ItemStatus,
+  ): FootprintItem | null => {
     const a = store.creativeActivities.find((x) => x.id === id);
     if (!a) return null;
     return {
@@ -378,7 +393,8 @@
       if (item.status === '收藏') artifactToggleFavor(item.id, item.title);
     } else if (item.type === 'exhibition') {
       if (item.status === '收藏') exhibitionToggleFavorite(item.id, item.title);
-      else if (item.status === '关注') exhibitionToggleFollow(item.id, item.title);
+      else if (item.status === '关注')
+        exhibitionToggleFollow(item.id, item.title);
     } else if (item.type === 'creative') {
       if (item.status === '收藏') creativeToggleFavor(item.id, item.title);
     } else if (item.type === 'activity') {
@@ -406,7 +422,6 @@
           handler: () => artifactToggleThumbsUp(item.id, item.title),
         },
         {
-
           key: 'star',
           label: '收藏',
           icon: artifactIsFavored(item.id) ? StarFilledIcon : StarIcon,
@@ -443,7 +458,6 @@
           handler: () => creativeToggleLike(item.id, item.title),
         },
         {
-
           key: 'star',
           label: '收藏',
           icon: creativeIsFavored(item.id) ? StarFilledIcon : StarIcon,
@@ -492,13 +506,33 @@
   const modalActions = ref<CardAction[]>([]);
 
   const categoryMap: Record<string, string> = {
-    painting: '绘画', ceramic: '瓷器', bronze: '青铜', jade: '玉器',
-    calligraphy: '书法', lacquer: '漆器', textile: '织绣', gold: '金器',
-    silver: '银器', sculpture: '雕塑', seal: '印章', enamel: '珐琅',
-    glass: '玻璃', wood: '木器', stone: '石器', bamboo: '竹器',
-    ivory: '牙角', leather: '皮革', coin: '钱币', document: '文献',
-    other: '其他', cloisonne: '景泰蓝', silk: '丝绸', paper: '纸质',
-    metal: '金属', pottery: '陶器', porcelain: '瓷器',
+    painting: '绘画',
+    ceramic: '瓷器',
+    bronze: '青铜',
+    jade: '玉器',
+    calligraphy: '书法',
+    lacquer: '漆器',
+    textile: '织绣',
+    gold: '金器',
+    silver: '银器',
+    sculpture: '雕塑',
+    seal: '印章',
+    enamel: '珐琅',
+    glass: '玻璃',
+    wood: '木器',
+    stone: '石器',
+    bamboo: '竹器',
+    ivory: '牙角',
+    leather: '皮革',
+    coin: '钱币',
+    document: '文献',
+    other: '其他',
+    cloisonne: '景泰蓝',
+    silk: '丝绸',
+    paper: '纸质',
+    metal: '金属',
+    pottery: '陶器',
+    porcelain: '瓷器',
   };
   const mapCategory = (v: string) => categoryMap[v?.toLowerCase()] || v;
 
@@ -517,10 +551,14 @@
         modalTags.value = (a.tags || []).map(mapCategory);
         const meta: { label: string; value: string }[] = [];
         if (a.period) meta.push({ label: '朝代', value: a.period });
-        if (a.category) meta.push({ label: '类别', value: mapCategory(a.category) });
-        if (a.basicInfo?.material) meta.push({ label: '材质', value: a.basicInfo.material });
-        if (a.basicInfo?.dimensions) meta.push({ label: '尺寸', value: a.basicInfo.dimensions });
-        if (a.basicInfo?.collection) meta.push({ label: '收藏地', value: a.basicInfo.collection });
+        if (a.category)
+          meta.push({ label: '类别', value: mapCategory(a.category) });
+        if (a.basicInfo?.material)
+          meta.push({ label: '材质', value: a.basicInfo.material });
+        if (a.basicInfo?.dimensions)
+          meta.push({ label: '尺寸', value: a.basicInfo.dimensions });
+        if (a.basicInfo?.collection)
+          meta.push({ label: '收藏地', value: a.basicInfo.collection });
         modalMetaRows.value = meta;
       }
     } else if (item.type === 'exhibition') {
@@ -532,7 +570,8 @@
         const meta: { label: string; value: string }[] = [];
         if (e.date) meta.push({ label: '展览时间', value: e.date });
         if (e.location) meta.push({ label: '展览地点', value: e.location });
-        if (e.category) meta.push({ label: '分类', value: mapCategory(e.category) });
+        if (e.category)
+          meta.push({ label: '分类', value: mapCategory(e.category) });
         if (e.curator) meta.push({ label: '策展人', value: e.curator });
         if (e.scale) meta.push({ label: '规模', value: e.scale });
         modalMetaRows.value = meta;
@@ -542,7 +581,8 @@
       if (c) {
         modalDescription.value = c.description || '';
         const meta: { label: string; value: string }[] = [];
-        if (c.category) meta.push({ label: '分类', value: mapCategory(c.category) });
+        if (c.category)
+          meta.push({ label: '分类', value: mapCategory(c.category) });
         if (c.price) meta.push({ label: '价格', value: `¥${c.price}` });
         modalMetaRows.value = meta;
       }
@@ -567,4 +607,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

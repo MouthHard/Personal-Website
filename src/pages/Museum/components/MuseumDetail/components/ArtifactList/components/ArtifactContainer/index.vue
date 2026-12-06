@@ -35,8 +35,15 @@
                   @error="failedImages.add(artifact.id)"
                 />
                 <div v-else class="artifact-image-placeholder">
-                  <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z"/>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="48"
+                    height="48"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.41 0 8 3.59 8 8 0 1.85-.63 3.55-1.69 4.9z"
+                    />
                   </svg>
                   <span>{{ artifact.name }}</span>
                 </div>
@@ -53,7 +60,6 @@
                   </button>
                   <button
                     class="action-btn"
-
                     :class="{ active: isFavored(artifact.id) }"
                     type="button"
                     aria-label="收藏"
@@ -75,12 +81,17 @@
               <div class="artifact-info">
                 <h3 class="artifact-name">{{ artifact.name }}</h3>
                 <p class="artifact-period">{{ artifact.period }}</p>
-                <div v-if="artifact.tags && artifact.tags.length" class="artifact-tags">
+                <div
+                  v-if="artifact.tags && artifact.tags.length"
+                  class="artifact-tags"
+                >
                   <span
                     v-for="tag in artifact.tags"
                     :key="tag"
                     class="artifact-tag"
-                  >{{ tag }}</span>
+                  >
+                    {{ tag }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -112,15 +123,14 @@
   import type { Artifact } from '@/typesOfPages/museum';
   // 导入图标组件
   import {
-
     StarIcon,
     StarFilledIcon,
     ShareIcon,
     LikeIcon,
     LikeFilledIcon,
     InactiveDiscIcon,
-    ActiveDiscIcon
-  } from "@/pages/Museum/icons/pages/ArtifactContainer";
+    ActiveDiscIcon,
+  } from '@/pages/Museum/icons/pages/ArtifactContainer';
   import { SearchXIcon, SparkleIcon } from '@/pages/Museum/icons/common';
   import { useArtifactPrefs } from '@/composables/museum/useArtifactPrefs';
   import { useCurrentMuseumId } from '@/composables/museum/useCurrentMuseumId';
@@ -129,7 +139,8 @@
   const failedImages = reactive(new Set<number>());
 
   // ─── 点赞 / 收藏（共享 composable，与 ArtifactsSection / ArtifactDetailModal 共用同一状态） ───
-  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } = useArtifactPrefs(useCurrentMuseumId());
+  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } =
+    useArtifactPrefs(useCurrentMuseumId());
 
   // ─── 分享 ───
   const shareVisible = ref(false);
@@ -161,4 +172,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

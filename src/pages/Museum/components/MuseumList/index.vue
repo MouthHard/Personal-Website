@@ -38,7 +38,13 @@
             </div>
             <div class="visitor-count">
               <VisitorsIcon />
-              <span>{{ museum.visitors > 0 ? formatNumber(museum.visitors) + ' 年访问量' : '暂无数据' }}</span>
+              <span>
+                {{
+                  museum.visitors > 0
+                    ? formatNumber(museum.visitors) + ' 年访问量'
+                    : '暂无数据'
+                }}
+              </span>
             </div>
           </div>
 
@@ -61,7 +67,9 @@
                   <VaseIcon />
                 </span>
                 <template v-if="museum.artifacts > 0">
-                  <span class="stat-value">{{ formatNumber(museum.artifacts) }}</span>
+                  <span class="stat-value">
+                    {{ formatNumber(museum.artifacts) }}
+                  </span>
                   <span>件文物</span>
                 </template>
                 <span v-else class="stat-value">暂无数据</span>
@@ -97,7 +105,6 @@
             >
               <span>查看详情</span>
             </button>
-
           </div>
         </div>
       </div>
@@ -124,7 +131,10 @@
         </div>
         <h3>未找到相关博物馆</h3>
         <p class="no-results-desc">
-          <span v-if="selectedProvince">在「{{ selectedProvince }}」省份下</span>未匹配到相关博物馆
+          <span v-if="selectedProvince">
+            在「{{ selectedProvince }}」省份下
+          </span>
+          未匹配到相关博物馆
         </p>
         <p class="no-results-hint">尝试调整筛选条件，或浏览全部博物馆</p>
         <button class="reset-btn" @click="handleReset">
@@ -145,7 +155,6 @@
   import {
     LocationIcon,
     VisitorsIcon,
-
     MuseumBuildingIcon,
     SparkleIcon,
     VaseIcon,
@@ -200,4 +209,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

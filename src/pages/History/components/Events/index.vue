@@ -46,7 +46,6 @@
   import Sidebar from './components/Sidebar/index.vue';
   import BookSection from './components/BookSection/index.vue';
   import ControlsSection from './components/ControlsSection/index.vue';
-  import './index.scss';
 
   const historyStore = useHistoryStore();
   onMounted(() => historyStore.ensureLoaded());
@@ -156,3 +155,7 @@
     window.removeEventListener('keydown', handleKeydown);
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

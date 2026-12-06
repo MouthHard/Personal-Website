@@ -9,19 +9,14 @@
     <main class="museum-content">
       <MuseumSkeleton v-if="!museum" type="detail" />
       <template v-else>
-        <MuseumInfo v-if="activeTab === 'home'" :museum="museum" @update:active-tab="switchTab" />
-        <ArtifactList
-          v-if="activeTab === 'artifacts'"
+        <MuseumInfo
+          v-if="activeTab === 'home'"
           :museum="museum"
+          @update:active-tab="switchTab"
         />
-        <ExhibitionList
-          v-if="activeTab === 'exhibitions'"
-          :museum="museum"
-        />
-        <SpecialExhibition
-          v-if="activeTab === 'special'"
-          :museum="museum"
-        />
+        <ArtifactList v-if="activeTab === 'artifacts'" :museum="museum" />
+        <ExhibitionList v-if="activeTab === 'exhibitions'" :museum="museum" />
+        <SpecialExhibition v-if="activeTab === 'special'" :museum="museum" />
         <CreativeGrid v-if="activeTab === 'creative'" :museum="museum" />
         <AboutSection
           v-if="activeTab === 'about'"
@@ -41,13 +36,27 @@
   import type { Museum } from '@/typesOfPages/museum/index';
   import MuseumHeader from './components/MuseumHeader/index.vue';
   import MuseumSkeleton from '../MuseumSkeleton/index.vue';
-  const MuseumInfo = defineAsyncComponent(() => import('./components/MuseumInfo/index.vue'));
-  const ArtifactList = defineAsyncComponent(() => import('./components/ArtifactList/index.vue'));
-  const ExhibitionList = defineAsyncComponent(() => import('./components/ExhibitionList/index.vue'));
-  const SpecialExhibition = defineAsyncComponent(() => import('./components/SpecialExhibition/index.vue'));
-  const CreativeGrid = defineAsyncComponent(() => import('./components/CreativeGrid/index.vue'));
-  const AboutSection = defineAsyncComponent(() => import('./components/AboutSection/index.vue'));
-  const MyFootprint = defineAsyncComponent(() => import('./components/MyFootprint/index.vue'));
+  const MuseumInfo = defineAsyncComponent(
+    () => import('./components/MuseumInfo/index.vue'),
+  );
+  const ArtifactList = defineAsyncComponent(
+    () => import('./components/ArtifactList/index.vue'),
+  );
+  const ExhibitionList = defineAsyncComponent(
+    () => import('./components/ExhibitionList/index.vue'),
+  );
+  const SpecialExhibition = defineAsyncComponent(
+    () => import('./components/SpecialExhibition/index.vue'),
+  );
+  const CreativeGrid = defineAsyncComponent(
+    () => import('./components/CreativeGrid/index.vue'),
+  );
+  const AboutSection = defineAsyncComponent(
+    () => import('./components/AboutSection/index.vue'),
+  );
+  const MyFootprint = defineAsyncComponent(
+    () => import('./components/MyFootprint/index.vue'),
+  );
 
   const route = useRoute();
   const router = useRouter();
@@ -85,4 +94,6 @@
   );
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

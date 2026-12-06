@@ -2,7 +2,6 @@
   <aside class="province-sidebar">
     <ProvinceSidebarBack class="cyber-bg-effects" />
 
-
     <div class="search-box">
       <input
         :value="searchQuery"
@@ -67,14 +66,13 @@
         </div>
       </div>
     </div>
-
   </aside>
 </template>
 
 <script setup lang="ts">
-import SearchIcon from '../../icons/common/SearchIcon.vue';
+  import SearchIcon from '../../icons/common/SearchIcon.vue';
   import { ProvinceSidebarBack } from '@/pages/TravelGuide/icons/common/index';
-    import type { Component } from 'vue';
+  import type { Component } from 'vue';
   import type { Province } from '@/typesOfPages/travelGuide';
 
   defineProps<{
@@ -93,4 +91,6 @@ import SearchIcon from '../../icons/common/SearchIcon.vue';
   }>();
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

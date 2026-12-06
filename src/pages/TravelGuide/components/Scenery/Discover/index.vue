@@ -3,7 +3,7 @@
     <div class="sub-tab-nav">
       <div class="nav-rail"></div>
       <button
-        v-for="(tab) in subTabs"
+        v-for="tab in subTabs"
         :key="tab.id"
         class="sub-tab-btn"
         :class="{ active: activeSubTab === tab.id }"
@@ -13,7 +13,12 @@
         <span class="tab-grip tab-grip--right"></span>
 
         <span class="sub-tab-icon-housing">
-          <component :is="iconMap[tab.id]" width="18" height="18" class="sub-tab-icon" />
+          <component
+            :is="iconMap[tab.id]"
+            width="18"
+            height="18"
+            class="sub-tab-icon"
+          />
         </span>
         <span class="sub-tab-text">{{ tab.name }}</span>
 
@@ -79,10 +84,14 @@
 
   const activeComponent = computed(() => {
     switch (activeSubTab.value) {
-      case 'overview': return Overview;
-      case 'ranking': return Ranking;
-      case 'theme': return Theme;
-      default: return Overview;
+      case 'overview':
+        return Overview;
+      case 'ranking':
+        return Ranking;
+      case 'theme':
+        return Theme;
+      default:
+        return Overview;
     }
   });
 
@@ -100,7 +109,8 @@
     },
     { immediate: true },
   );
-
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

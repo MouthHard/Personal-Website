@@ -26,30 +26,59 @@
     close: [];
   }>();
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const pid = computed(() => (props.item as any)?.provinceId || '');
   const CAT = 'wellness';
-  const isFav = computed(() => (props.item ? isExperienceFavorite(props.item.id, pid.value, CAT) : false));
-  const isBeen = computed(() => (props.item ? isExperienceBeen(props.item.id, pid.value, CAT) : false));
+  const isFav = computed(() =>
+    props.item ? isExperienceFavorite(props.item.id, pid.value, CAT) : false,
+  );
+  const isBeen = computed(() =>
+    props.item ? isExperienceBeen(props.item.id, pid.value, CAT) : false,
+  );
 
   const onToggleFavorite = () => {
     if (!props.item) return;
     const was = isFav.value;
     toggleExperienceFavorite(props.item.id, pid.value, CAT);
-    showToast({ type: 'info', message: was ? `已取消收藏 ${props.item.name}` : `已收藏 ${props.item.name}` });
+    showToast({
+      type: 'info',
+      message: was
+        ? `已取消收藏 ${props.item.name}`
+        : `已收藏 ${props.item.name}`,
+    });
   };
   const onToggleBeen = () => {
     if (!props.item) return;
     const was = isBeen.value;
     toggleExperienceBeen(props.item.id, pid.value, CAT);
-    showToast({ type: 'success', message: was ? `已取消体验 ${props.item.name}` : `已体验 ${props.item.name}` });
+    showToast({
+      type: 'success',
+      message: was
+        ? `已取消体验 ${props.item.name}`
+        : `已体验 ${props.item.name}`,
+    });
   };
   const onShare = () => {
     if (!props.item) return;
-    openShare(props.item.name, `${props.item.name}｜${props.item.location}｜休闲养生`);
+    openShare(
+      props.item.name,
+      `${props.item.name}｜${props.item.location}｜休闲养生`,
+    );
     showToast({ type: 'share', message: `正在分享 ${props.item.name}` });
   };
 
@@ -87,7 +116,12 @@
           <div class="cm-spread">
             <div class="cm-page cm-left">
               <div class="cm-photo">
-                <img v-if="item.image" :src="item.image" class="cm-photo-img" alt="" />
+                <img
+                  v-if="item.image"
+                  :src="item.image"
+                  class="cm-photo-img"
+                  alt=""
+                />
                 <span v-else class="cm-photo-empty">
                   <span class="empty-silk"></span>
                 </span>
@@ -104,10 +138,16 @@
                 <span v-if="item.rating" class="cm-chip chip-rate">
                   <StarIcon width="18" height="18" />
                   <span class="chip-val">{{ item.rating }}</span>
-                  <span v-if="item.reviewCount" class="chip-sub">({{ item.reviewCount }})</span>
+                  <span v-if="item.reviewCount" class="chip-sub">
+                    ({{ item.reviewCount }})
+                  </span>
                 </span>
-                <span v-if="item.price" class="cm-chip chip-price">¥{{ item.price }}</span>
-                <span v-if="item.heritageLevel" class="cm-chip chip-heritage">{{ heritageLabel[item.heritageLevel] || '非遗' }}</span>
+                <span v-if="item.price" class="cm-chip chip-price">
+                  ¥{{ item.price }}
+                </span>
+                <span v-if="item.heritageLevel" class="cm-chip chip-heritage">
+                  {{ heritageLabel[item.heritageLevel] || '非遗' }}
+                </span>
               </div>
 
               <div class="cm-loc">
@@ -122,50 +162,94 @@
                 <span class="desc-seal">養生</span>
               </div>
 
-              <div v-if="item.efficacyTags && item.efficacyTags.length" class="cm-section cm-efficacy">
-                <span class="section-title"><GourdIcon width="18" height="18" />锦性印鉴</span>
+              <div
+                v-if="item.efficacyTags && item.efficacyTags.length"
+                class="cm-section cm-efficacy"
+              >
+                <span class="section-title">
+                  <GourdIcon width="18" height="18" />
+                  锦性印鉴
+                </span>
                 <div class="eff-stamps">
-                  <span v-for="(t, ti) in item.efficacyTags" :key="ti" class="eff-stamp">{{ t }}</span>
+                  <span
+                    v-for="(t, ti) in item.efficacyTags"
+                    :key="ti"
+                    class="eff-stamp"
+                  >
+                    {{ t }}
+                  </span>
                 </div>
               </div>
 
               <div class="cm-meta-grid">
                 <div class="mg-cell">
                   <span class="mg-ring" />
-                  <span class="mg-key"><ClockIcon width="16" height="16" />时长</span>
+                  <span class="mg-key">
+                    <ClockIcon width="16" height="16" />
+                    时长
+                  </span>
                   <span class="mg-val">{{ item.duration || '—' }}</span>
                 </div>
                 <div class="mg-cell">
                   <span class="mg-ring" />
-                  <span class="mg-key"><LeafIcon width="16" height="16" />强度</span>
+                  <span class="mg-key">
+                    <LeafIcon width="16" height="16" />
+                    强度
+                  </span>
                   <span class="mg-val">{{ item.difficulty || '—' }}</span>
                 </div>
                 <div v-if="item.bestSeason" class="mg-cell">
                   <span class="mg-ring" />
-                  <span class="mg-key"><SunIcon width="16" height="16" />时令</span>
+                  <span class="mg-key">
+                    <SunIcon width="16" height="16" />
+                    时令
+                  </span>
                   <span class="mg-val">{{ item.bestSeason }}</span>
                 </div>
                 <div v-if="item.reservation" class="mg-cell">
                   <span class="mg-ring" />
-                  <span class="mg-key"><GourdIcon width="16" height="16" />预约</span>
+                  <span class="mg-key">
+                    <GourdIcon width="16" height="16" />
+                    预约
+                  </span>
                   <span class="mg-val">{{ item.reservation }}</span>
                 </div>
               </div>
 
-              <div v-if="item.packageIncludes && item.packageIncludes.length" class="cm-section cm-package">
-                <span class="section-title"><GourdIcon width="18" height="18" />锦谱组成</span>
+              <div
+                v-if="item.packageIncludes && item.packageIncludes.length"
+                class="cm-section cm-package"
+              >
+                <span class="section-title">
+                  <GourdIcon width="18" height="18" />
+                  锦谱组成
+                </span>
                 <div class="pkg-grid">
-                  <div v-for="(p, pi) in item.packageIncludes" :key="pi" class="pkg-cell">
+                  <div
+                    v-for="(p, pi) in item.packageIncludes"
+                    :key="pi"
+                    class="pkg-cell"
+                  >
                     <span class="pkg-num">{{ pi + 1 }}</span>
                     <span class="pkg-text">{{ p }}</span>
                   </div>
                 </div>
               </div>
 
-              <div v-if="item.suitableFor && item.suitableFor.length" class="cm-section cm-suitable">
-                <span class="section-title"><UsersIcon width="18" height="18" />宜赏之人</span>
+              <div
+                v-if="item.suitableFor && item.suitableFor.length"
+                class="cm-section cm-suitable"
+              >
+                <span class="section-title">
+                  <UsersIcon width="18" height="18" />
+                  宜赏之人
+                </span>
                 <div class="suit-row">
-                  <span v-for="(s, si) in item.suitableFor" :key="si" class="suit-chip">
+                  <span
+                    v-for="(s, si) in item.suitableFor"
+                    :key="si"
+                    class="suit-chip"
+                  >
                     <span class="suit-seal">{{ si + 1 }}</span>
                     <span class="suit-text">{{ s }}</span>
                   </span>
@@ -173,17 +257,31 @@
               </div>
 
               <div v-if="item.tags && item.tags.length" class="cm-tag-row">
-                <span v-for="(tag, tagi) in item.tags" :key="tagi" class="cm-tag">{{ tag }}</span>
+                <span
+                  v-for="(tag, tagi) in item.tags"
+                  :key="tagi"
+                  class="cm-tag"
+                >
+                  {{ tag }}
+                </span>
               </div>
             </div>
           </div>
 
           <div class="cm-actions">
-            <button class="cm-action act-fav" :class="{ 'is-active': isFav }" @click="onToggleFavorite">
+            <button
+              class="cm-action act-fav"
+              :class="{ 'is-active': isFav }"
+              @click="onToggleFavorite"
+            >
               <HeartIcon width="19" height="19" :filled="isFav" />
               <span>{{ isFav ? '已收藏' : '收藏' }}</span>
             </button>
-            <button class="cm-action act-been" :class="{ 'is-active': isBeen }" @click="onToggleBeen">
+            <button
+              class="cm-action act-been"
+              :class="{ 'is-active': isBeen }"
+              @click="onToggleBeen"
+            >
               <FlagIcon width="19" height="19" :filled="isBeen" />
               <span>{{ isBeen ? '已体验' : '体验' }}</span>
             </button>
@@ -196,8 +294,16 @@
       </div>
     </Transition>
 
-    <TravelShareModal :visible="shareVisible" :title="shareTitle" :share-text="shareText" :share-url="shareUrl" @close="closeShare" />
+    <TravelShareModal
+      :visible="shareVisible"
+      :title="shareTitle"
+      :share-text="shareText"
+      :share-url="shareUrl"
+      @close="closeShare"
+    />
   </Teleport>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

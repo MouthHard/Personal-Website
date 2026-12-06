@@ -140,7 +140,7 @@
 <script setup lang="ts">
   import { computed, inject, type Ref } from 'vue';
   import { useRoute } from 'vue-router';
-  import { useMusicDataStore } from "@/stores/music";
+  import { useMusicDataStore } from '@/stores/music';
   import { formatDuration } from '@/utils/music';
   import type { Song } from '@/typesOfPages/music';
 
@@ -165,4 +165,6 @@
   };
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

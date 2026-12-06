@@ -497,4 +497,9 @@
   });
 </script>
 
-<style lang="scss" src="./index.scss"></style>
+<style lang="scss">
+  // 全局例外（R2）：本组件内部使用 .meta-item / .copy-btn / .platform-grid / .label-text
+  // 等通用类名，全站有 11+ 个其它组件同时定义同名类（类名撞车而非依赖）。
+  // 改 scoped 会改变这些页面的层叠结果，需逐页回归后再迁移。
+  @use './index.scss';
+</style>

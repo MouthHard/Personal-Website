@@ -18,7 +18,9 @@
     'clear-all': [];
   }>();
 
-  const searchDropdownRef = ref<InstanceType<typeof SearchDropdown> | null>(null);
+  const searchDropdownRef = ref<InstanceType<typeof SearchDropdown> | null>(
+    null,
+  );
 
   defineExpose({
     clear: () => searchDropdownRef.value?.clear(),
@@ -43,4 +45,6 @@
   </div>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

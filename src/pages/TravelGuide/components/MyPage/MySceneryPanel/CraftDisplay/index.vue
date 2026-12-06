@@ -28,9 +28,21 @@
     municipal: '市级非遗',
   };
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const pidOf = (exp: any) => exp.provinceId || '';
   const isFav = (exp: any) => isExperienceFavorite(exp.id, pidOf(exp), 'craft');
@@ -38,12 +50,18 @@
   const onToggleFavorite = (exp: any) => {
     const was = isFav(exp);
     toggleExperienceFavorite(exp.id, pidOf(exp), 'craft');
-    showToast({ type: 'info', message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}` });
+    showToast({
+      type: 'info',
+      message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}`,
+    });
   };
   const onToggleBeen = (exp: any) => {
     const was = isBeen(exp);
     toggleExperienceBeen(exp.id, pidOf(exp), 'craft');
-    showToast({ type: 'success', message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}` });
+    showToast({
+      type: 'success',
+      message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}`,
+    });
   };
   const onShare = (exp: any) => {
     openShare(exp.name, `${exp.name}｜${exp.location || ''}｜非遗匠作`);
@@ -93,27 +111,45 @@
           <!-- 左栏：标签与元数据 -->
           <section class="main-left">
             <div v-if="exp.heritageLevel || exp.type" class="meta-row">
-              <span v-if="exp.heritageLevel" class="plate-heritage">{{ heritageLabel[exp.heritageLevel] || '非遗' }}</span>
+              <span v-if="exp.heritageLevel" class="plate-heritage">
+                {{ heritageLabel[exp.heritageLevel] || '非遗' }}
+              </span>
               <span v-if="exp.type" class="plate-type">{{ exp.type }}</span>
             </div>
 
             <div class="info-bar">
-              <span v-if="exp.location" class="bar-cell is-loc"><LocationIcon :size="16" />{{ exp.location }}</span>
-              <span v-if="exp.duration" class="bar-cell is-time"><ClockIcon :size="16" />{{ exp.duration }}</span>
-              <span v-if="exp.difficulty" class="bar-cell is-hard">{{ exp.difficulty }}</span>
+              <span v-if="exp.location" class="bar-cell is-loc">
+                <LocationIcon :size="16" />
+                {{ exp.location }}
+              </span>
+              <span v-if="exp.duration" class="bar-cell is-time">
+                <ClockIcon :size="16" />
+                {{ exp.duration }}
+              </span>
+              <span v-if="exp.difficulty" class="bar-cell is-hard">
+                {{ exp.difficulty }}
+              </span>
             </div>
 
             <div v-if="exp.suitableFor?.length" class="left-block">
               <span class="block-cap">宜</span>
               <div class="block-tags">
-                <span v-for="(a, ai) in exp.suitableFor" :key="ai" class="tag-suit">{{ a }}</span>
+                <span
+                  v-for="(a, ai) in exp.suitableFor"
+                  :key="ai"
+                  class="tag-suit"
+                >
+                  {{ a }}
+                </span>
               </div>
             </div>
 
             <div v-if="exp.tags?.length" class="left-block">
               <span class="block-cap">类</span>
               <div class="block-tags">
-                <span v-for="(t, ti) in exp.tags" :key="ti" class="tag-mark">{{ t }}</span>
+                <span v-for="(t, ti) in exp.tags" :key="ti" class="tag-mark">
+                  {{ t }}
+                </span>
               </div>
             </div>
           </section>
@@ -129,7 +165,9 @@
                 <i class="spark sp-b"></i>
                 <i class="spark sp-c"></i>
               </span>
-              <span class="benefit-text">{{ exp.highlights.slice(0, 3).join(' · ') }}</span>
+              <span class="benefit-text">
+                {{ exp.highlights.slice(0, 3).join(' · ') }}
+              </span>
             </div>
 
             <div v-if="exp.steps?.length" class="mid-steps">
@@ -159,16 +197,28 @@
 
             <div class="side-quote">
               <span v-if="exp.price" class="quote-price">¥{{ exp.price }}</span>
-              <span v-if="exp.instructor" class="quote-master">匠人 · {{ exp.instructor }}</span>
+              <span v-if="exp.instructor" class="quote-master">
+                匠人 · {{ exp.instructor }}
+              </span>
             </div>
-
           </aside>
         </div>
       </div>
 
       <span class="scroll-stick stick-r"><i></i></span>
 
-      <button class="scroll-remove" title="移除" @click="emit('remove', exp.id, (exp as any).provinceId, (exp as any).experienceCategory)">
+      <button
+        class="scroll-remove"
+        title="移除"
+        @click="
+          emit(
+            'remove',
+            exp.id,
+            (exp as any).provinceId,
+            (exp as any).experienceCategory,
+          )
+        "
+      >
         <CloseIcon :size="13" />
       </button>
     </li>
@@ -183,4 +233,6 @@
   />
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

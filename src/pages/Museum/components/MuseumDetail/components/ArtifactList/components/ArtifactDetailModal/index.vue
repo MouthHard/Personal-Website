@@ -1,11 +1,7 @@
 <template>
   <Teleport to="body">
     <transition name="modal-fade">
-      <div
-        v-if="artifact"
-        class="artifact-modal"
-        @click.self="handleClose"
-      >
+      <div v-if="artifact" class="artifact-modal" @click.self="handleClose">
         <div class="modal-panel">
           <!-- 顶部装饰线与标题匾 -->
           <div class="title-area">
@@ -20,7 +16,13 @@
               aria-label="关闭"
               @click="handleClose"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              >
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
@@ -53,7 +55,12 @@
                   @error="imageFailed = true"
                 />
                 <div v-else class="gallery-placeholder">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                  >
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <circle cx="8.5" cy="10" r="1.5" />
                     <path d="m21 16-5-5L5 20" />
@@ -66,7 +73,13 @@
                   type="button"
                   @click.stop="openLightbox"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
                     <circle cx="11" cy="11" r="7" />
                     <path d="m20 20-3.6-3.6M11 8.6v4.8M8.6 11h4.8" />
                   </svg>
@@ -78,13 +91,17 @@
                     type="button"
                     aria-label="上一张"
                     @click.stop="prevImage"
-                  >‹</button>
+                  >
+                    ‹
+                  </button>
                   <button
                     class="stage-nav next"
                     type="button"
                     aria-label="下一张"
                     @click.stop="nextImage"
-                  >›</button>
+                  >
+                    ›
+                  </button>
                 </template>
               </div>
             </div>
@@ -151,7 +168,6 @@
               <div class="overview-box">{{ historicalValueText }}</div>
             </template>
 
-
             <!-- 史料与流传（直接展示） -->
             <template v-if="historyBlocks.length">
               <div class="section-heading">
@@ -165,9 +181,14 @@
                   :key="block.title"
                   class="history-block"
                 >
-                  <h4><i class="diamond"></i>{{ block.title }}</h4>
+                  <h4>
+                    <i class="diamond"></i>
+                    {{ block.title }}
+                  </h4>
                   <ul v-if="block.items">
-                    <li v-for="entry in block.items" :key="entry">{{ entry }}</li>
+                    <li v-for="entry in block.items" :key="entry">
+                      {{ entry }}
+                    </li>
                   </ul>
                   <p v-else>{{ block.text }}</p>
                 </div>
@@ -195,7 +216,9 @@
                     :alt="item.name"
                     loading="lazy"
                   />
-                  <span v-else class="related-thumb">{{ item.name.slice(0, 1) }}</span>
+                  <span v-else class="related-thumb">
+                    {{ item.name.slice(0, 1) }}
+                  </span>
                   <span class="related-meta">
                     <em class="related-name">{{ item.name }}</em>
                     <em class="related-period">{{ item.period }}</em>
@@ -213,8 +236,17 @@
                 :class="{ active: isThumbsUp(artifact.id) }"
                 @click="toggleThumbsUp(artifact.id, artifact.name)"
               >
-                <svg viewBox="0 0 24 24" :fill="isThumbsUp(artifact.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 10.5V20H4.5A1.5 1.5 0 0 1 3 18.5v-6.5A1.5 1.5 0 0 1 4.5 10.5H7Zm0 0 4.3-7.2a1.8 1.8 0 0 1 3.3 1.2l-.6 4.5h5.3a2 2 0 0 1 2 2.35l-1.15 6.5A2 2 0 0 1 18.2 20H7" />
+                <svg
+                  viewBox="0 0 24 24"
+                  :fill="isThumbsUp(artifact.id) ? 'currentColor' : 'none'"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M7 10.5V20H4.5A1.5 1.5 0 0 1 3 18.5v-6.5A1.5 1.5 0 0 1 4.5 10.5H7Zm0 0 4.3-7.2a1.8 1.8 0 0 1 3.3 1.2l-.6 4.5h5.3a2 2 0 0 1 2 2.35l-1.15 6.5A2 2 0 0 1 18.2 20H7"
+                  />
                 </svg>
                 <span>点赞</span>
               </button>
@@ -222,19 +254,34 @@
             <div class="action-item">
               <button
                 type="button"
-
                 :class="{ active: isFavored(artifact.id) }"
                 @click="handleToggleFavor"
               >
-                <svg viewBox="0 0 24 24" :fill="isFavored(artifact.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6.5 4h11a1 1 0 0 1 1 1v15.5l-6.5-4.2L5.5 20.5V5a1 1 0 0 1 1-1Z" />
+                <svg
+                  viewBox="0 0 24 24"
+                  :fill="isFavored(artifact.id) ? 'currentColor' : 'none'"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M6.5 4h11a1 1 0 0 1 1 1v15.5l-6.5-4.2L5.5 20.5V5a1 1 0 0 1 1-1Z"
+                  />
                 </svg>
                 <span>收藏</span>
               </button>
             </div>
             <div class="action-item">
               <button type="button" @click="handleShare">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <circle cx="6" cy="12" r="2.4" />
                   <circle cx="17.5" cy="5.5" r="2.4" />
                   <circle cx="17.5" cy="18.5" r="2.4" />
@@ -259,7 +306,13 @@
               aria-label="关闭大图"
               @click="closeLightbox"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              >
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
@@ -269,7 +322,9 @@
               type="button"
               aria-label="上一张"
               @click.stop="prevImage"
-            >‹</button>
+            >
+              ‹
+            </button>
             <img
               class="lightbox-image"
               :src="images[currentIndex]"
@@ -281,7 +336,9 @@
               type="button"
               aria-label="下一张"
               @click.stop="nextImage"
-            >›</button>
+            >
+              ›
+            </button>
             <div v-if="images.length > 1" class="lightbox-caption">
               {{ currentIndex + 1 }} / {{ images.length }}
             </div>
@@ -341,9 +398,9 @@
   const toast = ref('');
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-
   // ─── 点赞 / 收藏（共享 composable，与 ArtifactContainer / ArtifactsSection 共用同一状态） ───
-  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } = useArtifactPrefs(useCurrentMuseumId());
+  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } =
+    useArtifactPrefs(useCurrentMuseumId());
 
   const handleToggleFavor = () => {
     if (!props.artifact) return;
@@ -369,7 +426,8 @@
     /的重要馆藏文物，.+代表性的器物/.test(text);
 
   const overview = computed(() =>
-    props.artifact && !isPlaceholderDescription(props.artifact.description || '')
+    props.artifact &&
+    !isPlaceholderDescription(props.artifact.description || '')
       ? props.artifact.description
       : '',
   );
@@ -435,7 +493,9 @@
   // 模板化外观描述判定：批量数据常见的"造型精美，工艺精湛，保存完好"类空话
   const isPlaceholderAppearance = (text: string) =>
     text.length < 30 ||
-    (text.includes('造型精美') && text.includes('工艺精湛') && text.includes('保存完好'));
+    (text.includes('造型精美') &&
+      text.includes('工艺精湛') &&
+      text.includes('保存完好'));
 
   const rightPanel = computed<RightPanel | null>(() => {
     const artifact = props.artifact;
@@ -484,7 +544,6 @@
     return blocks;
   });
 
-
   // ─── 相关文物：同类型优先，其次同年代 ───
   const relatedArtifacts = computed<Artifact[]>(() => {
     const artifact = props.artifact;
@@ -504,7 +563,6 @@
   });
 
   const goRelated = (item: Artifact) => {
-
     emit('select', item);
   };
 
@@ -604,4 +662,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

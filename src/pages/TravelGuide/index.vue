@@ -1,5 +1,8 @@
 <template>
-  <div class="travel-guide-container" :class="{ 'mypage-active': activeTab === 'mypage' }">
+  <div
+    class="travel-guide-container"
+    :class="{ 'mypage-active': activeTab === 'mypage' }"
+  >
     <!-- 加载状态 -->
     <div v-if="!ready" class="travel-guide-loading">
       <div class="loading-spinner"></div>
@@ -51,7 +54,6 @@
   import type { Tab } from '@/typesOfPages/travelGuide/index.ts';
   import { useTravelGuideStore } from '@/stores/travelGuide';
   import {
-
     filterProvinces,
     extractRegions,
     DEFAULT_TAB_ID,
@@ -77,7 +79,6 @@
   // 默认选择美食标签页
   const activeTab: Ref<string> = ref(DEFAULT_TAB_ID);
 
-
   // 数据加载完成状态
   const ready = ref(false);
   onMounted(async () => {
@@ -102,16 +103,13 @@
 
   // 使用 computed 缓存当前省份
   const currentProvince = computed(() => {
-    return provincesData.value.find(
-      (p) => p.id === selectedProvinceId.value,
-    );
+    return provincesData.value.find((p) => p.id === selectedProvinceId.value);
   });
 
   // 计算属性：当前省份名称
   const currentProvinceName = computed(() => {
     return currentProvince.value?.name || '';
   });
-
 
   // 省份选择器相关状态
   const selectedRegion: Ref<string> = ref(DEFAULT_REGION);
@@ -134,4 +132,6 @@
   };
 </script>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -3,19 +3,31 @@
   <MuseumIntroSection :museum="museum" />
 
   <!-- 最新展览 -->
-  <ExhibitionsSection :museum="museum" @update:active-tab="(tab) => emit('update:activeTab', tab)" />
+  <ExhibitionsSection
+    :museum="museum"
+    @update:active-tab="(tab) => emit('update:activeTab', tab)"
+  />
 
   <!-- 文物精选 -->
-  <ArtifactsSection :museum="museum" @update:active-tab="(tab) => emit('update:activeTab', tab)" />
+  <ArtifactsSection
+    :museum="museum"
+    @update:active-tab="(tab) => emit('update:activeTab', tab)"
+  />
 
   <!-- 活动预告 -->
-  <ActivitiesSection :museum="museum" @update:active-tab="(tab) => emit('update:activeTab', tab)" />
+  <ActivitiesSection
+    :museum="museum"
+    @update:active-tab="(tab) => emit('update:activeTab', tab)"
+  />
 
   <!-- 博物馆新闻 -->
   <NewsSection :museum="museum" />
 
   <!-- 沉浸式体验 -->
-  <ImmersiveSection :museum="museum" @update:active-tab="(tab) => emit('update:activeTab', tab)" />
+  <ImmersiveSection
+    :museum="museum"
+    @update:active-tab="(tab) => emit('update:activeTab', tab)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -34,5 +46,3 @@
   const props = defineProps<Props>();
   const emit = defineEmits<{ 'update:activeTab': [tab: string] }>();
 </script>
-
-<style lang="scss" scoped></style>

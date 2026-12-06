@@ -10,7 +10,9 @@
         </div>
         <div class="artist-info">
           <div class="artist-tags">
-            <span v-for="tag in artist.tags" :key="tag" class="tag">{{ tag }}</span>
+            <span v-for="tag in artist.tags" :key="tag" class="tag">
+              {{ tag }}
+            </span>
           </div>
           <h1>{{ artist.name }}</h1>
           <p v-if="artist.alias" class="alias">{{ artist.alias }}</p>
@@ -31,14 +33,28 @@
           </div>
           <div class="hero-actions">
             <button class="action-btn primary" @click="playAll">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                <polygon points="5 3 19 12 5 21 5 3"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="16"
+                height="16"
+              >
+                <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
               播放热门
             </button>
             <button class="action-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="16"
+                height="16"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                />
               </svg>
               关注
             </button>
@@ -58,7 +74,9 @@
           class="song-row"
           @click="handlePlaySong(song)"
         >
-          <span class="song-index">{{ String(index + 1).padStart(2, '0') }}</span>
+          <span class="song-index">
+            {{ String(index + 1).padStart(2, '0') }}
+          </span>
           <div class="song-cover-sm">
             <img loading="lazy" :src="song.cover" :alt="song.name" />
           </div>
@@ -76,11 +94,7 @@
         <h3>专辑</h3>
       </div>
       <div class="album-grid">
-        <div
-          v-for="album in artist.albums"
-          :key="album.id"
-          class="album-card"
-        >
+        <div v-for="album in artist.albums" :key="album.id" class="album-card">
           <div class="album-cover">
             <img loading="lazy" :src="album.cover" :alt="album.name" />
           </div>
@@ -93,10 +107,15 @@
 
   <div v-else class="not-found">
     <div class="not-found-content">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="8" x2="12" y2="12"/>
-        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <p>歌手不存在</p>
     </div>
@@ -104,30 +123,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
-import { useRoute } from "vue-router";
-import { useMusicDataStore } from "@/stores/music";
-import { formatPlayCount, formatDuration } from "@/utils/music";
-import type { Song } from "@/typesOfPages/music";
+  import { computed, inject } from 'vue';
+  import { useRoute } from 'vue-router';
+  import { useMusicDataStore } from '@/stores/music';
+  import { formatPlayCount, formatDuration } from '@/utils/music';
+  import type { Song } from '@/typesOfPages/music';
 
-const musicStore = useMusicDataStore();
-const getArtistDetailById = (id: number) => musicStore.getArtistDetail(id);
+  const musicStore = useMusicDataStore();
+  const getArtistDetailById = (id: number) => musicStore.getArtistDetail(id);
 
-const route = useRoute();
-const playSong = inject<(song: Song) => void>("playSong");
+  const route = useRoute();
+  const playSong = inject<(song: Song) => void>('playSong');
 
-const artistId = computed(() => Number(route.params.id));
-const artist = computed(() => getArtistDetailById(artistId.value));
+  const artistId = computed(() => Number(route.params.id));
+  const artist = computed(() => getArtistDetailById(artistId.value));
 
-const handlePlaySong = (song: Song) => {
-  playSong?.(song);
-};
+  const handlePlaySong = (song: Song) => {
+    playSong?.(song);
+  };
 
-const playAll = () => {
-  if (artist.value && artist.value.hotSongs.length > 0) {
-    playSong?.(artist.value.hotSongs[0]);
-  }
-};
+  const playAll = () => {
+    if (artist.value && artist.value.hotSongs.length > 0) {
+      playSong?.(artist.value.hotSongs[0]);
+    }
+  };
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

@@ -1,20 +1,104 @@
+// ============================================================
+// 攻略卡片 · 方案 D：等高线地形图 + 罗盘 + 航拍照片图钉
+// 真实物件：地图纸、印刷网格、等高线、图钉、黄铜罗盘、勘察章
+// ============================================================
+
+$ink: #3c3926;
+$ink-soft: #39351f;
+$survey-red: #ad4034;
+
 .guide-card {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.03) 0%,
-    rgba(255, 255, 255, 0.01) 100%
-  );
-  backdrop-filter: blur(20px);
-  border-radius: 1rem;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-  animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --lift: 0px;
+  --glow-x: 50%;
+  --glow-y: 35%;
+  --needle-angle: 0deg;
+
   position: relative;
+  isolation: isolate;
+  padding: 0.65rem 0.7rem 0.72rem;
+  border-radius: 3px 4px;
+  cursor: pointer;
+  color: $ink;
+  font-family:
+    Inter,
+    'PingFang SC',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+
+  // 地图纸：折痕 + 等高线 + 坐标网格 + 泛黄纸色
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 32.7%,
+      rgba(120, 100, 60, 0.09) 33%,
+      rgba(255, 255, 255, 0.3) 33.25%,
+      transparent 33.6%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 66.3%,
+      rgba(120, 100, 60, 0.08) 66.6%,
+      rgba(255, 255, 255, 0.24) 66.85%,
+      transparent 67.2%
+    ),
+    repeating-radial-gradient(
+      ellipse 240px 170px at 18% 26%,
+      transparent 0 15px,
+      rgba(98, 112, 80, 0.16) 15px 16px
+    ),
+    repeating-radial-gradient(
+      ellipse 280px 190px at 82% 72%,
+      transparent 0 19px,
+      rgba(122, 96, 66, 0.13) 19px 20px
+    ),
+    repeating-radial-gradient(
+      ellipse 200px 150px at 58% 52%,
+      transparent 0 13px,
+      rgba(98, 112, 80, 0.09) 13px 14px
+    ),
+    linear-gradient(rgba(96, 108, 82, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 108, 82, 0.08) 1px, transparent 1px),
+    radial-gradient(
+      125% 105% at 16% -6%,
+      rgba(255, 249, 214, 1),
+      rgba(255, 231, 160, 0.55) 44%,
+      transparent 64%
+    ),
+    linear-gradient(135deg, #fff6d7 0%, #fae9bd 30%, #eed9a9 62%, #dcc38f 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    32px 32px,
+    32px 32px,
+    100% 100%,
+    100% 100%;
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat,
+    no-repeat, no-repeat;
+  overflow: hidden;
+
+  // 单张图纸 + 下方压着的一张旧图
+  box-shadow:
+    0 4px 0 -2px #d9c8a4,
+    0 8px 0 -5px #c9b68d,
+    0 20px 38px rgba(0, 0, 0, 0.5),
+    0 5px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 34px rgba(120, 100, 60, 0.09);
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translateY(var(--lift));
+  transform-origin: 50% 60%;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 400ms ease;
+  will-change: transform;
+  animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 
   &:nth-child(1) {
     animation-delay: 0.08s;
@@ -52,473 +136,1264 @@
     animation-delay: 0.72s;
   }
 
+  // 纸边旧化
   &::before {
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     background: radial-gradient(
-      circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(0, 123, 255, 0.06) 0%,
-      transparent 50%
+      120% 90% at 50% 45%,
+      transparent 55%,
+      rgba(110, 90, 50, 0.12) 100%
     );
-    opacity: 0;
-    transition: opacity 0.3s ease;
     pointer-events: none;
     z-index: 1;
   }
 
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.4),
-      0 0 0 1px rgba(0, 123, 255, 0.2) inset,
-      0 0 60px rgba(0, 123, 255, 0.1);
-    border-color: rgba(0, 123, 255, 0.2);
+  // 鼠标位置的纸面反光
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      200px circle at var(--glow-x) var(--glow-y),
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.1) 42%,
+      transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 300ms ease;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    z-index: 1;
+  }
 
-    &::before {
+  &:hover {
+    --lift: -6px;
+
+    box-shadow:
+      0 7px 0 -2px #e2d0ab,
+      0 14px 0 -5px #d3bf97,
+      0 30px 52px rgba(0, 0, 0, 0.55),
+      0 10px 22px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 0 34px rgba(120, 100, 60, 0.07);
+
+    &::after {
       opacity: 1;
     }
 
-    .card-image {
-      // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
-      :deep(img) {
-        transform: scale(1.05);
-      }
-
-      .card-duration {
-        background: rgba(0, 0, 0, 0.85);
-        border-color: rgba(0, 123, 255, 0.4);
-      }
+    .photo-print {
+      transform: rotate(0.15deg) translateY(-2px);
+      box-shadow:
+        0 3px 5px rgba(50, 40, 20, 0.28),
+        0 14px 26px rgba(40, 30, 15, 0.26);
     }
 
-    .card-content {
-      .card-title {
-        color: #60a5fa;
-      }
-    }
-  }
-
-  .card-image {
-    position: relative;
-    aspect-ratio: 16/9;
-    overflow: hidden;
-    cursor: pointer;
-
-    :deep(img) {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    .photo-window :deep(img) {
+      transform: scale(1.05);
     }
 
-    .image-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        transparent 50%,
-        rgba(0, 0, 0, 0.7) 100%
-      );
-      pointer-events: none;
-    }
-
-    .card-badges {
-      position: absolute;
-      top: 0.75rem;
-      left: 0.75rem;
-      display: flex;
-      gap: 0.375rem;
-      z-index: 2;
-
-      .badge {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.375rem;
-        font-size: 0.6875rem;
-        font-weight: 600;
-        color: #fff;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-        transition: all 0.3s ease;
-
-        svg {
-          width: 10px;
-          height: 10px;
-        }
-
-        &.featured {
-          background: rgba(245, 158, 11, 0.9);
-        }
-
-        &.new {
-          background: rgba(59, 130, 246, 0.9);
-        }
-
-        &.hot {
-          background: rgba(239, 68, 68, 0.9);
-        }
-      }
-    }
-
-    .card-duration {
-      position: absolute;
-      bottom: 0.75rem;
-      right: 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      padding: 0.25rem 0.5rem;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(10px);
-      border-radius: 0.375rem;
-      font-size: 0.6875rem;
-      font-weight: 500;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      transition: all 0.3s ease;
-
-      svg {
-        width: 12px;
-        height: 12px;
-        stroke-width: 2;
-        color: #60a5fa;
-      }
-
-      span {
-        color: #fff;
-      }
-    }
-  }
-
-  .card-content {
-    padding: 0.875rem;
-    position: relative;
-    z-index: 2;
-
-    .card-location {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      margin-bottom: 0.5rem;
-      transition: all 0.3s ease;
-
-      svg {
-        width: 12px;
-        height: 12px;
-        stroke-width: 2;
-        color: #60a5fa;
-      }
-
-      &:hover {
-        color: #60a5fa;
-      }
-    }
-
-    .title-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.375rem;
-
-      .card-title {
-        flex: 1;
-        font-size: 0.9375rem;
-        font-weight: 700;
-        margin: 0;
-        line-height: 1.4;
-        color: #f1f5f9;
-        letter-spacing: -0.01em;
-        transition: all 0.3s ease;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        min-height: 2.625em;
-      }
-
-      .publish-date {
-        flex-shrink: 0;
-        font-size: 0.625rem;
-        color: #94a3b8;
-        padding: 0.1875rem 0.375rem;
-        background: rgba(255, 255, 255, 0.03);
-        border-radius: 0.25rem;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-      }
+    .compass {
+      transform: scale(1.03);
     }
 
     .card-title {
-      font-size: 0.9375rem;
+      color: #17150b;
+    }
+  }
+
+  // 地图内框 + 两个印刷角标
+  .map-frame {
+    position: absolute;
+    inset: 7px;
+    z-index: 1;
+    border: 1.5px solid rgba(110, 120, 90, 0.34);
+    border-radius: 1px;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: rgba(173, 64, 52, 0.55);
+    }
+
+    &::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid;
+      border-left: 2px solid;
+    }
+
+    &::after {
+      right: -1px;
+      bottom: -1px;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+    }
+  }
+
+  // 阳光斜照在整张卡片上
+  .sun-wash {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        70% 52% at 6% -2%,
+        rgba(255, 249, 214, 0.75),
+        rgba(255, 231, 165, 0.4) 45%,
+        transparent 72%
+      ),
+      linear-gradient(
+        122deg,
+        rgba(255, 243, 200, 0.55) 0%,
+        rgba(255, 232, 175, 0.3) 26%,
+        transparent 50%,
+        transparent 72%,
+        rgba(255, 216, 150, 0.22) 100%
+      );
+    mix-blend-mode: soft-light;
+    opacity: 0.95;
+  }
+
+  // ---------------- 顶部图例标签：缝制帆布行李标牌 ----------------
+  .card-tags {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 1px 2px 9px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed rgba(110, 120, 90, 0.32);
+
+    .tag {
+      --tag: #6b7247;
+      --tag-light: #92996a;
+      --tag-dark: #464b2c;
+      --tag-tilt: -1.5deg;
+
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 18px;
+      border-radius: 3px;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.07) 0 1px,
+          transparent 1px 3px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(0, 0, 0, 0.05) 0 1px,
+          transparent 1px 3px
+        ),
+        linear-gradient(
+          160deg,
+          var(--tag-light) 0%,
+          var(--tag) 55%,
+          var(--tag-dark) 100%
+        );
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+        0 2px 3px rgba(50, 40, 20, 0.36),
+        0 5px 8px rgba(50, 40, 20, 0.22);
+      font-size: 0.88rem;
       font-weight: 700;
-      margin: 0 0 0.375rem;
+      color: #fff8e8;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transform: rotate(var(--tag-tilt));
+      transform-origin: 30% 50%;
+      transition:
+        transform 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        box-shadow 280ms ease;
+
+      // 黄铜气眼：暗孔 + 金属环
+      &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 6px;
+        width: 9px;
+        height: 9px;
+        margin-top: -4.5px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 40% 35%,
+          #4a3a1e 0 38%,
+          #17110a 42% 100%
+        );
+        box-shadow:
+          0 0 0 1.5px #c19a4e,
+          0 0 0 2.5px rgba(90, 70, 40, 0.5),
+          inset 0 1px 2px rgba(0, 0, 0, 0.8);
+      }
+
+      // 缝线菱形标记
+      &::after {
+        content: '';
+        width: 7px;
+        height: 7px;
+        margin-left: auto;
+        border: 1.5px dashed rgba(255, 248, 225, 0.8);
+        transform: rotate(45deg);
+      }
+
+      &:hover {
+        color: #fffdf5;
+        transform: rotate(0deg) translateY(-2px) scale(1.04);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -2px 3px rgba(0, 0, 0, 0.22),
+          0 4px 5px rgba(50, 40, 20, 0.4),
+          0 9px 14px rgba(50, 40, 20, 0.26);
+      }
+
+      &.mode {
+        --tag: #6b7247;
+        --tag-light: #92996a;
+        --tag-dark: #464b2c;
+        --tag-tilt: -1.5deg;
+      }
+
+      &.theme {
+        --tag: #a4513c;
+        --tag-light: #c97a60;
+        --tag-dark: #6e3021;
+        --tag-tilt: 1.5deg;
+      }
+
+      &.season {
+        --tag: #3f6673;
+        --tag-light: #6a97a1;
+        --tag-dark: #26424c;
+        --tag-tilt: -1deg;
+      }
+    }
+  }
+
+  // ---------------- 航拍相片 ----------------
+  .card-image {
+    position: relative;
+    z-index: 2;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+
+  .photo-print {
+    position: relative;
+    padding: 5px;
+    background: linear-gradient(160deg, #fffdf6, #f4ecda);
+    box-shadow:
+      0 3px 6px rgba(50, 40, 20, 0.28),
+      0 12px 24px rgba(40, 30, 15, 0.26),
+      inset 0 0 0 1px rgba(120, 100, 60, 0.12);
+    transform: rotate(-0.8deg);
+    transition:
+      transform 450ms cubic-bezier(0.2, 0.7, 0.3, 1),
+      box-shadow 450ms ease;
+
+    // 相纸反光
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      z-index: 3;
+      background:
+        radial-gradient(
+          85% 55% at 10% -4%,
+          rgba(255, 255, 255, 0.32),
+          transparent 62%
+        ),
+        linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.2),
+          transparent 34%,
+          transparent 66%,
+          rgba(255, 255, 255, 0.1)
+        );
+      pointer-events: none;
+    }
+  }
+
+  .photo-window {
+    position: relative;
+    aspect-ratio: 16 / 9.2;
+    overflow: hidden;
+    background: #0e1420;
+    box-shadow: inset 0 0 0 1px rgba(60, 45, 25, 0.22);
+
+    :deep(img) {
+      transition: transform 650ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+  }
+
+  .image-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(
+        125% 92% at 50% 42%,
+        transparent 52%,
+        rgba(10, 8, 4, 0.24) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgba(12, 10, 6, 0.58) 0%,
+        rgba(12, 10, 6, 0.14) 34%,
+        transparent 58%
+      );
+    pointer-events: none;
+  }
+
+  // 四角图钉
+  .pin {
+    position: absolute;
+    z-index: 6;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 32% 27%,
+      #ffb3a4 0%,
+      #e2604e 38%,
+      #b43a2c 70%,
+      #7d241b 100%
+    );
+    box-shadow:
+      0 4px 2px -2px rgba(48, 18, 8, 0.55),
+      0 4px 7px rgba(30, 10, 5, 0.48),
+      0 1px 1px rgba(0, 0, 0, 0.35),
+      inset 0 2px 2px rgba(255, 255, 255, 0.62),
+      inset 0 -3px 4px rgba(60, 10, 5, 0.6),
+      inset 2px 0 3px rgba(255, 220, 210, 0.22);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    &.pin-tl {
+      top: -7px;
+      left: -7px;
+    }
+
+    &.pin-tr {
+      top: -7px;
+      right: -7px;
+    }
+
+    &.pin-bl {
+      bottom: -7px;
+      left: -7px;
+    }
+
+    &.pin-br {
+      right: -7px;
+      bottom: -7px;
+    }
+  }
+
+  // 黄铜罗盘
+  .compass {
+    position: absolute;
+    right: -8px;
+    bottom: -16px;
+    z-index: 7;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle at 80% 78%,
+        rgba(92, 66, 28, 0.2) 0 7%,
+        transparent 13%
+      ),
+      radial-gradient(
+        circle at 18% 66%,
+        rgba(92, 66, 28, 0.13) 0 5%,
+        transparent 10%
+      ),
+      repeating-conic-gradient(
+        from -2deg,
+        rgba(138, 109, 51, 0.4) 0 2deg,
+        rgba(255, 248, 230, 0.55) 2deg 4deg
+      ),
+      radial-gradient(circle at 35% 30%, #fffaf0, #f0e3c6 55%, #d8c39a 100%);
+    border: 3px solid #9a7a44;
+    box-shadow:
+      0 7px 14px rgba(40, 25, 5, 0.45),
+      0 2px 3px rgba(0, 0, 0, 0.35),
+      inset 0 2px 3px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 6px rgba(120, 90, 50, 0.4);
+    pointer-events: none;
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 30%,
+        #fffdf5,
+        #f3e8ce 60%,
+        #e4d3ae 100%
+      );
+      border: 1px solid rgba(138, 109, 51, 0.45);
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.9);
+    }
+
+    // 玻璃罩高光
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      z-index: 5;
+      border-radius: 50%;
+      background: radial-gradient(
+        60% 45% at 32% 22%,
+        rgba(255, 255, 255, 0.65),
+        transparent 62%
+      );
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .compass-letter {
+      position: absolute;
+      z-index: 3;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #6f5224;
+
+      &.n {
+        top: 3px;
+        left: 50%;
+        color: $survey-red;
+        transform: translateX(-50%);
+      }
+
+      &.e {
+        top: 50%;
+        right: 4px;
+        transform: translateY(-50%);
+      }
+
+      &.s {
+        bottom: 3px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      &.w {
+        top: 50%;
+        left: 4px;
+        transform: translateY(-50%);
+      }
+    }
+
+    .compass-needle {
+      position: absolute;
+      inset: 12px;
+      z-index: 2;
+      background: linear-gradient(180deg, #b04338 0 50%, #3d4a3c 50% 100%);
+      clip-path: polygon(50% 0, 64% 50%, 50% 100%, 36% 50%);
+      transform: rotate(var(--needle-angle));
+      transform-origin: 50% 50%;
+      transition: transform 180ms ease-out;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+    }
+
+    .compass-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 4;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f6e6bf, #8a6d33);
+      border: 1px solid #6d531f;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  // 勘察章
+  .survey-stamp {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 2px dashed rgba(138, 47, 36, 0.62);
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle at 22% 78%,
+        rgba(138, 47, 36, 0.07) 0 7%,
+        transparent 12%
+      ),
+      radial-gradient(
+        circle at 76% 24%,
+        rgba(138, 47, 36, 0.06) 0 6%,
+        transparent 11%
+      ),
+      radial-gradient(
+        circle,
+        rgba(248, 242, 226, 0.96),
+        rgba(240, 230, 208, 0.9) 74%,
+        rgba(240, 230, 208, 0.82)
+      );
+    color: #8a2f24;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.65),
+      0 0 1px rgba(138, 47, 36, 0.32);
+    box-shadow:
+      0 3px 8px rgba(40, 25, 5, 0.25),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    transform: rotate(9deg);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid rgba(138, 47, 36, 0.3);
+    }
+
+    span:first-child {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    span:last-child {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.9;
+    }
+  }
+
+  // 状态签：勘察章
+  .card-badges {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.7rem;
+    z-index: 4;
+    display: flex;
+    gap: 0.35rem;
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.15rem 0.42rem;
+      border-radius: 2px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
       line-height: 1.4;
-      color: #f1f5f9;
-      letter-spacing: -0.01em;
-      transition: all 0.3s ease;
+      color: #8a5f14;
+      background: rgba(248, 241, 224, 0.94);
+      border: 1.5px solid currentcolor;
+      box-shadow:
+        0 2px 5px rgba(40, 25, 5, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+      transform: rotate(-5deg);
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      &.featured {
+        color: #8a5f14;
+        border-width: 3px;
+        border-style: double;
+        padding: 0.06rem 0.36rem;
+      }
+
+      &.new {
+        color: #24576f;
+        transform: rotate(4deg);
+      }
+
+      &.hot {
+        color: #8a2f24;
+        transform: rotate(-3deg);
+      }
+    }
+  }
+
+  // 照片底部信息条：天数 + 地点
+  .photo-meta {
+    position: absolute;
+    left: 10px;
+    right: 70px;
+    bottom: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  // 行进时间：野外记录条
+  .card-duration {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 5px 3px 4px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 250, 233, 0.98) 0%,
+      rgba(247, 235, 205, 0.96) 100%
+    );
+    border: 1px solid rgba(110, 120, 90, 0.45);
+    border-radius: 1px;
+    color: #4b4833;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow:
+      0 2px 0 rgba(120, 100, 60, 0.22),
+      0 5px 9px rgba(0, 0, 0, 0.26);
+    transform: rotate(-1.5deg);
+
+    // 半透明胶带贴角
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 20px;
+      height: 8px;
+      margin-left: -10px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 252, 236, 0.78),
+        rgba(226, 208, 168, 0.66)
+      );
+      border: 1px solid rgba(150, 130, 90, 0.22);
+      box-shadow: 0 1px 2px rgba(50, 40, 20, 0.18);
+      transform: rotate(-4deg);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+      color: $survey-red;
+    }
+  }
+
+  // ---------------- 地点标注 ----------------
+  .card-location {
+    position: relative;
+    z-index: 3;
+    flex: 0 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 3px 6px 3px 5px;
+    background: linear-gradient(135deg, #fff8e8 0%, #f6e8c8 60%, #eedcb4 100%);
+    border: 1px solid rgba(110, 120, 90, 0.42);
+    color: #4b4833;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.35;
+    box-shadow:
+      0 2px 0 rgba(120, 100, 60, 0.2),
+      0 4px 8px rgba(50, 40, 20, 0.24);
+    transform: rotate(-0.6deg);
+
+    // 半透明胶带贴角
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: 12px;
+      width: 20px;
+      height: 8px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 252, 236, 0.78),
+        rgba(226, 208, 168, 0.66)
+      );
+      border: 1px solid rgba(150, 130, 90, 0.22);
+      box-shadow: 0 1px 2px rgba(50, 40, 20, 0.18);
+      transform: rotate(3deg);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 3px;
+      stroke-width: 2.2;
+      color: $survey-red;
+      flex-shrink: 0;
+    }
+
+    span {
+      min-width: 0;
       display: -webkit-box;
       -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
       overflow: hidden;
-      min-height: 2.625em;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+  }
+
+  // ---------------- 文字区 ----------------
+  .card-content {
+    position: relative;
+    z-index: 2;
+    padding: 18px 2px 0;
+
+    .card-title {
+      position: relative;
+      margin: 0 0 4px;
+      padding-left: 10px;
+      font-family: 'Noto Serif SC', 'Songti SC', STSong, Georgia, serif;
+      font-size: 1.24rem;
+      font-weight: 900;
+      line-height: 1.45;
+      letter-spacing: 0.01em;
+      color: #201d10;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      min-height: 2.9em;
+      transition: color 0.3s ease;
+
+      // 地图标注短竖线：只贴着第一行，不随两行高度拉长
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.22em;
+        width: 2.5px;
+        height: 1.05em;
+        background: rgba(173, 64, 52, 0.55);
+      }
     }
 
     .card-excerpt {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      margin: 0 0 0.75rem;
+      margin: 0 0 9px;
+      font-size: 1.06rem;
+      font-weight: 600;
       line-height: 1.6;
+      color: $ink-soft;
       display: -webkit-box;
       -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
       overflow: hidden;
-      min-height: 2.4em;
-    }
-
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
-      margin-bottom: 0.75rem;
-
-      .tag {
-        padding: 0.1875rem 0.5rem;
-        border-radius: 0.25rem;
-        font-size: 0.6875rem;
-        transition: all 0.3s ease;
-        border: 1px solid transparent;
-        font-weight: 500;
-
-        &.mode {
-          background: linear-gradient(
-            135deg,
-            rgba(59, 130, 246, 0.3),
-            rgba(37, 99, 235, 0.2)
-          );
-          border-color: rgba(59, 130, 246, 0.35);
-          color: #93c5fd;
-
-          &:hover {
-            background: linear-gradient(
-              135deg,
-              rgba(59, 130, 246, 0.5),
-              rgba(37, 99, 235, 0.35)
-            );
-            border-color: rgba(59, 130, 246, 0.5);
-          }
-        }
-
-        &.theme {
-          background: linear-gradient(
-            135deg,
-            rgba(139, 92, 246, 0.3),
-            rgba(124, 58, 237, 0.2)
-          );
-          border-color: rgba(139, 92, 246, 0.35);
-          color: #c4b5fd;
-
-          &:hover {
-            background: linear-gradient(
-              135deg,
-              rgba(139, 92, 246, 0.5),
-              rgba(124, 58, 237, 0.35)
-            );
-            border-color: rgba(139, 92, 246, 0.5);
-          }
-        }
-
-        &.season {
-          background: linear-gradient(
-            135deg,
-            rgba(34, 197, 94, 0.3),
-            rgba(22, 163, 74, 0.2)
-          );
-          border-color: rgba(34, 197, 94, 0.35);
-          color: #86efac;
-
-          &:hover {
-            background: linear-gradient(
-              135deg,
-              rgba(34, 197, 94, 0.5),
-              rgba(22, 163, 74, 0.35)
-            );
-            border-color: rgba(34, 197, 94, 0.5);
-          }
-        }
-      }
+      text-overflow: ellipsis;
+      min-height: 2.6em;
     }
 
     .card-footer {
       display: flex;
       align-items: center;
-      padding-top: 0.75rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 0.5rem;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(110, 120, 90, 0.32);
 
       .author-info {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 7px;
+        min-width: 0;
 
-        // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
         :deep(img) {
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
+          width: 34px;
+          height: 40px;
           object-fit: cover;
-          border: 2px solid rgba(255, 255, 255, 0.1);
-          transition: all 0.3s ease;
-
-          &:hover {
-            border-color: rgba(59, 130, 246, 0.5);
-            transform: scale(1.05);
-          }
+          border: 3px solid #fbf7ea;
+          border-radius: 1px;
+          outline: 1px solid rgba(110, 120, 90, 0.35);
+          box-shadow:
+            0 2px 4px rgba(50, 40, 20, 0.28),
+            0 1px 0 rgba(255, 255, 255, 0.8) inset;
+          transform: rotate(-2deg);
+          transition: transform 300ms ease;
         }
 
-        .author-details {
-          display: flex;
-          flex-direction: column;
-          gap: 0.0625rem;
-
-          .author-name {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #f1f5f9;
-          }
-
-          .author-badge {
-            font-size: 0.625rem;
-            color: #94a3b8;
-          }
+        &:hover :deep(img) {
+          transform: rotate(0deg) scale(1.06);
         }
+
+        .author-name {
+          min-width: 0;
+          overflow: hidden;
+          font-size: 1.06rem;
+          font-weight: 700;
+          color: #211e11;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .publish-date {
+        flex-shrink: 0;
+        padding: 4px 7px;
+        border: 2px solid rgba(125, 36, 27, 0.65);
+        border-radius: 1px;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(125, 36, 27, 0.06) 0 1px,
+            transparent 1px 3px
+          ),
+          rgba(125, 36, 27, 0.09);
+        box-shadow:
+          inset 0 0 0 1px rgba(125, 36, 27, 0.22),
+          0 2px 4px rgba(50, 40, 20, 0.12);
+        color: #7d241b;
+        text-shadow: 0 0 1px rgba(160, 58, 47, 0.35);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        transform: rotate(-3deg);
       }
     }
 
+    // 图例栏：数据（登机牌存根 · 阳光照射立体票面 · hover 扫光）
     .card-stats-row {
-      display: flex;
-      gap: 0.375rem;
-      padding: 0.5rem;
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 0.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: start;
+      gap: 6px;
+      margin: 12px 0 0;
+      background: transparent;
 
       .stat-item {
-        display: flex;
-        align-items: center;
-        gap: 0.1875rem;
-        font-size: 0.6875rem;
-        color: #94a3b8;
-        transition: all 0.3s ease;
-        flex: 1;
-        justify-content: center;
+        --pass: #1b4b72;
+        --pass-light: #3a72a0;
+        --pass-dark: #103456;
+        --tilt: -1.5deg;
 
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 88px;
+        box-sizing: border-box;
+        cursor: default;
+
+        // 票面 6 层：阳光斜照 + 色带光泽 + 航司色带 + 撕线 + 纸纹 + 暖白底
+        background-image:
+          linear-gradient(
+            118deg,
+            rgba(255, 250, 222, 0.62) 0%,
+            rgba(255, 242, 205, 0.16) 46%,
+            transparent 72%
+          ),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 60%),
+          linear-gradient(
+            160deg,
+            var(--pass-light) 0%,
+            var(--pass) 55%,
+            var(--pass-dark) 100%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(90, 70, 45, 0.5) 0 3px,
+            transparent 3px 6px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(120, 100, 70, 0.05) 0 1px,
+            transparent 1px 3px
+          ),
+          linear-gradient(165deg, #fffdf6, #eee2c8);
+        background-size:
+          100% 100%,
+          100% 30px,
+          100% 30px,
+          100% 1px,
+          100% 100%,
+          100% 100%;
+        background-position:
+          0 0,
+          0 0,
+          0 0,
+          0 30px,
+          0 0,
+          0 0;
+        background-repeat: no-repeat;
+
+        // 右侧撕线齿孔：mask 裁出半圆缺口，内容内缩远离边缘避免竖边
+        mask-image: radial-gradient(
+          circle 5px at 100% 50%,
+          transparent 3.8px,
+          #000 4.3px
+        );
+        mask-size: 100% 11px;
+        mask-repeat: repeat-y;
+        -webkit-mask-image: radial-gradient(
+          circle 5px at 100% 50%,
+          transparent 3.8px,
+          #000 4.3px
+        );
+        -webkit-mask-size: 100% 11px;
+        -webkit-mask-repeat: repeat-y;
+
+        // 立体厚度：双层投影 + 底部接触影
+        filter: drop-shadow(0 1px 1px rgba(50, 35, 20, 0.5))
+          drop-shadow(0 5px 8px rgba(50, 35, 20, 0.34));
+        transform: rotate(var(--tilt));
+        transform-origin: 50% 40%;
+        transition:
+          transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1),
+          filter 280ms ease;
+
+        // 图标：白色落在航司色带上，内高光 + 接触影
         svg {
-          width: 12px;
-          height: 12px;
-          stroke-width: 2;
+          position: absolute;
+          top: 5px;
+          left: 50%;
+          z-index: 3;
+          display: block;
+          width: 21px;
+          height: 21px;
+          stroke-width: 2.6;
+          color: #fffdf6;
+          filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+          transform: translateX(-50%);
+          transition: transform 300ms cubic-bezier(0.34, 1.5, 0.64, 1);
         }
 
-        &:hover {
-          color: #60a5fa;
-
-          svg {
-            stroke: #60a5fa;
-          }
+        // 数字：机打票号风格
+        span {
+          position: absolute;
+          top: 36px;
+          left: 50%;
+          z-index: 4;
+          display: block;
+          width: fit-content;
+          padding: 1px 4px;
+          border: 1px solid rgba(90, 70, 45, 0.3);
+          border-radius: 1px;
+          background: rgba(255, 253, 246, 0.75);
+          font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+          font-size: 1rem;
+          font-weight: 800;
+          line-height: 1.1;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: 0.02em;
+          color: var(--pass-dark);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.9),
+            0 1px 2px rgba(50, 35, 20, 0.18);
+          transform: translateX(-50%);
+          transition:
+            transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1),
+            box-shadow 260ms ease;
         }
 
         &.interactive {
           cursor: pointer;
-          padding: 0.1875rem 0.375rem;
-          border-radius: 0.25rem;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-          &:hover {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: rgba(59, 130, 246, 0.3);
-            color: #60a5fa;
-            transform: translateY(-1px);
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
-
-            svg {
-              stroke: #60a5fa;
-              transform: scale(1.1);
-            }
-          }
+        // hover：票根抬起回正 + 图标各自的小动作
+        &.interactive:hover {
+          transform: rotate(0deg) translateY(-4px) scale(1.04);
+          filter: drop-shadow(0 3px 3px rgba(50, 35, 20, 0.52))
+            drop-shadow(0 10px 14px rgba(50, 35, 20, 0.38));
 
           svg {
-            transition: all 0.3s ease;
+            transform: translateX(-50%) translateY(-1px) scale(1.12);
           }
 
+          // 票号随票面浮起，呼应抬升
           span {
-            font-weight: 500;
+            transform: translateX(-50%) translateY(-1px) scale(1.06);
           }
+        }
+
+        &.interactive:active {
+          transform: rotate(0deg) translateY(1px) scale(0.98);
+        }
+
+        // ---------------- 选中：珍珠白票头 + 立体渐变票身 ----------------
+        &.active {
+          // 5 层：斜向阳光 + 球面高光 + 珍珠白玻璃色带（icon 容器）+ 撕线 + 立体渐变票身
+          background-image:
+            linear-gradient(
+              118deg,
+              rgba(255, 255, 255, 0.5) 0%,
+              rgba(255, 255, 255, 0.1) 46%,
+              transparent 74%
+            ),
+            radial-gradient(
+              86% 58% at 50% 34px,
+              rgba(255, 255, 255, 0.3) 0%,
+              rgba(255, 255, 255, 0.08) 46%,
+              transparent 72%
+            ),
+            linear-gradient(160deg, #fff 0%, #f7fafe 50%, #e3ebf5 100%),
+            repeating-linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.62) 0 3px,
+              transparent 3px 6px
+            ),
+            linear-gradient(
+              168deg,
+              var(--pass-light) 0%,
+              var(--pass) 44%,
+              var(--pass-dark) 100%
+            );
+          background-size:
+            100% 100%,
+            100% 100%,
+            100% 30px,
+            100% 1px,
+            100% 100%;
+          background-position:
+            0 0,
+            0 0,
+            0 0,
+            0 30px,
+            0 0;
+
+          // 抽出姿态：卡槽厚影 + 航司色光晕
+          filter: drop-shadow(0 1px 1px rgba(20, 12, 6, 0.5))
+            drop-shadow(0 9px 1px #3d2814) drop-shadow(0 11px 1px #241608)
+            drop-shadow(0 16px 12px rgba(40, 25, 12, 0.55))
+            drop-shadow(0 0 8px var(--pass-light));
+          transform: rotate(0deg) translateY(-9px) scale(1.02);
+
+          // 图标落在珍珠白色带上：用航司色保持对比
+          svg {
+            color: var(--pass);
+            filter: drop-shadow(0 1px 1px rgba(20, 35, 55, 0.3));
+          }
+
+          // 数字：珍珠白凸起票号
+          span {
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            background: linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.97),
+              rgba(238, 245, 252, 0.9)
+            );
+            color: var(--pass-dark);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.95),
+              inset 0 -2px 3px rgba(30, 45, 65, 0.14),
+              0 2px 4px rgba(10, 20, 35, 0.35);
+          }
+
+          &:hover {
+            filter: drop-shadow(0 2px 1px rgba(20, 12, 6, 0.55))
+              drop-shadow(0 10px 1px #3d2814) drop-shadow(0 12px 1px #241608)
+              drop-shadow(0 18px 14px rgba(40, 25, 12, 0.6))
+              drop-shadow(0 0 10px var(--pass-light));
+            transform: rotate(0deg) translateY(-11px) scale(1.04);
+          }
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--pass);
+          outline-offset: 3px;
         }
       }
 
+      // 五张航司票根：深蓝 / 朱红 / 琥珀金 / 墨绿 / 紫罗兰
+      .stat-item:nth-child(1) {
+        --pass: #1b4b72;
+        --pass-light: #3a72a0;
+        --pass-dark: #103456;
+        --tilt: -1.5deg;
+      }
+
       .stat-item:nth-child(2) {
-        &.active {
-          background: rgba(236, 72, 153, 0.15);
-          border-color: rgba(236, 72, 153, 0.4);
-          color: #f472b6;
-          box-shadow: 0 0 12px rgba(236, 72, 153, 0.3);
+        --pass: #b23a2e;
+        --pass-light: #d05c48;
+        --pass-dark: #7d241b;
+        --tilt: 1deg;
 
-          svg {
-            stroke: #ec4899;
-            filter: drop-shadow(0 0 4px rgba(236, 72, 153, 0.5));
-          }
-
-          &:hover {
-            background: rgba(236, 72, 153, 0.25);
-            border-color: rgba(236, 72, 153, 0.6);
-            box-shadow: 0 0 16px rgba(236, 72, 153, 0.5);
-          }
+        // 点赞：图标点一下头
+        &.interactive:hover svg {
+          animation: iconNod 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
         }
       }
 
       .stat-item:nth-child(3) {
-        &.active {
-          background: rgba(239, 68, 68, 0.15);
-          border-color: rgba(239, 68, 68, 0.4);
-          color: #f87171;
-          box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+        --pass: #b8862b;
+        --pass-light: #dca948;
+        --pass-dark: #7d5a14;
+        --tilt: -1deg;
 
-          svg {
-            stroke: #ef4444;
-            filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.5));
-          }
-
-          &:hover {
-            background: rgba(239, 68, 68, 0.25);
-            border-color: rgba(239, 68, 68, 0.6);
-            box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
-          }
+        // 爱心：跳两下
+        &.interactive:hover svg {
+          animation: iconBeat 680ms ease-in-out;
         }
       }
 
       .stat-item:nth-child(4) {
-        &.active {
-          background: rgba(16, 185, 129, 0.15);
-          border-color: rgba(16, 185, 129, 0.4);
-          color: #34d399;
-          box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+        --pass: #2e6b52;
+        --pass-light: #4a9173;
+        --pass-dark: #194734;
+        --tilt: 1.5deg;
 
-          svg {
-            stroke: #10b981;
-            filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.5));
-          }
+        // 收藏：书签被风吹一下
+        &.interactive:hover svg {
+          animation: iconWave 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+      }
 
-          &:hover {
-            background: rgba(16, 185, 129, 0.25);
-            border-color: rgba(16, 185, 129, 0.6);
-            box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
-          }
+      .stat-item:nth-child(5) {
+        --pass: #6b4a8c;
+        --pass-light: #8d68ae;
+        --pass-dark: #472e64;
+        --tilt: -1deg;
+
+        // 分享：顺手往前一送
+        &.interactive:hover svg {
+          animation: iconSend 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
         }
       }
     }
+  }
+}
+
+@keyframes approvalStamp {
+  0% {
+    transform: rotate(-38deg) scale(2.1);
+    opacity: 0;
+  }
+
+  60% {
+    transform: rotate(-14deg) scale(0.92);
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(-20deg) scale(1);
+    opacity: 0.94;
+  }
+}
+
+// hover 微动效：每张票根上的图标各有一个符合语义的小动作
+@keyframes iconNod {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12) rotate(0deg);
+  }
+
+  32% {
+    transform: translateX(-50%) translateY(-3px) scale(1.2) rotate(-12deg);
+  }
+
+  64% {
+    transform: translateX(-50%) translateY(1px) scale(1.06) rotate(5deg);
+  }
+}
+
+@keyframes iconBeat {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12);
+  }
+
+  18% {
+    transform: translateX(-50%) translateY(-1px) scale(1.32);
+  }
+
+  36% {
+    transform: translateX(-50%) translateY(-1px) scale(1.04);
+  }
+
+  56% {
+    transform: translateX(-50%) translateY(-1px) scale(1.26);
+  }
+
+  78% {
+    transform: translateX(-50%) translateY(-1px) scale(1.1);
+  }
+}
+
+@keyframes iconWave {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12) rotate(0deg);
+  }
+
+  30% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12) rotate(10deg);
+  }
+
+  62% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12) rotate(-5deg);
+  }
+
+  82% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12) rotate(2deg);
+  }
+}
+
+@keyframes iconSend {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(-1px) scale(1.12);
+  }
+
+  38% {
+    transform: translateX(-26%) translateY(-4px) scale(1.18);
+  }
+
+  66% {
+    transform: translateX(-56%) translateY(-1px) scale(1.1);
   }
 }
 
@@ -531,5 +1406,35 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// active：轻微弹起
+@keyframes ticketPop {
+  0% {
+    transform: translateY(0) scale(0.98);
+  }
+
+  60% {
+    transform: translateY(-3px) scale(1.03);
+  }
+
+  100% {
+    transform: translateY(-2px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-card {
+    transform: none;
+
+    &,
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
   }
 }

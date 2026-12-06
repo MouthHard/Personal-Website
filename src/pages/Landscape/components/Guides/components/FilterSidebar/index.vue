@@ -1,10 +1,19 @@
 <template>
   <aside class="filter-sidebar">
     <div class="filter-header">
-      <h2 class="filter-title">
-        <FilterIcon class="filter-icon" :stroke-width="2" />
-        <span class="title-text">筛选</span>
-      </h2>
+      <span class="header-tape" aria-hidden="true"></span>
+      <div class="header-plate">
+        <span class="compass" aria-hidden="true">
+          <CompassRoseIcon />
+        </span>
+        <div class="header-copy">
+          <span class="header-eyebrow">TRAVEL FILTER</span>
+          <h2 class="filter-title">
+            <FilterIcon class="filter-icon" :stroke-width="2" />
+            <span class="title-text">行囊筛选</span>
+          </h2>
+        </div>
+      </div>
       <button
         v-if="activeFilterCount > 0"
         class="reset-btn"
@@ -17,262 +26,259 @@
     </div>
 
     <div class="filter-content">
-      <!-- 最佳季节 -->
-      <div class="filter-group" :class="{ active: activeCategory === 'season' }">
-        <button class="group-trigger" @click="toggleSection('season')">
-          <div class="group-info">
-            <span class="group-icon">{{ seasonIcon }}</span>
-            <span class="group-label">最佳季节</span>
-            <span v-if="selectedFilters.season.length" class="group-badge">{{ selectedFilters.season.length }}</span>
-          </div>
-          <ChevronDownIcon class="chevron" :class="{ expanded: expandedSections.includes('season') }" :stroke-width="2" />
-        </button>
-        <div v-show="expandedSections.includes('season')" class="group-options">
-          <div class="options-grid">
-            <button
-              v-for="season in seasonsWithCount"
-              :key="season.id"
-              :class="['option-card', { selected: selectedFilters.season.includes(season.id) }]"
-              @click="toggleFilter('season', season.id)"
-            >
-              <span class="card-icon">{{ season.icon }}</span>
-              <span class="card-label">{{ season.label }}</span>
-              <span v-if="season.count > 0" class="card-count">{{ season.count }}</span>
-            </button>
-          </div>
+      <div
+        v-for="(group, groupIndex) in groups"
+        :key="group.id"
+        class="filter-group"
+        :class="{
+          active: activeCategory === group.id,
+          open: expandedSections.includes(group.id),
+        }"
+        :style="{
+          '--accent-rgb': group.accent,
+          '--accent-deep-rgb': group.deep,
+        }"
+      >
+        <div class="group-head">
+          <VisaClipIcon />
+          <button
+            class="group-trigger"
+            :aria-expanded="expandedSections.includes(group.id)"
+            @click="toggleSection(group.id)"
+          >
+            <span class="visa-page">
+              <span class="visa-watermark" aria-hidden="true">
+                <i class="ripple-ring"></i>
+                <i class="ripple-ring"></i>
+                <i class="ripple-ring"></i>
+                <i class="ripple-ring"></i>
+                <i class="ripple-ring"></i>
+              </span>
+              <span class="visa-sweep" aria-hidden="true"></span>
+              <span class="visa-gutter" aria-hidden="true">
+                <span class="gutter-hole"></span>
+                <span class="gutter-hole"></span>
+              </span>
+              <span class="visa-seal" aria-hidden="true">
+                <span class="seal-outer">
+                  <span class="group-icon">
+                    <component :is="groupIconMap[group.id]" />
+                  </span>
+                </span>
+              </span>
+              <span class="visa-info">
+                <span class="group-text">
+                  <span class="group-label">{{ group.label }}</span>
+                  <span class="group-caption">{{ group.caption }}</span>
+                </span>
+              </span>
+              <!-- 收起组的已选票根：跨组选择不丢，且收起后仍可见 -->
+              <span
+                v-if="
+                  !expandedSections.includes(group.id) &&
+                  selectedLabelsOf(group.id).length
+                "
+                class="group-stubs"
+              >
+                <span
+                  v-for="label in selectedLabelsOf(group.id).slice(0, 4)"
+                  :key="label"
+                  class="stub-chip"
+                >
+                  {{ label }}
+                </span>
+                <span
+                  v-if="selectedLabelsOf(group.id).length > 4"
+                  class="stub-more"
+                >
+                  +{{ selectedLabelsOf(group.id).length - 4 }}
+                </span>
+              </span>
+              <span class="chevron-plate">
+                <SectionChevronIcon
+                  :expanded="expandedSections.includes(group.id)"
+                />
+              </span>
+            </span>
+          </button>
         </div>
-      </div>
 
-      <!-- 旅行方式 -->
-      <div class="filter-group" :class="{ active: activeCategory === 'travelMode' }">
-        <button class="group-trigger" @click="toggleSection('travelMode')">
-          <div class="group-info">
-            <span class="group-icon">🚗</span>
-            <span class="group-label">旅行方式</span>
-            <span v-if="selectedFilters.travelMode.length" class="group-badge">{{ selectedFilters.travelMode.length }}</span>
-          </div>
-          <ChevronDownIcon class="chevron" :class="{ expanded: expandedSections.includes('travelMode') }" :stroke-width="2" />
-        </button>
-        <div v-show="expandedSections.includes('travelMode')" class="group-options">
-          <div class="options-grid">
-            <button
-              v-for="mode in travelModesWithCount"
-              :key="mode.id"
-              :class="['option-card', { selected: selectedFilters.travelMode.includes(mode.id) }]"
-              @click="toggleFilter('travelMode', mode.id)"
-            >
-              <span class="card-icon">{{ mode.icon }}</span>
-              <span class="card-label">{{ mode.label }}</span>
-              <span v-if="mode.count > 0" class="card-count">{{ mode.count }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 风景主题 -->
-      <div class="filter-group" :class="{ active: activeCategory === 'sceneryTheme' }">
-        <button class="group-trigger" @click="toggleSection('sceneryTheme')">
-          <div class="group-info">
-            <span class="group-icon">🏞️</span>
-            <span class="group-label">风景主题</span>
-            <span v-if="selectedFilters.sceneryTheme.length" class="group-badge">{{ selectedFilters.sceneryTheme.length }}</span>
-          </div>
-          <ChevronDownIcon class="chevron" :class="{ expanded: expandedSections.includes('sceneryTheme') }" :stroke-width="2" />
-        </button>
-        <div v-show="expandedSections.includes('sceneryTheme')" class="group-options">
-          <!-- 自然风光 -->
-          <div class="options-section">
-            <h3 class="section-title">自然风光</h3>
+        <Transition name="unfold">
+          <div v-if="expandedSections.includes(group.id)" class="group-options">
+            <span class="options-head" aria-hidden="true">
+              <span>精选选项 · 可多选</span>
+              <span class="head-line"></span>
+              <span>{{ String(groupIndex + 1).padStart(2, '0') }} / 05</span>
+            </span>
             <div class="options-grid">
               <button
-                v-for="theme in naturalSceneryWithCount"
-                :key="theme.id"
-                :class="['option-card', { selected: selectedFilters.sceneryTheme.includes(theme.id) }]"
-                @click="toggleFilter('sceneryTheme', theme.id)"
+                v-for="(item, index) in group.items"
+                :key="item.id"
+                :style="{ '--i': index }"
+                :class="[
+                  'option-card',
+                  {
+                    selected: selectedOf(group.id).includes(item.id),
+                    'is-out':
+                      item.count === 0 &&
+                      !selectedOf(group.id).includes(item.id),
+                  },
+                ]"
+                :disabled="
+                  item.count === 0 && !selectedOf(group.id).includes(item.id)
+                "
+                :aria-pressed="selectedOf(group.id).includes(item.id)"
+                :title="
+                  item.count === 0 && !selectedOf(group.id).includes(item.id)
+                    ? '与当前已选条件无交集'
+                    : undefined
+                "
+                @click="toggleFilter(group.id, item.id)"
               >
-                <span class="card-icon">{{ theme.icon }}</span>
-                <span class="card-label">{{ theme.label }}</span>
-                <span v-if="theme.count > 0" class="card-count">{{ theme.count }}</span>
+                <span class="ticket-num" aria-hidden="true">
+                  {{ String(index + 1).padStart(2, '0') }}
+                </span>
+                <span class="ticket-label">{{ item.label }}</span>
+                <span v-if="item.count > 0" class="ticket-count">
+                  {{ item.count }}
+                </span>
+                <span class="ticket-stamp" aria-hidden="true">✓</span>
               </button>
             </div>
           </div>
-          <!-- 气象景观 -->
-          <div class="options-section">
-            <h3 class="section-title">气象景观</h3>
-            <div class="options-grid">
-              <button
-                v-for="theme in weatherSceneryWithCount"
-                :key="theme.id"
-                :class="['option-card', { selected: selectedFilters.sceneryTheme.includes(theme.id) }]"
-                @click="toggleFilter('sceneryTheme', theme.id)"
-              >
-                <span class="card-icon">{{ theme.icon }}</span>
-                <span class="card-label">{{ theme.label }}</span>
-                <span v-if="theme.count > 0" class="card-count">{{ theme.count }}</span>
-              </button>
-            </div>
-          </div>
-          <!-- 季节景观 -->
-          <div class="options-section">
-            <h3 class="section-title">季节景观</h3>
-            <div class="options-grid">
-              <button
-                v-for="theme in seasonalSceneryWithCount"
-                :key="theme.id"
-                :class="['option-card', { selected: selectedFilters.sceneryTheme.includes(theme.id) }]"
-                @click="toggleFilter('sceneryTheme', theme.id)"
-              >
-                <span class="card-icon">{{ theme.icon }}</span>
-                <span class="card-label">{{ theme.label }}</span>
-                <span v-if="theme.count > 0" class="card-count">{{ theme.count }}</span>
-              </button>
-            </div>
-          </div>
-          <!-- 人文景观 -->
-          <div class="options-section">
-            <h3 class="section-title">人文景观</h3>
-            <div class="options-grid">
-              <button
-                v-for="theme in culturalSceneryWithCount"
-                :key="theme.id"
-                :class="['option-card', { selected: selectedFilters.sceneryTheme.includes(theme.id) }]"
-                @click="toggleFilter('sceneryTheme', theme.id)"
-              >
-                <span class="card-icon">{{ theme.icon }}</span>
-                <span class="card-label">{{ theme.label }}</span>
-                <span v-if="theme.count > 0" class="card-count">{{ theme.count }}</span>
-              </button>
-            </div>
-          </div>
-          <!-- 生态摄�?-->
-          <div class="options-section">
-            <h3 class="section-title">生态摄影</h3>
-            <div class="options-grid">
-              <button
-                v-for="theme in wildlifeSceneryWithCount"
-                :key="theme.id"
-                :class="['option-card', { selected: selectedFilters.sceneryTheme.includes(theme.id) }]"
-                @click="toggleFilter('sceneryTheme', theme.id)"
-              >
-                <span class="card-icon">{{ theme.icon }}</span>
-                <span class="card-label">{{ theme.label }}</span>
-                <span v-if="theme.count > 0" class="card-count">{{ theme.count }}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 地理位置 -->
-      <div class="filter-group" :class="{ active: activeCategory === 'location' }">
-        <button class="group-trigger" @click="toggleSection('location')">
-          <div class="group-info">
-            <span class="group-icon">📍</span>
-            <span class="group-label">地理位置</span>
-            <span v-if="selectedFilters.location.length" class="group-badge">{{ selectedFilters.location.length }}</span>
-          </div>
-          <ChevronDownIcon class="chevron" :class="{ expanded: expandedSections.includes('location') }" :stroke-width="2" />
-        </button>
-        <div v-show="expandedSections.includes('location')" class="group-options">
-          <div class="options-list">
-            <button
-              v-for="loc in locationsWithCount"
-              :key="loc.id"
-              :class="['option-item', { selected: selectedFilters.location.includes(loc.id) }]"
-              @click="toggleFilter('location', loc.id)"
-            >
-              <span class="item-dot"></span>
-              <span class="item-label">{{ loc.label }}</span>
-              <span v-if="loc.count > 0" class="item-count">{{ loc.count }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 天数范围 -->
-      <div class="filter-group" :class="{ active: activeCategory === 'duration' }">
-        <button class="group-trigger" @click="toggleSection('duration')">
-          <div class="group-info">
-            <span class="group-icon">⏱️</span>
-            <span class="group-label">行程天数</span>
-            <span v-if="selectedFilters.duration.length" class="group-badge">{{ selectedFilters.duration.length }}</span>
-          </div>
-          <ChevronDownIcon class="chevron" :class="{ expanded: expandedSections.includes('duration') }" :stroke-width="2" />
-        </button>
-        <div v-show="expandedSections.includes('duration')" class="group-options">
-          <div class="options-list">
-            <button
-              v-for="dur in durationWithCount"
-              :key="dur.id"
-              :class="['option-item', { selected: selectedFilters.duration.includes(dur.id) }]"
-              @click="toggleFilter('duration', dur.id)"
-            >
-              <span class="item-dot"></span>
-              <span class="item-label">{{ dur.label }}</span>
-              <span v-if="dur.count > 0" class="item-count">{{ dur.count }}</span>
-            </button>
-          </div>
-        </div>
+        </Transition>
       </div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import FilterIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/FilterIcon.vue';
-import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
-import ChevronDownIcon from '@/pages/Landscape/icons/common/ChevronDownIcon.vue';
+  import { computed } from 'vue';
+  import type { Component } from 'vue';
+  import FilterIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/FilterIcon.vue';
+  import CompassRoseIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/CompassRoseIcon.vue';
+  import VisaClipIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/VisaClipIcon.vue';
+  import SectionChevronIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/SectionChevronIcon.vue';
+  import GroupLocationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupLocationIcon.vue';
+  import GroupTravelModeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupTravelModeIcon.vue';
+  import GroupSceneryThemeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSceneryThemeIcon.vue';
+  import GroupDurationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupDurationIcon.vue';
+  import GroupSeasonIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSeasonIcon.vue';
+  import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
 
-interface FilterItem {
-  id: string;
-  icon?: string;
-  label: string;
-  count: number;
-}
-
-interface Props {
-  travelModesWithCount: FilterItem[];
-  naturalSceneryWithCount: FilterItem[];
-  weatherSceneryWithCount: FilterItem[];
-  seasonalSceneryWithCount: FilterItem[];
-  culturalSceneryWithCount: FilterItem[];
-  wildlifeSceneryWithCount: FilterItem[];
-  locationsWithCount: FilterItem[];
-  seasonsWithCount: FilterItem[];
-  durationWithCount: FilterItem[];
-  selectedFilters: {
-    travelMode: string[];
-    sceneryTheme: string[];
-    location: string[];
-    season: string[];
-    duration: string[];
+  // 一级分组徽章图标：按 group.id 取用
+  const groupIconMap: Record<string, Component> = {
+    location: GroupLocationIcon,
+    travelMode: GroupTravelModeIcon,
+    sceneryTheme: GroupSceneryThemeIcon,
+    duration: GroupDurationIcon,
+    season: GroupSeasonIcon,
   };
-  activeFilterCount: number;
-  activeCategory: string;
-  expandedSections: string[];
-}
 
-defineProps<Props>();
+  interface FilterItem {
+    id: string;
+    icon?: string;
+    label: string;
+    count: number;
+  }
 
-const seasonIcon = '🌸';
+  interface Props {
+    travelModesWithCount: FilterItem[];
+    sceneryThemesWithCount: FilterItem[];
+    locationsWithCount: FilterItem[];
+    seasonsWithCount: FilterItem[];
+    durationWithCount: FilterItem[];
+    selectedFilters: {
+      travelMode: string[];
+      sceneryTheme: string[];
+      location: string[];
+      season: string[];
+      duration: string[];
+    };
+    activeFilterCount: number;
+    activeCategory: string;
+    expandedSections: string[];
+  }
 
-const emit = defineEmits<{
-  (e: 'toggleSection', section: string): void;
-  (e: 'toggleFilter', category: string, value: string): void;
-  (e: 'clearAllFilters'): void;
-}>();
+  const props = defineProps<Props>();
 
-const toggleSection = (section: string) => {
-  emit('toggleSection', section);
-};
+  // 一级统一为护照签证页造型；accent 为主色、deep 为同色系深色，均为 RGB 三元组
+  const groups = computed(() => [
+    {
+      id: 'location',
+      label: '目的地',
+      caption: 'WHERE TO GO',
+      accent: '96, 205, 190',
+      deep: '18, 92, 84',
+      items: props.locationsWithCount,
+    },
+    {
+      id: 'travelMode',
+      label: '出行方式',
+      caption: 'HOW TO MOVE',
+      accent: '240, 194, 127',
+      deep: '124, 79, 24',
+      items: props.travelModesWithCount,
+    },
+    {
+      id: 'sceneryTheme',
+      label: '风景题材',
+      caption: 'WHAT TO SEE',
+      accent: '129, 178, 240',
+      deep: '32, 76, 138',
+      items: props.sceneryThemesWithCount,
+    },
+    {
+      id: 'duration',
+      label: '行程天数',
+      caption: 'HOW LONG',
+      accent: '180, 150, 240',
+      deep: '86, 58, 140',
+      items: props.durationWithCount,
+    },
+    {
+      id: 'season',
+      label: '最佳季节',
+      caption: 'BEST SEASON',
+      accent: '244, 152, 170',
+      deep: '140, 56, 80',
+      items: props.seasonsWithCount,
+    },
+  ]);
 
-const toggleFilter = (category: string, value: string) => {
-  emit('toggleFilter', category, value);
-};
+  const selectedOf = (id: string) =>
+    props.selectedFilters[id as keyof Props['selectedFilters']];
 
-const clearAllFilters = () => {
-  emit('clearAllFilters');
-};
+  // 该组已选项的 label 列表，供收起态票根 chips 使用
+  const selectedLabelsOf = (id: string) => {
+    const ids = selectedOf(id);
+    if (!ids?.length) return [];
+    const group = groups.value.find((g) => g.id === id);
+    if (!group) return [];
+    return group.items
+      .filter((item) => ids.includes(item.id))
+      .map((item) => item.label);
+  };
+
+  const emit = defineEmits<{
+    (e: 'toggleSection', section: string): void;
+    (e: 'toggleFilter', category: string, value: string): void;
+    (e: 'clearAllFilters'): void;
+  }>();
+
+  const toggleSection = (section: string) => {
+    emit('toggleSection', section);
+  };
+
+  const toggleFilter = (category: string, value: string) => {
+    emit('toggleFilter', category, value);
+  };
+
+  const clearAllFilters = () => {
+    emit('clearAllFilters');
+  };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

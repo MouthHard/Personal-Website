@@ -31,7 +31,10 @@
           <p class="detail-section-text">{{ selectedLocation.reason }}</p>
         </section>
 
-        <section v-if="selectedLocation.foods.length > 0" class="detail-section">
+        <section
+          v-if="selectedLocation.foods.length > 0"
+          class="detail-section"
+        >
           <h3 class="detail-section-title">
             <PlateIcon class="section-icon" />
             <span>招牌美食</span>
@@ -50,13 +53,18 @@
                   class="food-thumb"
                   loading="lazy"
                 />
-                <div v-if="getCheckinStatus(foodId) === 'eaten'" class="eaten-mark">
+                <div
+                  v-if="getCheckinStatus(foodId) === 'eaten'"
+                  class="eaten-mark"
+                >
                   <UtensilsIcon :size="12" filled />
                 </div>
               </div>
               <div class="food-info">
                 <span class="food-name">{{ getFoodName(foodId) }}</span>
-                <span v-if="getFoodPrice(foodId)" class="food-price">¥{{ getFoodPrice(foodId) }}</span>
+                <span v-if="getFoodPrice(foodId)" class="food-price">
+                  ¥{{ getFoodPrice(foodId) }}
+                </span>
               </div>
             </div>
           </div>
@@ -122,8 +130,7 @@
   const getFoodImage = (foodId: string) =>
     foodMap.value.get(foodId)?.image || '';
 
-  const getFoodPrice = (foodId: string) =>
-    foodMap.value.get(foodId)?.price;
+  const getFoodPrice = (foodId: string) => foodMap.value.get(foodId)?.price;
 
   const {
     detailVisible,
@@ -134,9 +141,18 @@
     toggleDetailThumbsUp,
   } = useFoodDetail();
 
-  const detailThumbsUp = computed(() => detailFood.value ? isThumbsUp(detailFood.value) : false);
+  const detailThumbsUp = computed(() =>
+    detailFood.value ? isThumbsUp(detailFood.value) : false,
+  );
 
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const { getCheckinStatus } = useCheckin();
 
@@ -155,4 +171,6 @@
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

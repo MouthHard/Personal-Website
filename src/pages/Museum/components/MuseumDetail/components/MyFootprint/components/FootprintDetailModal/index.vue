@@ -19,7 +19,12 @@
               <span class="plaque-title">{{ title }}</span>
             </div>
             <span class="header-line right"></span>
-            <button class="fp-close-btn" type="button" aria-label="关闭" @click="handleClose">
+            <button
+              class="fp-close-btn"
+              type="button"
+              aria-label="关闭"
+              @click="handleClose"
+            >
               <span class="close-gloss"></span>
               <CloseIcon />
             </button>
@@ -64,7 +69,11 @@
               </div>
 
               <div v-if="metaRows && metaRows.length" class="fp-meta-grid">
-                <div v-for="row in metaRows" :key="row.label" class="fp-meta-item">
+                <div
+                  v-for="row in metaRows"
+                  :key="row.label"
+                  class="fp-meta-item"
+                >
                   <span class="meta-label">{{ row.label }}</span>
                   <span class="meta-value">{{ row.value }}</span>
                 </div>
@@ -78,7 +87,10 @@
                 <p class="fp-desc-text">{{ description }}</p>
               </div>
 
-              <div v-if="highlights && highlights.length" class="fp-highlights-section">
+              <div
+                v-if="highlights && highlights.length"
+                class="fp-highlights-section"
+              >
                 <h4 class="fp-section-title">
                   <span class="title-bar"></span>
                   亮点
@@ -97,7 +109,9 @@
                   :key="tag"
                   class="fp-tag"
                   :class="`tag-color-${(i % 6) + 1}`"
-                >{{ tag }}</span>
+                >
+                  {{ tag }}
+                </span>
               </div>
             </div>
           </div>
@@ -127,7 +141,14 @@
 
 <script setup lang="ts">
   import { ref, computed, type Component } from 'vue';
-  import { CloseIcon, MuseumBuildingIcon, VaseIcon, ImageIcon, PaletteIcon, LeafIcon } from '@/pages/Museum/icons/common';
+  import {
+    CloseIcon,
+    MuseumBuildingIcon,
+    VaseIcon,
+    ImageIcon,
+    PaletteIcon,
+    LeafIcon,
+  } from '@/pages/Museum/icons/common';
 
   interface MetaRow {
     label: string;
@@ -183,4 +204,6 @@
   const handleClose = () => emit('close');
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

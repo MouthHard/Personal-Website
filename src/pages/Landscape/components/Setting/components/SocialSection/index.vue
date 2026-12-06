@@ -95,17 +95,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import CustomSwitch from '../../common/CustomSwitch.vue'
-import FacebookIcon from '@/pages/Landscape/icons/components/setting/SocialSection/FacebookIcon.vue'
-import WeiboIcon from '@/pages/Landscape/icons/common/WeiboIcon.vue'
-import WechatIcon from '@/pages/Landscape/icons/common/WechatIcon.vue'
-import InstagramFilledIcon from '@/pages/Landscape/icons/common/InstagramFilledIcon.vue'
-import TwitterIcon from '@/pages/Landscape/icons/common/TwitterIcon.vue'
-import UploadShareIcon from '@/pages/Landscape/icons/components/setting/SocialSection/UploadShareIcon.vue'
+  import { ref } from 'vue';
+  import CustomSwitch from '../../common/CustomSwitch.vue';
+  import FacebookIcon from '@/pages/Landscape/icons/components/setting/SocialSection/FacebookIcon.vue';
+  import WeiboIcon from '@/pages/Landscape/icons/common/WeiboIcon.vue';
+  import WechatIcon from '@/pages/Landscape/icons/common/WechatIcon.vue';
+  import InstagramFilledIcon from '@/pages/Landscape/icons/common/InstagramFilledIcon.vue';
+  import TwitterIcon from '@/pages/Landscape/icons/common/TwitterIcon.vue';
+  import UploadShareIcon from '@/pages/Landscape/icons/components/setting/SocialSection/UploadShareIcon.vue';
 
-const weiboAutoShare = ref(false)
-const twitterAutoShare = ref(false)
+  const weiboAutoShare = ref(false);
+  const twitterAutoShare = ref(false);
 </script>
 
-<style lang="scss" src="./index.scss"></style>
+<style lang="scss">
+  // 全局例外（R2）：本组件与其他 8 个 Setting section 共用 .section-content /
+  // .setting-card / .card-body 等同名类，且各文件这套公共定义互不相同（实测 136 条规则
+  // 组合里 0 条在 8 个文件中一致）。改为 scoped 会让 9 个 tab 呈现 4 种卡片规格，
+  // 视觉从统一退化为混乱。需先统一设计再迁移，见 docs/style-conventions.md R2。
+  @use './index.scss';
+</style>

@@ -26,7 +26,6 @@
 <script setup lang="ts">
   import { onMounted } from 'vue';
   import { useHistoryStore } from '@/stores/history';
-  import './index.scss';
 
   const historyStore = useHistoryStore();
   onMounted(() => historyStore.ensureLoaded());
@@ -51,11 +50,16 @@
     if (categoryId === 'all') {
       return historyStore.historicalEvents.length;
     }
-    return historyStore.historicalEvents.filter((event) => event.category === categoryId)
-      .length;
+    return historyStore.historicalEvents.filter(
+      (event) => event.category === categoryId,
+    ).length;
   };
 
   const switchCategory = (categoryId: string) => {
     emit('switch-category', categoryId);
   };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

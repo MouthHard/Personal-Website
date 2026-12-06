@@ -2,7 +2,9 @@
   <section class="activities-section">
     <div class="section-header">
       <h2 class="section-title">活动预告</h2>
-      <button class="more-button" @click="emit('update:activeTab', 'creative')">更多</button>
+      <button class="more-button" @click="emit('update:activeTab', 'creative')">
+        更多
+      </button>
     </div>
     <div v-if="homeActivities.length === 0" class="empty-state">
       <div class="empty-icon">
@@ -42,7 +44,9 @@
             </div>
             <div class="info-item location-item">
               <span class="info-icon"><LocationIcon /></span>
-              <span class="info-text">{{ activity.location || props.museum.name }}</span>
+              <span class="info-text">
+                {{ activity.location || props.museum.name }}
+              </span>
             </div>
           </div>
 
@@ -75,7 +79,10 @@
               </button>
             </div>
             <div class="action-group">
-              <button class="detail-link" @click.stop="emit('update:activeTab', 'creative')">
+              <button
+                class="detail-link"
+                @click.stop="emit('update:activeTab', 'creative')"
+              >
                 查看详情
                 <span class="link-arrow">›</span>
               </button>
@@ -136,14 +143,17 @@
   const emit = defineEmits<{ 'update:activeTab': [tab: string] }>();
   const store = useMuseumDataStore();
 
-
   const getStatusText = (status: 'upcoming' | 'ongoing' | 'ended') => {
     const texts = { upcoming: '未开始', ongoing: '进行中', ended: '已结束' };
     return texts[status];
   };
 
   const getActionText = (status: 'upcoming' | 'ongoing' | 'ended') => {
-    const texts = { upcoming: '预约活动', ongoing: '参加活动', ended: '已结束' };
+    const texts = {
+      upcoming: '预约活动',
+      ongoing: '参加活动',
+      ended: '已结束',
+    };
     return texts[status];
   };
 
@@ -173,8 +183,10 @@
   const isLiked = (activity: HomeActivity) => prefsIsLiked(activity.id);
   const isFavored = (activity: HomeActivity) => prefsIsFavored(activity.id);
 
-  const handleLikeClick = (activity: HomeActivity) => prefsToggleLike(activity.id, activity.title);
-  const handleFavoriteClick = (activity: HomeActivity) => prefsToggleFavorite(activity.id, activity.title);
+  const handleLikeClick = (activity: HomeActivity) =>
+    prefsToggleLike(activity.id, activity.title);
+  const handleFavoriteClick = (activity: HomeActivity) =>
+    prefsToggleFavorite(activity.id, activity.title);
 
   const handleShare = (activity: HomeActivity) => {
     shareTitle.value = activity.title;
@@ -186,10 +198,9 @@
   const shareTitle = ref('');
   const shareDescription = ref('');
 
-  const reserveActivity = (_activity: HomeActivity) => {
-
-  };
-
+  const reserveActivity = (_activity: HomeActivity) => {};
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

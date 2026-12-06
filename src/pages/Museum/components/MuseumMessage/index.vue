@@ -105,8 +105,6 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
-  import './index.scss';
-  import './responsive.scss';
 
   type MessageType = 'success' | 'info' | 'error' | 'warning';
 
@@ -181,3 +179,8 @@
     dismiss,
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

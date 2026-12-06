@@ -11,7 +11,12 @@
       >
         <span class="tab-glitch"></span>
         <span class="sub-tab-icon-housing">
-          <component :is="iconMap[tab.id]" width="22" height="22" class="sub-tab-icon" />
+          <component
+            :is="iconMap[tab.id]"
+            width="22"
+            height="22"
+            class="sub-tab-icon"
+          />
         </span>
         <span class="sub-tab-text">{{ tab.name }}</span>
 
@@ -77,24 +82,36 @@
 
   const activeComponent = computed<any>(() => {
     switch (activeSubTab.value) {
-      case 'craft': return CraftWorkshops;
-      case 'performance': return Performances;
-      case 'outdoor': return OutdoorAdventure;
-      case 'festival': return Festivals;
-      case 'wellness': return WellnessRetreat;
-      default: return CraftWorkshops;
+      case 'craft':
+        return CraftWorkshops;
+      case 'performance':
+        return Performances;
+      case 'outdoor':
+        return OutdoorAdventure;
+      case 'festival':
+        return Festivals;
+      case 'wellness':
+        return WellnessRetreat;
+      default:
+        return CraftWorkshops;
     }
   });
 
   const activeProps = computed<Record<string, any>>(() => {
     const pid = props.provinceId;
     switch (activeSubTab.value) {
-      case 'craft': return { items: craftWorkshops.value || [], provinceId: pid };
-      case 'performance': return { items: performances.value || [], provinceId: pid };
-      case 'outdoor': return { items: outdoorAdventure.value || [], provinceId: pid };
-      case 'festival': return { festivals: festivals.value || [], provinceId: pid };
-      case 'wellness': return { items: wellnessRetreat.value || [], provinceId: pid };
-      default: return {};
+      case 'craft':
+        return { items: craftWorkshops.value || [], provinceId: pid };
+      case 'performance':
+        return { items: performances.value || [], provinceId: pid };
+      case 'outdoor':
+        return { items: outdoorAdventure.value || [], provinceId: pid };
+      case 'festival':
+        return { festivals: festivals.value || [], provinceId: pid };
+      case 'wellness':
+        return { items: wellnessRetreat.value || [], provinceId: pid };
+      default:
+        return {};
     }
   });
 
@@ -107,11 +124,14 @@
         const nextOutdoor = (data as any).outdoorAdventure || [];
         const nextFest = (data as any).festivals || [];
         const nextWellness = (data as any).wellnessRetreat || [];
-        if (craftWorkshops.value !== nextCraft) craftWorkshops.value = nextCraft;
+        if (craftWorkshops.value !== nextCraft)
+          craftWorkshops.value = nextCraft;
         if (performances.value !== nextPerf) performances.value = nextPerf;
-        if (outdoorAdventure.value !== nextOutdoor) outdoorAdventure.value = nextOutdoor;
+        if (outdoorAdventure.value !== nextOutdoor)
+          outdoorAdventure.value = nextOutdoor;
         if (festivals.value !== nextFest) festivals.value = nextFest;
-        if (wellnessRetreat.value !== nextWellness) wellnessRetreat.value = nextWellness;
+        if (wellnessRetreat.value !== nextWellness)
+          wellnessRetreat.value = nextWellness;
       }
     } catch (error) {
       console.error('Failed to load scenery data:', error);
@@ -127,4 +147,6 @@
   );
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

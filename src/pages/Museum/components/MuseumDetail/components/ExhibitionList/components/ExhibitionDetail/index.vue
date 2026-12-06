@@ -3,7 +3,11 @@
     <!-- Header：左封面图 + 右信息区 -->
     <div class="detail-header">
       <div class="header-cover">
-        <img loading="lazy" :src="selectedExhibition.image" :alt="selectedExhibition.title" />
+        <img
+          loading="lazy"
+          :src="selectedExhibition.image"
+          :alt="selectedExhibition.title"
+        />
         <div
           v-if="selectedExhibition.status"
           class="status-badge"
@@ -28,26 +32,41 @@
           <button
             class="action-btn follow-btn"
             :class="{ active: isFollowed(selectedExhibition.id) }"
-            @click="toggleFollow(selectedExhibition.id, selectedExhibition.title)"
+            @click="
+              toggleFollow(selectedExhibition.id, selectedExhibition.title)
+            "
           >
             <component
-              :is="isFollowed(selectedExhibition.id) ? BellFilledIcon : BellIcon"
+              :is="
+                isFollowed(selectedExhibition.id) ? BellFilledIcon : BellIcon
+              "
               class="btn-icon"
             />
-            <span>{{ isFollowed(selectedExhibition.id) ? '已关注' : '关注' }}</span>
+            <span>
+              {{ isFollowed(selectedExhibition.id) ? '已关注' : '关注' }}
+            </span>
           </button>
           <button
             class="action-btn favorite-btn"
             :class="{ active: isFavorited(selectedExhibition.id) }"
-            @click="toggleFavorite(selectedExhibition.id, selectedExhibition.title)"
+            @click="
+              toggleFavorite(selectedExhibition.id, selectedExhibition.title)
+            "
           >
             <component
-              :is="isFavorited(selectedExhibition.id) ? StarFilledIcon : StarIcon"
+              :is="
+                isFavorited(selectedExhibition.id) ? StarFilledIcon : StarIcon
+              "
               class="btn-icon"
             />
-            <span>{{ isFavorited(selectedExhibition.id) ? '已收藏' : '收藏' }}</span>
+            <span>
+              {{ isFavorited(selectedExhibition.id) ? '已收藏' : '收藏' }}
+            </span>
           </button>
-          <button class="action-btn share-btn" @click="handleShare(selectedExhibition)">
+          <button
+            class="action-btn share-btn"
+            @click="handleShare(selectedExhibition)"
+          >
             <ShareIcon class="btn-icon" />
             <span>分享</span>
           </button>
@@ -78,7 +97,10 @@
         <p class="detail-description">{{ selectedExhibition.description }}</p>
       </div>
 
-      <div v-if="highlights.length > 0" class="content-section section-highlights">
+      <div
+        v-if="highlights.length > 0"
+        class="content-section section-highlights"
+      >
         <h4 class="section-title">展览亮点</h4>
         <ul class="highlights-list">
           <li v-for="(point, i) in highlights" :key="i" class="highlight-item">
@@ -94,8 +116,17 @@
           <div v-if="visitInfo.openTime" class="guide-row">
             <span class="guide-label">开放时间</span>
             <span class="guide-value">
-              {{ typeof visitInfo.openTime === 'string' ? visitInfo.openTime : visitInfo.openTime.regularTime }}
-              <template v-if="typeof visitInfo.openTime === 'object' && visitInfo.openTime.closeDay">
+              {{
+                typeof visitInfo.openTime === 'string'
+                  ? visitInfo.openTime
+                  : visitInfo.openTime.regularTime
+              }}
+              <template
+                v-if="
+                  typeof visitInfo.openTime === 'object' &&
+                  visitInfo.openTime.closeDay
+                "
+              >
                 （闭馆：{{ visitInfo.openTime.closeDay }}）
               </template>
             </span>
@@ -103,20 +134,30 @@
           <div v-if="visitInfo.ticket" class="guide-row">
             <span class="guide-label">门票价格</span>
             <span class="guide-value">
-              {{ typeof visitInfo.ticket === 'string' ? visitInfo.ticket : visitInfo.ticket.price }}
+              {{
+                typeof visitInfo.ticket === 'string'
+                  ? visitInfo.ticket
+                  : visitInfo.ticket.price
+              }}
             </span>
           </div>
           <div v-if="visitInfo.transportation?.address" class="guide-row">
             <span class="guide-label">展馆地址</span>
-            <span class="guide-value">{{ visitInfo.transportation.address }}</span>
+            <span class="guide-value">
+              {{ visitInfo.transportation.address }}
+            </span>
           </div>
           <div v-if="visitInfo.transportation?.metro" class="guide-row">
             <span class="guide-label">交通指引</span>
-            <span class="guide-value">{{ visitInfo.transportation.metro }}</span>
+            <span class="guide-value">
+              {{ visitInfo.transportation.metro }}
+            </span>
           </div>
           <div v-if="visitInfo.rules?.forbidden?.length" class="guide-row">
             <span class="guide-label">参观须知</span>
-            <span class="guide-value">{{ visitInfo.rules.forbidden.join('；') }}</span>
+            <span class="guide-value">
+              {{ visitInfo.rules.forbidden.join('；') }}
+            </span>
           </div>
         </div>
       </div>
@@ -126,13 +167,19 @@
       <div class="content-section section-exhibits">
         <h4 class="section-title">展品欣赏</h4>
         <div v-if="exhibitionArtifacts.length > 0" class="exhibits-masonry">
-          <div v-for="(artifact, i) in exhibitionArtifacts" :key="artifact.id" class="exhibit-item">
+          <div
+            v-for="(artifact, i) in exhibitionArtifacts"
+            :key="artifact.id"
+            class="exhibit-item"
+          >
             <div class="exhibit-image" :class="`size-${(i % 3) + 1}`">
               <img loading="lazy" :src="artifact.image" :alt="artifact.name" />
             </div>
             <div class="exhibit-info">
               <h5 class="exhibit-title">{{ artifact.name }}</h5>
-              <span v-if="artifact.period" class="exhibit-period">{{ artifact.period }}</span>
+              <span v-if="artifact.period" class="exhibit-period">
+                {{ artifact.period }}
+              </span>
             </div>
           </div>
         </div>
@@ -158,7 +205,10 @@
 
 <script setup lang="ts">
   import { ref, computed, watch } from 'vue';
-  import type { Exhibition, MuseumDetailInfo } from '@/typesOfPages/museum/index';
+  import type {
+    Exhibition,
+    MuseumDetailInfo,
+  } from '@/typesOfPages/museum/index';
   import { useMuseumDataStore } from '@/stores/museum';
   import {
     MuseumBuildingIcon,
@@ -184,7 +234,8 @@
   const activeTab = ref('overview');
   const museumDetails = ref<MuseumDetailInfo | null>(null);
 
-  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } = useExhibitionPrefs(useCurrentMuseumId());
+  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } =
+    useExhibitionPrefs(useCurrentMuseumId());
 
   const exhibitionArtifacts = computed(() => {
     if (!props.selectedExhibition) return [];
@@ -239,4 +290,6 @@
   );
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

@@ -1,6 +1,5 @@
 <template>
   <div class="desk-calendar">
-
     <div class="binding-spine">
       <span
         v-for="ring in bindingRings"
@@ -16,7 +15,9 @@
         <h4 class="cover-title">{{ currentYear }} 节庆月历</h4>
         <span class="cover-ornament"><CalendarIcon /></span>
       </div>
-      <p class="cover-subtitle">十二个月特色节庆一览 · 共 {{ totalFestivalCount }} 个节庆</p>
+      <p class="cover-subtitle">
+        十二个月特色节庆一览 · 共 {{ totalFestivalCount }} 个节庆
+      </p>
     </div>
 
     <div v-if="totalFestivalCount === 0" class="empty-state">
@@ -51,11 +52,15 @@
           class="page"
           :class="[
             `season-${month.season}`,
-            { 'has-festivals': month.festivals.length > 0,
+            {
+              'has-festivals': month.festivals.length > 0,
               'is-current': month.isCurrent,
-              'is-active': selectedMonth === month.value },
+              'is-active': selectedMonth === month.value,
+            },
           ]"
-          @click="month.festivals.length > 0 && emit('select-month', month.value)"
+          @click="
+            month.festivals.length > 0 && emit('select-month', month.value)
+          "
         >
           <span class="punch-hole hole-left"></span>
           <span class="punch-hole hole-right"></span>
@@ -133,4 +138,6 @@
   ];
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -29,11 +29,20 @@
           >
             <div class="slide-card">
               <div class="card-image">
-                <img loading="lazy" :src="activity.image" :alt="activity.title" />
+                <img
+                  loading="lazy"
+                  :src="activity.image"
+                  :alt="activity.title"
+                />
                 <div class="image-overlay">
                   <span class="type-badge">{{ activity.type }}</span>
                   <span :class="['status-badge', activity.status]">
-                    <span v-if="activity.status === 'ongoing'" class="status-dot">●</span>
+                    <span
+                      v-if="activity.status === 'ongoing'"
+                      class="status-dot"
+                    >
+                      ●
+                    </span>
                     {{ getStatusText(activity.status) }}
                   </span>
                 </div>
@@ -110,7 +119,9 @@
                     @click.stop="handleAction(activity)"
                   >
                     <span class="btn-text">{{ getActionText(activity) }}</span>
-                    <span v-if="activity.status !== 'ended'" class="btn-icon">➤</span>
+                    <span v-if="activity.status !== 'ended'" class="btn-icon">
+                      ➤
+                    </span>
                   </button>
                 </div>
               </div>
@@ -150,7 +161,17 @@
   import type { Museum } from '@/typesOfPages/museum/index';
   import { FoodPointIcon } from '@/pages/Museum/icons/pages/CreativeProduct';
   import { ShareModal } from '@/pages/Museum/components/common';
-  import { ShareIcon, LikeIcon, LikeFilledIcon, StarIcon, StarFilledIcon, EmptyBoxIcon, LeafIcon, CalendarIcon, LocationIcon } from '@/pages/Museum/icons/common/index.ts';
+  import {
+    ShareIcon,
+    LikeIcon,
+    LikeFilledIcon,
+    StarIcon,
+    StarFilledIcon,
+    EmptyBoxIcon,
+    LeafIcon,
+    CalendarIcon,
+    LocationIcon,
+  } from '@/pages/Museum/icons/common/index.ts';
   import { deriveStatus } from '@/utils/museum';
   import { useActivityPrefs } from '@/composables/museum/useActivityPrefs';
 
@@ -175,20 +196,20 @@
   const props = defineProps<Props>();
   const store = useMuseumDataStore();
 
-
   const activities = computed<Activity[]>(() => {
-    return store.getCreativeActivitiesByMuseumId(props.museum.id).map((item) => ({
-      id: item.id,
-      title: item.title,
-      description: item.description,
-      image: item.image,
-      type: item.time || '活动',
-      date: item.date,
-      location: item.location || '待定',
-      status: deriveStatus(item.date),
-    }));
+    return store
+      .getCreativeActivitiesByMuseumId(props.museum.id)
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        image: item.image,
+        type: item.time || '活动',
+        date: item.date,
+        location: item.location || '待定',
+        status: deriveStatus(item.date),
+      }));
   });
-
 
   const getStatusText = (status: 'upcoming' | 'ongoing' | 'ended') => {
     const texts = { upcoming: '未开始', ongoing: '进行中', ended: '已结束' };
@@ -247,9 +268,7 @@
     return texts[activity.status];
   };
 
-  const handleAction = (_activity: Activity) => {
-
-  };
+  const handleAction = (_activity: Activity) => {};
 
   const {
     isLiked: prefsIsLiked,
@@ -261,8 +280,10 @@
   const isLiked = (activity: Activity) => prefsIsLiked(activity.id);
   const isFavored = (activity: Activity) => prefsIsFavored(activity.id);
 
-  const handleLikeClick = (activity: Activity) => prefsToggleLike(activity.id, activity.title);
-  const handleFavoriteClick = (activity: Activity) => prefsToggleFavorite(activity.id, activity.title);
+  const handleLikeClick = (activity: Activity) =>
+    prefsToggleLike(activity.id, activity.title);
+  const handleFavoriteClick = (activity: Activity) =>
+    prefsToggleFavorite(activity.id, activity.title);
 
   const handleShare = (activity: Activity) => {
     shareTitle.value = activity.title;
@@ -275,4 +296,6 @@
   const shareDescription = ref('');
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

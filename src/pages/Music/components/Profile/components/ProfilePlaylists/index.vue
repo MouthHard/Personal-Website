@@ -142,7 +142,8 @@
               <div class="playlist-stats">
                 <span class="stat-item">
                   <MusicNoteIcon :width="14" :height="14" />
-                  {{ playlist.tracks }}首                </span>
+                  {{ playlist.tracks }}首
+                </span>
                 <span class="stat-divider"></span>
                 <span class="stat-item plays">
                   <PlayIcon fill="currentColor" :width="14" :height="14" />
@@ -359,5 +360,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
-
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

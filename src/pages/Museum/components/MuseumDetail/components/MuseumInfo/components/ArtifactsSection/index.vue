@@ -2,7 +2,10 @@
   <section class="artifacts-section">
     <div class="section-header">
       <h2 class="section-title">文物精选</h2>
-      <button class="more-button" @click="emit('update:activeTab', 'artifacts')">
+      <button
+        class="more-button"
+        @click="emit('update:activeTab', 'artifacts')"
+      >
         <span class="button-decoration"><SparkleIcon /></span>
         <span>更多</span>
       </button>
@@ -26,7 +29,9 @@
           @mouseleave="handleMouseLeave"
         >
           <div class="artifact-image">
-            <img v-if="artifact.image"               loading="lazy"
+            <img
+              v-if="artifact.image"
+              loading="lazy"
               :src="artifact.image"
               :alt="artifact.name"
             />
@@ -50,7 +55,6 @@
                 <span class="button-text">点赞</span>
               </button>
               <button
-
                 class="action-button collect-button"
                 :class="{ active: isFavored(artifact.id) }"
                 @click.stop="toggleFavor(artifact.id, artifact.name)"
@@ -61,7 +65,10 @@
                 </span>
                 <span class="button-text">收藏</span>
               </button>
-              <button class="action-button share-button" @click.stop="handleShare(artifact)">
+              <button
+                class="action-button share-button"
+                @click.stop="handleShare(artifact)"
+              >
                 <span class="button-icon"><ShareIcon /></span>
                 <span class="button-text">分享</span>
               </button>
@@ -85,7 +92,6 @@
   import {
     VaseIcon,
     SparkleIcon,
-
     StarIcon,
     StarFilledIcon,
     ShareIcon,
@@ -105,7 +111,8 @@
 
   const hoveredIndex = ref<number | null>(null);
 
-  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } = useArtifactPrefs(() => props.museum.id);
+  const { isFavored, isThumbsUp, toggleFavor, toggleThumbsUp } =
+    useArtifactPrefs(() => props.museum.id);
 
   const shareVisible = ref(false);
   const shareTitle = ref('');
@@ -159,7 +166,11 @@
     const baseOffset = 60;
     const cardWidth = 380;
     const hoverExtraWidth = 150;
-    const totalWidth = homeArtifacts.value.length * cardWidth + (homeArtifacts.value.length - 1) * baseOffset + hoverExtraWidth + 100;
+    const totalWidth =
+      homeArtifacts.value.length * cardWidth +
+      (homeArtifacts.value.length - 1) * baseOffset +
+      hoverExtraWidth +
+      100;
     return {
       width: `${totalWidth}px`,
       minHeight: '400px',
@@ -171,4 +182,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>
