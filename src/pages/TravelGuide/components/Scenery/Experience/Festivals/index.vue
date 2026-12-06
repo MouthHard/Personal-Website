@@ -13,4 +13,6 @@
   }>();
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

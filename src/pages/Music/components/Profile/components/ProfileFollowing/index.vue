@@ -11,7 +11,10 @@
       </div>
     </div>
 
-    <div v-if="followingList && followingList.length > 0" class="following-grid">
+    <div
+      v-if="followingList && followingList.length > 0"
+      class="following-grid"
+    >
       <div
         v-for="artist in followingList"
         :key="artist.id"
@@ -83,8 +86,8 @@
       followingList?: FollowingArtist[];
     }>(),
     {
-      followingList: () => []
-    }
+      followingList: () => [],
+    },
   );
 
   const emit = defineEmits<{
@@ -108,4 +111,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

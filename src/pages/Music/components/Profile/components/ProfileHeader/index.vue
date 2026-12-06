@@ -48,11 +48,11 @@
 
           <div v-if="userData.followers" class="meta-item">
             <UsersIcon />
-            <span>{{ userData.followers }} </span>
+            <span>{{ userData.followers }}</span>
           </div>
 
           <div v-if="userData.following" class="meta-item">
-            <span class="following-count">{{ userData.following }} </span>
+            <span class="following-count">{{ userData.following }}</span>
           </div>
         </div>
       </div>
@@ -106,4 +106,6 @@
   };
 </script>
 
-<style src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

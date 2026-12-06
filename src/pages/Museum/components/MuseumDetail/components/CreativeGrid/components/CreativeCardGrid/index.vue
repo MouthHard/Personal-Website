@@ -26,8 +26,18 @@
       <div class="empty-icon">
         <EmptyBoxIcon />
       </div>
-      <h3 class="empty-title">{{ selectedCategory === '全部' ? '暂无文创产品' : '该分类暂无文创' }}</h3>
-      <p class="empty-description">{{ selectedCategory === '全部' ? '该博物馆暂未上架文创产品，敬请期待' : '该博物馆暂无「' + selectedCategory + '」类文创产品，请浏览其他分类' }}</p>
+      <h3 class="empty-title">
+        {{ selectedCategory === '全部' ? '暂无文创产品' : '该分类暂无文创' }}
+      </h3>
+      <p class="empty-description">
+        {{
+          selectedCategory === '全部'
+            ? '该博物馆暂未上架文创产品，敬请期待'
+            : '该博物馆暂无「' +
+              selectedCategory +
+              '」类文创产品，请浏览其他分类'
+        }}
+      </p>
     </div>
 
     <div v-else class="creative-grid">
@@ -59,7 +69,6 @@
                   <LikeIcon v-else />
                 </button>
                 <button
-
                   class="action-btn star-btn"
                   :class="{ active: isFavored(product) }"
                   title="收藏"
@@ -99,7 +108,6 @@
   import { ref, computed } from 'vue';
   import type { CreativeProduct } from '@/typesOfPages/museum/index';
   import {
-
     StarIcon,
     StarFilledIcon,
     ShareIcon,
@@ -117,7 +125,20 @@
 
   const selectedCategory = ref('全部');
 
-  const ALL_CATEGORIES = ['文具', '家居', '服饰', '饰品', '茶具', '摆件', '图书', '玩具', '数码', '食品', '复制品', '香具'];
+  const ALL_CATEGORIES = [
+    '文具',
+    '家居',
+    '服饰',
+    '饰品',
+    '茶具',
+    '摆件',
+    '图书',
+    '玩具',
+    '数码',
+    '食品',
+    '复制品',
+    '香具',
+  ];
 
   const filteredProducts = computed(() => {
     if (selectedCategory.value === '全部') {
@@ -138,8 +159,10 @@
   const isLiked = (product: CreativeProduct) => prefsIsLiked(product.id);
   const isFavored = (product: CreativeProduct) => prefsIsFavored(product.id);
 
-  const handleLikeClick = (product: CreativeProduct) => prefsToggleLike(product.id, product.name);
-  const handleFavoriteClick = (product: CreativeProduct) => prefsToggleFavor(product.id, product.name);
+  const handleLikeClick = (product: CreativeProduct) =>
+    prefsToggleLike(product.id, product.name);
+  const handleFavoriteClick = (product: CreativeProduct) =>
+    prefsToggleFavor(product.id, product.name);
 
   const shareVisible = ref(false);
   const shareTitle = ref('');
@@ -152,4 +175,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

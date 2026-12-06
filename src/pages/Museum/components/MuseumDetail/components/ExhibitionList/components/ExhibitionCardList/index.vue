@@ -60,7 +60,10 @@
               />
               <span>{{ isFavorited(exhibition.id) ? '已收藏' : '收藏' }}</span>
             </button>
-            <button class="action-btn share-btn" @click.stop="handleShare(exhibition)">
+            <button
+              class="action-btn share-btn"
+              @click.stop="handleShare(exhibition)"
+            >
               <ShareIcon class="btn-icon" />
               <span>分享</span>
             </button>
@@ -79,7 +82,14 @@
 <script setup lang="ts">
   import { ref } from 'vue';
   import type { Exhibition } from '@/typesOfPages/museum/index';
-  import { SearchXIcon, BellIcon, BellFilledIcon, StarIcon, StarFilledIcon, ShareIcon } from '@/pages/Museum/icons/common';
+  import {
+    SearchXIcon,
+    BellIcon,
+    BellFilledIcon,
+    StarIcon,
+    StarFilledIcon,
+    ShareIcon,
+  } from '@/pages/Museum/icons/common';
   import { useExhibitionPrefs } from '@/composables/museum/useExhibitionPrefs';
   import { useCurrentMuseumId } from '@/composables/museum/useCurrentMuseumId';
   import { ShareModal } from '@/pages/Museum/components/common';
@@ -100,8 +110,12 @@
   const emit = defineEmits(['selectExhibition']);
 
   // 展览卡片背景图（OSS 托管）
-  const OSS_BASE = 'https://mouthhard-website.oss-cn-hangzhou.aliyuncs.com/museum/exhibition/card-bg';
-  const backgroundImageArray = Array.from({ length: 10 }, (_, i) => `${OSS_BASE}/card${i + 1}.webp`);
+  const OSS_BASE =
+    'https://mouthhard-website.oss-cn-hangzhou.aliyuncs.com/museum/exhibition/card-bg';
+  const backgroundImageArray = Array.from(
+    { length: 10 },
+    (_, i) => `${OSS_BASE}/card${i + 1}.webp`,
+  );
 
   // 存储每个展览的背景图片索引
   const exhibitionBackgrounds = ref<Record<number, number>>({});
@@ -140,7 +154,8 @@
   };
 
   // ===== 关注 / 收藏 / 分享（与详情面板共享状态） =====
-  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } = useExhibitionPrefs(useCurrentMuseumId());
+  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } =
+    useExhibitionPrefs(useCurrentMuseumId());
 
   const shareVisible = ref(false);
   const shareTitle = ref('');
@@ -153,4 +168,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

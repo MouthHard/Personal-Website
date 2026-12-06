@@ -25,7 +25,14 @@
     toggleDetailThumbsUp,
   } = useFoodDetail();
 
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const openFoodShare = () => {
     if (detailFood.value) {
@@ -67,7 +74,9 @@
           </div>
           <div class="subtitle-stream">
             <span class="stream-led"></span>
-            <span class="stream-text">怎么吃最省心 · 一日三餐 · 路线 · 避坑</span>
+            <span class="stream-text">
+              怎么吃最省心 · 一日三餐 · 路线 · 避坑
+            </span>
             <span class="stream-bar"></span>
           </div>
         </div>
@@ -76,7 +85,10 @@
 
     <div class="guide-content">
       <MealPlan :meal-plan="props.guide.mealPlan" :all-foods="props.allFoods" />
-      <FoodRoutes :routes="props.guide.routes || []" :all-foods="props.allFoods" />
+      <FoodRoutes
+        :routes="props.guide.routes || []"
+        :all-foods="props.allFoods"
+      />
       <Tips :tips="props.guide.tips || []" />
     </div>
 
@@ -101,4 +113,6 @@
   <FoodEmptyState v-else type="guide" />
 </template>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

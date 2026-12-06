@@ -25,9 +25,21 @@
     (e: 'remove', id: string, provinceId: string, category: string): void;
   }>();
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const modalVisible = ref(false);
   const modalItem = ref<ExperienceItem | null>(null);
@@ -46,12 +58,18 @@
   const onToggleFavorite = (exp: any) => {
     const was = isFav(exp);
     toggleExperienceFavorite(exp.id, pidOf(exp), CAT);
-    showToast({ type: 'info', message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}` });
+    showToast({
+      type: 'info',
+      message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}`,
+    });
   };
   const onToggleBeen = (exp: any) => {
     const was = isBeen(exp);
     toggleExperienceBeen(exp.id, pidOf(exp), CAT);
-    showToast({ type: 'success', message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}` });
+    showToast({
+      type: 'success',
+      message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}`,
+    });
   };
   const onShare = (exp: any) => {
     openShare(exp.name, `${exp.name}｜${exp.location}｜节庆日历`);
@@ -66,12 +84,16 @@
     const m = (exp.day || '').match(/(\d+)/);
     return m ? m[1] : '·';
   };
-
 </script>
 
 <template>
   <ul class="cal-wall">
-    <li v-for="exp in experiences" :key="exp.id" class="cal-unit" @click="openDetail(exp)">
+    <li
+      v-for="exp in experiences"
+      :key="exp.id"
+      class="cal-unit"
+      @click="openDetail(exp)"
+    >
       <!-- 挂绳 -->
       <div class="cal-hanger"></div>
 
@@ -99,7 +121,14 @@
           <button
             class="cal-remove"
             title="移除"
-            @click.stop="emit('remove', exp.id, (exp as any).provinceId, (exp as any).experienceCategory)"
+            @click.stop="
+              emit(
+                'remove',
+                exp.id,
+                (exp as any).provinceId,
+                (exp as any).experienceCategory,
+              )
+            "
           >
             <CloseIcon :size="14" />
           </button>
@@ -117,7 +146,9 @@
           <div class="cal-header">
             <h3 class="cal-title">{{ exp.name }}</h3>
             <div class="cal-tags-row">
-              <span class="cal-type">{{ (exp as any).type || '节庆活动' }}</span>
+              <span class="cal-type">
+                {{ (exp as any).type || '节庆活动' }}
+              </span>
               <span v-if="(exp as any).heritageLevel" class="cal-heritage">
                 <MedalIcon :size="14" />
                 <span>{{ (exp as any).heritageLevel }}</span>
@@ -135,39 +166,74 @@
 
           <!-- 信息栏（时长 + 地点 · 融入同一张纸） -->
           <div class="cal-meta">
-            <span v-if="(exp as any).duration" class="meta-text"><ClockIcon :size="15" />{{ (exp as any).duration }}</span>
+            <span v-if="(exp as any).duration" class="meta-text">
+              <ClockIcon :size="15" />
+              {{ (exp as any).duration }}
+            </span>
             <span v-if="(exp as any).duration" class="meta-dot"></span>
-            <span class="meta-text"><LocationIcon :size="15" />{{ exp.location }}</span>
+            <span class="meta-text">
+              <LocationIcon :size="15" />
+              {{ exp.location }}
+            </span>
           </div>
 
           <!-- 操作按钮（2×2 网格 · 融入同一张纸） -->
           <div class="cal-actions">
-            <button class="cal-act act-fav" :class="{ 'is-active': isFav(exp) }" :title="isFav(exp) ? '已收藏' : '收藏'" @click.stop="onToggleFavorite(exp)">
+            <button
+              class="cal-act act-fav"
+              :class="{ 'is-active': isFav(exp) }"
+              :title="isFav(exp) ? '已收藏' : '收藏'"
+              @click.stop="onToggleFavorite(exp)"
+            >
               <BookmarkIcon :size="15" :filled="isFav(exp)" />
               <span>{{ isFav(exp) ? '已收藏' : '收藏' }}</span>
             </button>
-            <button class="cal-act act-been" :class="{ 'is-active': isBeen(exp) }" :title="isBeen(exp) ? '已体验' : '标记体验'" @click.stop="onToggleBeen(exp)">
+            <button
+              class="cal-act act-been"
+              :class="{ 'is-active': isBeen(exp) }"
+              :title="isBeen(exp) ? '已体验' : '标记体验'"
+              @click.stop="onToggleBeen(exp)"
+            >
               <FlagIcon :size="15" :filled="isBeen(exp)" />
               <span>{{ isBeen(exp) ? '已体验' : '体验' }}</span>
             </button>
-            <button class="cal-act act-share" title="分享" @click.stop="onShare(exp)">
+            <button
+              class="cal-act act-share"
+              title="分享"
+              @click.stop="onShare(exp)"
+            >
               <ShareIcon :size="15" />
               <span>分享</span>
             </button>
-            <button class="cal-act act-detail" title="详情" @click.stop="openDetail(exp)">
+            <button
+              class="cal-act act-detail"
+              title="详情"
+              @click.stop="openDetail(exp)"
+            >
               <ScrollIcon :size="15" />
               <span>详情</span>
             </button>
           </div>
         </div>
       </div>
-
     </li>
   </ul>
 
-  <FestivalDisplayModal :visible="modalVisible" :item="modalItem" @close="closeDetail" />
+  <FestivalDisplayModal
+    :visible="modalVisible"
+    :item="modalItem"
+    @close="closeDetail"
+  />
 
-  <TravelShareModal :visible="shareVisible" :title="shareTitle" :share-text="shareText" :share-url="shareUrl" @close="closeShare" />
+  <TravelShareModal
+    :visible="shareVisible"
+    :title="shareTitle"
+    :share-text="shareText"
+    :share-url="shareUrl"
+    @close="closeShare"
+  />
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

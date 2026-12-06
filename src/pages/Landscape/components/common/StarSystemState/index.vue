@@ -93,7 +93,10 @@
       </div>
 
       <div class="signal-copy">
-        <span class="signal-tag">SIGNAL LOST<span class="tag-cursor"></span></span>
+        <span class="signal-tag">
+          SIGNAL LOST
+          <span class="tag-cursor"></span>
+        </span>
         <h2 class="signal-title">星云暂时失联</h2>
         <p class="signal-msg">{{ error }}</p>
         <button class="relaunch-btn" @click="emit('retry')">
@@ -106,16 +109,18 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'StarSystemState' });
+  defineOptions({ name: 'StarSystemState' });
 
-defineProps<{
-  /** 传入即视为加载失败，显示深空信标；为空显示加载星系 */
-  error?: string | null;
-}>();
+  defineProps<{
+    /** 传入即视为加载失败，显示深空信标；为空显示加载星系 */
+    error?: string | null;
+  }>();
 
-const emit = defineEmits<{
-  (e: 'retry'): void;
-}>();
+  const emit = defineEmits<{
+    (e: 'retry'): void;
+  }>();
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

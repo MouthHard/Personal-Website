@@ -1,6 +1,11 @@
 import { ref, computed, type Ref, type ComputedRef } from 'vue';
 import type { GlobalGuide } from '@/typesOfPages/landscape';
-import { guideModeMap, guideSeasonMap, guideDurationMap, guideThemeMap } from '@/constants/landscape';
+import {
+  guideModeMap,
+  guideSeasonMap,
+  guideDurationMap,
+  guideThemeMap,
+} from '@/constants/landscape';
 
 interface SelectedFilters {
   travelMode: string[];
@@ -29,9 +34,61 @@ const seasonMap = guideSeasonMap;
 const durationMap = guideDurationMap;
 const themeMap = guideThemeMap;
 
+// 关键词匹配：与 filteredGuides 共用同一套规则
+export function guideMatchesKeyword(
+  guide: GlobalGuide,
+  keyword: string,
+): boolean {
+  return (
+    guide.title.toLowerCase().includes(keyword) ||
+    guide.excerpt.toLowerCase().includes(keyword) ||
+    guide.location.toLowerCase().includes(keyword) ||
+    (guide.author || '').toLowerCase().includes(keyword) ||
+    (guide.season || '').toLowerCase().includes(keyword) ||
+    (guide.travelMode || '').toLowerCase().includes(keyword) ||
+    (guide.sceneryTheme || '').toLowerCase().includes(keyword) ||
+    (guide.duration || '').toLowerCase().includes(keyword) ||
+    (guide.publishDate || '').toLowerCase().includes(keyword) ||
+    guide.tags.some((tag) => tag.toLowerCase().includes(keyword))
+  );
+}
+
+// 单维度匹配：filters 为该维度已选值集合（OR 语义）
+export function guideMatchesCategory(
+  guide: GlobalGuide,
+  category: string,
+  filters: string[],
+): boolean {
+  if (category === 'travelMode') {
+    return !!(
+      guide.travelMode && filters.some((m) => guide.travelMode === modeMap[m])
+    );
+  }
+  if (category === 'sceneryTheme') {
+    return !!(
+      guide.sceneryTheme &&
+      filters.some((t) => guide.sceneryTheme === themeMap[t])
+    );
+  }
+  if (category === 'season') {
+    return !!(
+      guide.season && filters.some((s) => guide.season === seasonMap[s])
+    );
+  }
+  if (category === 'location') {
+    return !!(guide.locationId && filters.includes(guide.locationId));
+  }
+  if (category === 'duration') {
+    return !!(
+      guide.duration && filters.some((d) => guide.duration === durationMap[d])
+    );
+  }
+  return false;
+}
+
 export function useGuidesFilter(
   guides: Ref<GlobalGuide[]>,
-  searchKeyword: Ref<string>
+  searchKeyword: Ref<string>,
 ): UseGuidesFilterReturn {
   const selectedFilters = ref<SelectedFilters>({
     travelMode: [],
@@ -41,8 +98,9 @@ export function useGuidesFilter(
     duration: [],
   });
 
-  const activeCategory = ref<string>('season');
-  const expandedSections = ref<string[]>(['season']);
+  // 决策链顺序：去哪 → 怎么去 → 看什么 → 玩几天 → 什么时候，默认展开第一组
+  const activeCategory = ref<string>('location');
+  const expandedSections = ref<string[]>(['location']);
   const currentSort = ref<string>('latest');
 
   const activeFilterCount = computed(() => {
@@ -52,7 +110,9 @@ export function useGuidesFilter(
   });
 
   const filteredGuides = computed(() => {
-    const keyword = searchKeyword.value ? searchKeyword.value.toLowerCase() : '';
+    const keyword = searchKeyword.value
+      ? searchKeyword.value.toLowerCase()
+      : '';
     const hasKeyword = !!keyword;
     const tmFilters = selectedFilters.value.travelMode;
     const stFilters = selectedFilters.value.sceneryTheme;
@@ -73,25 +133,17 @@ export function useGuidesFilter(
     } else {
       result = [];
       for (const guide of guides.value) {
-        if (hasKeyword) {
-          const match =
-            guide.title.toLowerCase().includes(keyword) ||
-            guide.excerpt.toLowerCase().includes(keyword) ||
-            guide.location.toLowerCase().includes(keyword) ||
-            (guide.author || '').toLowerCase().includes(keyword) ||
-            (guide.season || '').toLowerCase().includes(keyword) ||
-            (guide.travelMode || '').toLowerCase().includes(keyword) ||
-            (guide.sceneryTheme || '').toLowerCase().includes(keyword) ||
-            (guide.duration || '').toLowerCase().includes(keyword) ||
-            (guide.publishDate || '').toLowerCase().includes(keyword) ||
-            guide.tags.some((tag) => tag.toLowerCase().includes(keyword));
-          if (!match) continue;
-        }
-        if (hasTm && !(guide.travelMode && tmFilters.some((m) => guide.travelMode === modeMap[m]))) continue;
-        if (hasSt && !(guide.sceneryTheme && stFilters.some((t) => guide.sceneryTheme === themeMap[t]))) continue;
-        if (hasSeason && !(guide.season && seasonFilters.some((s) => guide.season === seasonMap[s]))) continue;
-        if (hasLoc && !(guide.locationId && locFilters.includes(guide.locationId))) continue;
-        if (hasDur && !(guide.duration && durFilters.some((d) => guide.duration === durationMap[d]))) continue;
+        if (hasKeyword && !guideMatchesKeyword(guide, keyword)) continue;
+        if (hasTm && !guideMatchesCategory(guide, 'travelMode', tmFilters))
+          continue;
+        if (hasSt && !guideMatchesCategory(guide, 'sceneryTheme', stFilters))
+          continue;
+        if (hasSeason && !guideMatchesCategory(guide, 'season', seasonFilters))
+          continue;
+        if (hasLoc && !guideMatchesCategory(guide, 'location', locFilters))
+          continue;
+        if (hasDur && !guideMatchesCategory(guide, 'duration', durFilters))
+          continue;
         result.push(guide);
       }
     }
@@ -101,9 +153,15 @@ export function useGuidesFilter(
       const timeCache = new Map<string, number>();
       result.sort((a, b) => {
         let ta = timeCache.get(a.id);
-        if (ta === undefined) { ta = a.publishDate ? new Date(a.publishDate).getTime() : 0; timeCache.set(a.id, ta); }
+        if (ta === undefined) {
+          ta = a.publishDate ? new Date(a.publishDate).getTime() : 0;
+          timeCache.set(a.id, ta);
+        }
         let tb = timeCache.get(b.id);
-        if (tb === undefined) { tb = b.publishDate ? new Date(b.publishDate).getTime() : 0; timeCache.set(b.id, tb); }
+        if (tb === undefined) {
+          tb = b.publishDate ? new Date(b.publishDate).getTime() : 0;
+          timeCache.set(b.id, tb);
+        }
         return tb - ta;
       });
     } else if (sortFn === 'views') {
@@ -121,14 +179,11 @@ export function useGuidesFilter(
     return result;
   });
 
+  // 手风琴：再次点击已展开项则收起，点击其他项时先收起当前项
   const toggleSection = (section: string) => {
-    const index = expandedSections.value.indexOf(section);
-    if (index > -1) {
-      expandedSections.value.splice(index, 1);
-    } else {
-      expandedSections.value.push(section);
-    }
-    activeCategory.value = section;
+    const isOpen = expandedSections.value.includes(section);
+    expandedSections.value = isOpen ? [] : [section];
+    activeCategory.value = isOpen ? '' : section;
   };
 
   const toggleFilter = (category: string, value: string) => {
@@ -161,9 +216,7 @@ export function useGuidesFilter(
 
     if (travelMode && typeof travelMode === 'string') {
       selectedFilters.value.travelMode = [travelMode];
-      if (!expandedSections.value.includes('travelMode')) {
-        expandedSections.value.push('travelMode');
-      }
+      expandedSections.value = ['travelMode'];
       activeCategory.value = 'travelMode';
     }
   };
@@ -184,4 +237,3 @@ export function useGuidesFilter(
 }
 
 export { modeMap, seasonMap, durationMap, themeMap };
-

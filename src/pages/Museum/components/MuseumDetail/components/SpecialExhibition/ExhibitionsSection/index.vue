@@ -4,7 +4,9 @@
       <h4 class="section-title">
         <span class="title-icon"><TargetIcon /></span>
         专题展览
-        <span v-if="displayExhibitions.length" class="title-count">{{ displayExhibitions.length }}</span>
+        <span v-if="displayExhibitions.length" class="title-count">
+          {{ displayExhibitions.length }}
+        </span>
       </h4>
       <button class="more-link">更多展览</button>
     </div>
@@ -92,7 +94,11 @@
                     <BellFilledIcon v-if="isFollowedActive(current)" />
                     <BellIcon v-else />
                   </button>
-                  <button class="action-btn" title="分享" @click.stop="handleShare(current)">
+                  <button
+                    class="action-btn"
+                    title="分享"
+                    @click.stop="handleShare(current)"
+                  >
                     <ShareIcon />
                   </button>
                 </div>
@@ -204,11 +210,18 @@
   const COMPREHENSIVE_KEYWORDS = ['历史陈列', '基本陈列', '陈列', '民俗'];
 
   // 主题匹配：展览 title/description 含对应关键词 → 分配到对应专馆
-  const matchByTheme = (hallName: string, allExhibitions: Exhibition[]): Exhibition[] => {
+  const matchByTheme = (
+    hallName: string,
+    allExhibitions: Exhibition[],
+  ): Exhibition[] => {
     for (const rule of EXH_THEME_RULES) {
       if (rule.hallKw.some((kw) => hallName.includes(kw))) {
-        return allExhibitions.filter(
-          (e) => rule.exhKw.some((kw) => (e.title || '').includes(kw) || (e.description || '').includes(kw)),
+        return allExhibitions.filter((e) =>
+          rule.exhKw.some(
+            (kw) =>
+              (e.title || '').includes(kw) ||
+              (e.description || '').includes(kw),
+          ),
         );
       }
     }
@@ -216,11 +229,16 @@
   };
 
   // 按专馆筛选展览：主题匹配优先，未匹配的按索引分配确保不同专馆分到不同展览
-  const getExhibitionsForHall = (hallName: string, allExhibitions: Exhibition[], allHallNames: string[]): Exhibition[] => {
+  const getExhibitionsForHall = (
+    hallName: string,
+    allExhibitions: Exhibition[],
+    allHallNames: string[],
+  ): Exhibition[] => {
     if (!hallName || allExhibitions.length === 0) return allExhibitions;
     if (NO_EXHIBITION_KEYWORDS.some((kw) => hallName.includes(kw))) return [];
     // 综合馆显示全部
-    if (COMPREHENSIVE_KEYWORDS.some((kw) => hallName.includes(kw))) return allExhibitions;
+    if (COMPREHENSIVE_KEYWORDS.some((kw) => hallName.includes(kw)))
+      return allExhibitions;
 
     // 1. 主题匹配优先
     const matched = matchByTheme(hallName, allExhibitions);
@@ -243,7 +261,9 @@
     const available = allExhibitions.filter((e) => !usedExh.has(e));
 
     // 未匹配的主题专馆按索引各分一个
-    const unmatchedHalls = themeHalls.filter((hn) => matchByTheme(hn, allExhibitions).length === 0);
+    const unmatchedHalls = themeHalls.filter(
+      (hn) => matchByTheme(hn, allExhibitions).length === 0,
+    );
     const unmatchedIdx = unmatchedHalls.indexOf(hallName);
     if (unmatchedIdx >= 0 && unmatchedIdx < available.length) {
       return [available[unmatchedIdx]];
@@ -253,7 +273,9 @@
 
   // 该馆所有专馆名称
   const allHallNames = computed(() => {
-    return store.getExhibitionHallsByMuseumId(props.museumId).map((h: ExhibitionHall) => h.name);
+    return store
+      .getExhibitionHallsByMuseumId(props.museumId)
+      .map((h: ExhibitionHall) => h.name);
   });
 
   // 优先使用 exhibitions.json 真实展览并按专馆筛选；该馆无真实展览时 fallback 到专馆内嵌 exhibitions
@@ -279,7 +301,9 @@
     },
   );
 
-  const current = computed(() => displayExhibitions.value[currentIdx.value] || ({} as Exhibition));
+  const current = computed(
+    () => displayExhibitions.value[currentIdx.value] || ({} as Exhibition),
+  );
 
   const progressWidth = computed(() => {
     if (displayExhibitions.value.length <= 1) return '0%';
@@ -292,7 +316,8 @@
 
   const prev = () => {
     currentIdx.value =
-      (currentIdx.value - 1 + displayExhibitions.value.length) % displayExhibitions.value.length;
+      (currentIdx.value - 1 + displayExhibitions.value.length) %
+      displayExhibitions.value.length;
   };
 
   const next = () => {
@@ -300,7 +325,8 @@
   };
 
   // ===== 关注/收藏状态：与 ExhibitionList/MuseumInfo 共享 useExhibitionPrefs =====
-  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } = useExhibitionPrefs(() => props.museumId);
+  const { isFollowed, isFavorited, toggleFollow, toggleFavorite } =
+    useExhibitionPrefs(() => props.museumId);
 
   const isFavoritedActive = (exh: Exhibition) => {
     return exh.id != null && isFavorited(Number(exh.id));
@@ -329,4 +355,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

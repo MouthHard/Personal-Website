@@ -6,7 +6,9 @@
 </template>
 
 <script setup lang="ts">
-import NavBar from './components/common/NavBar/index.vue';
+  import NavBar from './components/common/NavBar/index.vue';
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

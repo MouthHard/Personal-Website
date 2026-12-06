@@ -179,88 +179,49 @@ export const workTypeLabels: Record<string, string> = Object.fromEntries(
   Object.entries(workTypeConfigs).map(([k, v]) => [k, v.name]),
 ) as Record<string, string>;
 
+/**
+ * 攻略筛选分类（v2）
+ *
+ * 设计原则：
+ * 1. 每个维度只表达一件事，互不重叠——季节只谈"何时去"，题材只谈"看什么"。
+ * 2. 粒度服从内容量。全站仅 30 篇攻略，单维度控制在 4-6 项，
+ *    低于 3 篇的取值不上线（侧栏另有 count>0 兜底过滤）。
+ * 3. 覆盖优先。6 个题材桶完整吸收原先 45 个细分标签，不丢任何旧取值：
+ *    山野地貌 ← 山岳/峡谷/冰川/溶洞/沙漠/草原/森林
+ *    水域海岛 ← 海洋/海岸线/岛屿/湖泊/瀑布/湿地
+ *    天象光影 ← 极光/星空/日出/日落/云海/彩虹/雾景/雷电/雪景/冬季雪景
+ *    四季花木 ← 春季花海/樱花季/油菜花季/薰衣草季/夏季绿荫/秋季红叶/银杏季
+ *    人文城事 ← 古迹遗址/宗教建筑/城堡宫殿/博物馆/都市风光/市集文化/节庆活动/乡村田园
+ *    生态摄影 ← 野生动物/鸟类/哺乳动物/海洋生物/昆虫微距/大熊猫/企鹅
+ */
+
+// 出行方式：按"动力来源"三分为自驾/人力/被组织，避免交通、组织、体力三条轴混排
 export const travelModes = [
-  { id: 'self-drive', label: '自驾游', icon: '🚗', count: 0 },
-  { id: 'group-tour', label: '跟团游', icon: '👥', count: 0 },
-  { id: 'guided', label: '向导游', icon: '🗺️', count: 0 },
-  { id: 'hiking', label: '徒步游', icon: '🥾', count: 0 },
-  { id: 'cycling', label: '骑行游', icon: '🚴', count: 0 },
-  { id: 'backpacking', label: '背包游', icon: '🎒', count: 0 },
-  { id: 'photography-tour', label: '摄影团', icon: '📸', count: 0 },
-  { id: 'cruise', label: '邮轮游', icon: '🚢', count: 0 },
-  { id: 'rv-camping', label: '房车游', icon: '🚐', count: 0 },
-  { id: 'train-travel', label: '火车游', icon: '🚄', count: 0 },
+  { id: 'self-drive', label: '自驾房车', icon: '🚗', count: 0 },
+  { id: 'hike-bike', label: '徒步骑行', icon: '🥾', count: 0 },
+  { id: 'guided', label: '跟团向导', icon: '👥', count: 0 },
+  { id: 'photo-tour', label: '摄影团', icon: '📸', count: 0 },
+  { id: 'cruise-train', label: '邮轮火车', icon: '🚢', count: 0 },
 ];
 
-export const naturalScenery = [
-  { id: 'mountain', label: '山岳', icon: '⛰️', count: 0 },
-  { id: 'ocean', label: '海洋', icon: '🌊', count: 0 },
-  { id: 'forest', label: '森林', icon: '🌲', count: 0 },
-  { id: 'desert', label: '沙漠', icon: '🏜️', count: 0 },
-  { id: 'lake', label: '湖泊', icon: '💧', count: 0 },
-  { id: 'waterfall', label: '瀑布', icon: '💦', count: 0 },
-  { id: 'grassland', label: '草原', icon: '🌾', count: 0 },
-  { id: 'glacier', label: '冰川', icon: '🏔️', count: 0 },
-  { id: 'canyon', label: '峡谷', icon: '🏔️', count: 0 },
-  { id: 'cave', label: '溶洞', icon: '🕳️', count: 0 },
-  { id: 'coastline', label: '海岸线', icon: '🏖️', count: 0 },
-  { id: 'island', label: '岛屿', icon: '🏝️', count: 0 },
-  { id: 'wetland', label: '湿地', icon: '🦆', count: 0 },
+// 风景题材：6 桶覆盖全部主流细分题材，顺序按"自然 → 天象 → 物候 → 人文 → 生态"递进
+export const sceneryThemes = [
+  { id: 'landform', label: '山野地貌', icon: '⛰️', count: 0 },
+  { id: 'water', label: '水域海岛', icon: '🌊', count: 0 },
+  { id: 'sky', label: '天象光影', icon: '🌌', count: 0 },
+  { id: 'season', label: '四季花木', icon: '🌸', count: 0 },
+  { id: 'culture', label: '人文城事', icon: '🏛️', count: 0 },
+  { id: 'wildlife', label: '生态摄影', icon: '🦅', count: 0 },
 ];
 
-export const weatherScenery = [
-  { id: 'aurora', label: '极光', icon: '🌌', count: 0 },
-  { id: 'sunrise', label: '日出', icon: '🌅', count: 0 },
-  { id: 'sunset', label: '日落', icon: '🌇', count: 0 },
-  { id: 'clouds', label: '云海', icon: '☁️', count: 0 },
-  { id: 'rainbow', label: '彩虹', icon: '🌈', count: 0 },
-  { id: 'starry', label: '星空', icon: '⭐', count: 0 },
-  { id: 'fog', label: '雾景', icon: '🌫️', count: 0 },
-  { id: 'lightning', label: '雷电', icon: '⚡', count: 0 },
-  { id: 'snow-scene', label: '雪景', icon: '❄️', count: 0 },
-];
-
-export const seasonalScenery = [
-  { id: 'spring-flowers', label: '春季花海', icon: '🌸', count: 0 },
-  { id: 'summer-green', label: '夏季绿荫', icon: '🌿', count: 0 },
-  { id: 'autumn-leaves', label: '秋季红叶', icon: '🍂', count: 0 },
-  { id: 'winter-snow', label: '冬季雪景', icon: '❄️', count: 0 },
-  { id: 'cherry-blossom', label: '樱花季', icon: '🌼', count: 0 },
-  { id: 'lavender', label: '薰衣草季', icon: '💜', count: 0 },
-  { id: 'rapeseed', label: '油菜花季', icon: '💛', count: 0 },
-  { id: 'ginkgo', label: '银杏季', icon: '💛', count: 0 },
-];
-
-export const culturalScenery = [
-  { id: 'ancient', label: '古迹遗址', icon: '🏛️', count: 0 },
-  { id: 'city', label: '都市风光', icon: '🏙️', count: 0 },
-  { id: 'village', label: '乡村田园', icon: '🏘️', count: 0 },
-  { id: 'festival', label: '节庆活动', icon: '🎭', count: 0 },
-  { id: 'temple', label: '宗教建筑', icon: '⛩️', count: 0 },
-  { id: 'museum', label: '博物馆', icon: '🏛️', count: 0 },
-  { id: 'castle', label: '城堡宫殿', icon: '🏰', count: 0 },
-  { id: 'market', label: '市集文化', icon: '🛒', count: 0 },
-];
-
-export const wildlifeScenery = [
-  { id: 'birds', label: '鸟类摄影', icon: '🦅', count: 0 },
-  { id: 'mammals', label: '哺乳动物', icon: '🦁', count: 0 },
-  { id: 'marine', label: '海洋生物', icon: '🐋', count: 0 },
-  { id: 'insects', label: '昆虫微距', icon: '🦋', count: 0 },
-  { id: 'safari', label: '野生动物', icon: '🦒', count: 0 },
-  { id: 'panda', label: '大熊猫', icon: '🐼', count: 0 },
-  { id: 'penguin', label: '企鹅', icon: '🐧', count: 0 },
-];
-
+// 目的地：只保留与内容量匹配的洲级粗分，中国不再与亚洲并列
 export const locations = [
-  { id: 'china', label: '中国', icon: '🇨🇳', count: 0 },
-  { id: 'asia', label: '亚洲', icon: '🌏', count: 0 },
+  { id: 'china', label: '国内', icon: '🇨🇳', count: 0 },
+  { id: 'asia', label: '亚洲其他', icon: '🌏', count: 0 },
   { id: 'europe', label: '欧洲', icon: '🌍', count: 0 },
-  { id: 'north-america', label: '北美洲', icon: '🌎', count: 0 },
-  { id: 'south-america', label: '南美洲', icon: '🌎', count: 0 },
-  { id: 'africa', label: '非洲', icon: '🌍', count: 0 },
+  { id: 'americas', label: '美洲', icon: '🌎', count: 0 },
   { id: 'oceania', label: '大洋洲', icon: '🌏', count: 0 },
-  { id: 'antarctica', label: '南极洲', icon: '🐧', count: 0 },
+  { id: 'africa-polar', label: '非洲极地', icon: '🌍', count: 0 },
 ];
 
 export const seasons = [
@@ -268,28 +229,23 @@ export const seasons = [
   { id: 'summer', label: '夏季', icon: '☀️', count: 0 },
   { id: 'autumn', label: '秋季', icon: '🍂', count: 0 },
   { id: 'winter', label: '冬季', icon: '❄️', count: 0 },
-  { id: 'all-year', label: '四季皆宜', icon: '🌈', count: 0 },
+  { id: 'all-year', label: '全年', icon: '🌈', count: 0 },
 ];
 
 export const durations = [
   { id: '1-3', label: '1-3天', icon: '📅', count: 0 },
   { id: '4-7', label: '4-7天', icon: '📅', count: 0 },
   { id: '8-14', label: '8-14天', icon: '📅', count: 0 },
-  { id: '15-30', label: '15-30天', icon: '📅', count: 0 },
-  { id: '30+', label: '30天以上', icon: '📅', count: 0 },
+  { id: '15+', label: '15天以上', icon: '📅', count: 0 },
 ];
 
+// 筛选 id → 数据中的中文取值，三张表必须与 static-data 里的字段值严格一致
 export const guideModeMap: Record<string, string> = {
-  'self-drive': '自驾游',
-  'group-tour': '跟团游',
-  guided: '向导游',
-  hiking: '徒步游',
-  cycling: '骑行游',
-  backpacking: '背包游',
-  'photography-tour': '摄影团',
-  cruise: '邮轮游',
-  'rv-camping': '房车游',
-  'train-travel': '火车游',
+  'self-drive': '自驾房车',
+  'hike-bike': '徒步骑行',
+  guided: '跟团向导',
+  'photo-tour': '摄影团',
+  'cruise-train': '邮轮火车',
 };
 
 export const guideSeasonMap: Record<string, string> = {
@@ -304,56 +260,16 @@ export const guideDurationMap: Record<string, string> = {
   '1-3': '1-3天',
   '4-7': '4-7天',
   '8-14': '8-14天',
-  '15-30': '15-30天',
-  '30+': '30天以上',
+  '15+': '15天以上',
 };
 
 export const guideThemeMap: Record<string, string> = {
-  mountain: '山岳',
-  ocean: '海洋',
-  forest: '森林',
-  desert: '沙漠',
-  lake: '湖泊',
-  waterfall: '瀑布',
-  grassland: '草原',
-  glacier: '冰川',
-  canyon: '峡谷',
-  cave: '溶洞',
-  coastline: '海岸线',
-  island: '岛屿',
-  wetland: '湿地',
-  aurora: '极光',
-  sunrise: '日出',
-  sunset: '日落',
-  clouds: '云海',
-  rainbow: '彩虹',
-  starry: '星空',
-  fog: '雾景',
-  lightning: '雷电',
-  'snow-scene': '雪景',
-  'spring-flowers': '春季花海',
-  'summer-green': '夏季绿荫',
-  'autumn-leaves': '秋季红叶',
-  'winter-snow': '冬季雪景',
-  'cherry-blossom': '樱花季',
-  lavender: '薰衣草季',
-  rapeseed: '油菜花季',
-  ginkgo: '银杏季',
-  ancient: '古迹遗址',
-  city: '都市风光',
-  village: '乡村田园',
-  festival: '节庆活动',
-  temple: '宗教建筑',
-  museum: '博物馆',
-  castle: '城堡宫殿',
-  market: '市集文化',
-  birds: '鸟类摄影',
-  mammals: '哺乳动物',
-  marine: '海洋生物',
-  insects: '昆虫微距',
-  safari: '野生动物',
-  panda: '大熊猫',
-  penguin: '企鹅',
+  landform: '山野地貌',
+  water: '水域海岛',
+  sky: '天象光影',
+  season: '四季花木',
+  culture: '人文城事',
+  wildlife: '生态摄影',
 };
 
 export const cachedViews = [

@@ -645,4 +645,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

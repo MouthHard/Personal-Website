@@ -51,7 +51,9 @@
           <span>{{ spot.location }}</span>
         </div>
         <div v-if="spot.tags && spot.tags.length" class="ticket-tags">
-          <span v-for="t in spot.tags.slice(0, 3)" :key="t" class="tt-tag">{{ t }}</span>
+          <span v-for="t in spot.tags.slice(0, 3)" :key="t" class="tt-tag">
+            {{ t }}
+          </span>
         </div>
       </div>
 
@@ -75,19 +77,42 @@
         </div>
         <div class="stub-divider" />
         <div class="stub-actions">
-          <button class="s-act s-like" :class="{ on: isLike(spot.id) }" title="点赞" @click.stop="emit('like', spot.id)">
+          <button
+            class="s-act s-like"
+            :class="{ on: isLike(spot.id) }"
+            title="点赞"
+            @click.stop="emit('like', spot.id)"
+          >
             <ThumbUpIcon :size="22" :filled="isLike(spot.id)" />
           </button>
-          <button class="s-act s-want" :class="{ on: isWant(spot.id) }" title="想去" @click.stop="emit('want', spot.id)">
+          <button
+            class="s-act s-want"
+            :class="{ on: isWant(spot.id) }"
+            title="想去"
+            @click.stop="emit('want', spot.id)"
+          >
             <HeartIcon :size="22" :filled="isWant(spot.id)" />
           </button>
-          <button class="s-act s-been" :class="{ on: isBeen(spot.id) }" title="去过" @click.stop="emit('been', spot.id)">
+          <button
+            class="s-act s-been"
+            :class="{ on: isBeen(spot.id) }"
+            title="去过"
+            @click.stop="emit('been', spot.id)"
+          >
             <FlagIcon :size="22" :filled="isBeen(spot.id)" />
           </button>
-          <button class="s-act s-share" title="分享" @click.stop="emit('share', spot.id)">
+          <button
+            class="s-act s-share"
+            title="分享"
+            @click.stop="emit('share', spot.id)"
+          >
             <ShareIcon :size="18" />
           </button>
-          <button class="s-act s-remove" title="移除" @click.stop="emit('remove', spot.id)">
+          <button
+            class="s-act s-remove"
+            title="移除"
+            @click.stop="emit('remove', spot.id)"
+          >
             <CloseIcon :size="18" />
           </button>
         </div>
@@ -98,4 +123,6 @@
   </ul>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -45,7 +45,9 @@
       const spots = props.sceneryData.spots || [];
       const avgRating =
         spots.length > 0
-          ? (spots.reduce((sum, s) => sum + (s.rating || 0), 0) / spots.length).toFixed(1)
+          ? (
+              spots.reduce((sum, s) => sum + (s.rating || 0), 0) / spots.length
+            ).toFixed(1)
           : '0';
       const totalReviewCount = spots.reduce((sum, s) => {
         const m = (s.reviewCount || '').match(/([\d,]+)/);
@@ -59,8 +61,10 @@
       const worldHeritageCount = overview.worldHeritageCount ?? 0;
       const heritageCount =
         overview.intangibleHeritageCount ??
-        (props.sceneryData.craftWorkshops?.filter((c: any) => c.heritageLevel).length || 0) +
-          (props.sceneryData.performances?.filter((p: any) => p.heritageLevel).length || 0);
+        (props.sceneryData.craftWorkshops?.filter((c: any) => c.heritageLevel)
+          .length || 0) +
+          (props.sceneryData.performances?.filter((p: any) => p.heritageLevel)
+            .length || 0);
 
       stats.value = [
         { value: fiveACount, label: '5A景区' },
@@ -71,7 +75,9 @@
         { value: routeCount, label: '推荐路线' },
       ];
 
-      const sortedSpots = [...spots].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const sortedSpots = [...spots].sort(
+        (a, b) => (b.rating || 0) - (a.rating || 0),
+      );
       hotSpots.value = sortedSpots.slice(0, 6);
 
       if (props.sceneryData.seasonal && props.sceneryData.seasonal.length > 0) {
@@ -83,18 +89,58 @@
         }));
       } else {
         detailedSeasons.value = [
-          { name: '春季', description: '万物复苏，春暖花开', activities: ['赏花', '踏青', '春游'], image: '' },
-          { name: '夏季', description: '阳光明媚，绿树成林', activities: ['避暑', '游泳', '露营'], image: '' },
-          { name: '秋季', description: '秋高气爽，层林尽叶', activities: ['赏秋', '登山', '采摘'], image: '' },
-          { name: '冬季', description: '银装素裹，冰天雪地', activities: ['滑雪', '温泉', '赏雪'], image: '' },
+          {
+            name: '春季',
+            description: '万物复苏，春暖花开',
+            activities: ['赏花', '踏青', '春游'],
+            image: '',
+          },
+          {
+            name: '夏季',
+            description: '阳光明媚，绿树成林',
+            activities: ['避暑', '游泳', '露营'],
+            image: '',
+          },
+          {
+            name: '秋季',
+            description: '秋高气爽，层林尽叶',
+            activities: ['赏秋', '登山', '采摘'],
+            image: '',
+          },
+          {
+            name: '冬季',
+            description: '银装素裹，冰天雪地',
+            activities: ['滑雪', '温泉', '赏雪'],
+            image: '',
+          },
         ];
       }
     } else {
       detailedSeasons.value = [
-        { name: '春季', description: '万物复苏，春暖花开', activities: ['赏花', '踏青', '春游'], image: '' },
-        { name: '夏季', description: '阳光明媚，绿树成林', activities: ['避暑', '游泳', '露营'], image: '' },
-        { name: '秋季', description: '秋高气爽，层林尽叶', activities: ['赏秋', '登山', '采摘'], image: '' },
-        { name: '冬季', description: '银装素裹，冰天雪地', activities: ['滑雪', '温泉', '赏雪'], image: '' },
+        {
+          name: '春季',
+          description: '万物复苏，春暖花开',
+          activities: ['赏花', '踏青', '春游'],
+          image: '',
+        },
+        {
+          name: '夏季',
+          description: '阳光明媚，绿树成林',
+          activities: ['避暑', '游泳', '露营'],
+          image: '',
+        },
+        {
+          name: '秋季',
+          description: '秋高气爽，层林尽叶',
+          activities: ['赏秋', '登山', '采摘'],
+          image: '',
+        },
+        {
+          name: '冬季',
+          description: '银装素裹，冰天雪地',
+          activities: ['滑雪', '温泉', '赏雪'],
+          image: '',
+        },
       ];
     }
   };
@@ -122,4 +168,6 @@
   </div>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

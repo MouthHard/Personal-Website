@@ -21,12 +21,18 @@
       </div>
 
       <div class="food-info">
-        <span class="food-index"><span>{{ String(idx + 1).padStart(2, '0') }}</span></span>
+        <span class="food-index">
+          <span>{{ String(idx + 1).padStart(2, '0') }}</span>
+        </span>
         <div class="food-main">
           <h4 class="food-name">{{ getFoodName(foodId) }}</h4>
           <div class="food-meta">
-            <span v-if="getFoodCategory(foodId)" class="food-category">{{ getFoodCategory(foodId) }}</span>
-            <span v-if="getFoodPrice(foodId)" class="food-price">¥{{ getFoodPrice(foodId) }}</span>
+            <span v-if="getFoodCategory(foodId)" class="food-category">
+              {{ getFoodCategory(foodId) }}
+            </span>
+            <span v-if="getFoodPrice(foodId)" class="food-price">
+              ¥{{ getFoodPrice(foodId) }}
+            </span>
           </div>
           <div class="season-actions" @click.stop>
             <button
@@ -35,7 +41,10 @@
               aria-label="点赞"
               @click="toggleFoodThumbsUpWithToast(foodId)"
             >
-              <ThumbUpIcon class="s-action-icon" :filled="isFoodThumbsUp(foodId)" />
+              <ThumbUpIcon
+                class="s-action-icon"
+                :filled="isFoodThumbsUp(foodId)"
+              />
             </button>
             <button
               class="s-action s-share"
@@ -118,8 +127,7 @@
   const getFoodImage = (foodId: string) =>
     foodMap.value.get(foodId)?.image || '';
 
-  const getFoodPrice = (foodId: string) =>
-    foodMap.value.get(foodId)?.price;
+  const getFoodPrice = (foodId: string) => foodMap.value.get(foodId)?.price;
 
   const getFoodCategory = (foodId: string) =>
     foodMap.value.get(foodId)?.category;
@@ -134,7 +142,9 @@
 
   const { isWant, isEaten, toggleCheckin } = useCheckin();
   const { isThumbsUp, toggleThumbsUp } = useFoodPrefs();
-  const detailThumbsUp = computed(() => detailFood.value ? isThumbsUp(detailFood.value) : false);
+  const detailThumbsUp = computed(() =>
+    detailFood.value ? isThumbsUp(detailFood.value) : false,
+  );
 
   const foodOf = (foodId: string): Food | undefined =>
     foodMap.value.get(foodId);
@@ -144,7 +154,14 @@
     return food ? isThumbsUp(food) : false;
   };
 
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
   const { show: showToast } = useTravelToast();
 
   const openFoodShare = () => {
@@ -172,7 +189,12 @@
     if (food) {
       const wasLiked = isThumbsUp(food);
       toggleThumbsUp(food);
-      showToast({ type: 'like', message: wasLiked ? `已取消「${food.name}」的点赞` : `已为「${food.name}」点赞` });
+      showToast({
+        type: 'like',
+        message: wasLiked
+          ? `已取消「${food.name}」的点赞`
+          : `已为「${food.name}」点赞`,
+      });
     }
   };
 
@@ -180,14 +202,24 @@
     const food = foodOf(foodId);
     const wasWant = isWant(foodId);
     toggleCheckin(foodId, 'want');
-    showToast({ type: 'want', message: wasWant ? `「${food?.name || ''}」已移出想吃清单` : `「${food?.name || ''}」已收入想吃清单` });
+    showToast({
+      type: 'want',
+      message: wasWant
+        ? `「${food?.name || ''}」已移出想吃清单`
+        : `「${food?.name || ''}」已收入想吃清单`,
+    });
   };
 
   const toggleEatenWithToast = (foodId: string): void => {
     const food = foodOf(foodId);
     const wasEaten = isEaten(foodId);
     toggleCheckin(foodId, 'eaten');
-    showToast({ type: 'eaten', message: wasEaten ? `已取消品鉴「${food?.name || ''}」` : `已品鉴「${food?.name || ''}」` });
+    showToast({
+      type: 'eaten',
+      message: wasEaten
+        ? `已取消品鉴「${food?.name || ''}」`
+        : `已品鉴「${food?.name || ''}」`,
+    });
   };
 
   const openFoodById = (foodId: string) => {
@@ -196,4 +228,6 @@
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

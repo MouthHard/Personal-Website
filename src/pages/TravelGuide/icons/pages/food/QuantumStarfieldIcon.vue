@@ -37,11 +37,37 @@
     </g>
 
     <g transform="translate(360, 26)">
-      <circle r="46" fill="none" stroke="#00f0ff" stroke-opacity="0.07" stroke-width="0.4" />
-      <circle r="32" fill="none" stroke="#00f0ff" stroke-opacity="0.1" stroke-width="0.4" />
-      <circle r="18" fill="none" stroke="#00f0ff" stroke-opacity="0.14" stroke-width="0.4" />
+      <circle
+        r="46"
+        fill="none"
+        stroke="#00f0ff"
+        stroke-opacity="0.07"
+        stroke-width="0.4"
+      />
+      <circle
+        r="32"
+        fill="none"
+        stroke="#00f0ff"
+        stroke-opacity="0.1"
+        stroke-width="0.4"
+      />
+      <circle
+        r="18"
+        fill="none"
+        stroke="#00f0ff"
+        stroke-opacity="0.14"
+        stroke-width="0.4"
+      />
       <circle r="1.3" fill="#7df9ff" fill-opacity="0.75" />
-      <line x1="0" y1="0" x2="46" y2="0" stroke="#00f0ff" stroke-opacity="0.32" stroke-width="0.6">
+      <line
+        x1="0"
+        y1="0"
+        x2="46"
+        y2="0"
+        stroke="#00f0ff"
+        stroke-opacity="0.32"
+        stroke-width="0.6"
+      >
         <animateTransform
           attributeName="transform"
           type="rotate"
@@ -54,10 +80,30 @@
     </g>
 
     <g transform="translate(36, 102)">
-      <circle r="20" fill="none" stroke="#00f0ff" stroke-opacity="0.09" stroke-width="0.4" />
-      <circle r="10" fill="none" stroke="#00f0ff" stroke-opacity="0.13" stroke-width="0.4" />
+      <circle
+        r="20"
+        fill="none"
+        stroke="#00f0ff"
+        stroke-opacity="0.09"
+        stroke-width="0.4"
+      />
+      <circle
+        r="10"
+        fill="none"
+        stroke="#00f0ff"
+        stroke-opacity="0.13"
+        stroke-width="0.4"
+      />
       <circle r="0.9" fill="#7df9ff" fill-opacity="0.65" />
-      <line x1="0" y1="0" x2="20" y2="0" stroke="#00f0ff" stroke-opacity="0.26" stroke-width="0.5">
+      <line
+        x1="0"
+        y1="0"
+        x2="20"
+        y2="0"
+        stroke="#00f0ff"
+        stroke-opacity="0.26"
+        stroke-width="0.5"
+      >
         <animateTransform
           attributeName="transform"
           type="rotate"
@@ -128,8 +174,12 @@
     </g>
 
     <g fill="none" stroke="#00f0ff" stroke-opacity="0.18" stroke-width="0.4">
-      <path d="M 140 108 L 145 105 L 150 108 L 155 102 L 160 108 L 165 106 L 170 108" />
-      <path d="M 200 108 L 205 104 L 210 108 L 215 101 L 220 108 L 225 105 L 230 108" />
+      <path
+        d="M 140 108 L 145 105 L 150 108 L 155 102 L 160 108 L 165 106 L 170 108"
+      />
+      <path
+        d="M 200 108 L 205 104 L 210 108 L 215 101 L 220 108 L 225 105 L 230 108"
+      />
     </g>
 
     <g stroke="#00f0ff" stroke-opacity="0.13" stroke-width="0.4">
@@ -152,7 +202,7 @@
   </svg>
 </template>
 
-<style>
+<style scoped>
   .qs-twinkle-a {
     animation: qs-twinkle-a 3.5s ease-in-out infinite;
   }

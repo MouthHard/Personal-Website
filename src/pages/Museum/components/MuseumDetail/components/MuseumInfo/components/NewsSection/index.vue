@@ -38,10 +38,9 @@
   import {
     EmptyBoxIcon,
     CalendarIcon,
-
     SparkleIcon,
   } from '@/pages/Museum/icons/common';
-import TowerIcon from '@/pages/Museum/icons/common/TowerIcon.vue';
+  import TowerIcon from '@/pages/Museum/icons/common/TowerIcon.vue';
 
   interface Props {
     museum: Museum;
@@ -56,4 +55,6 @@ import TowerIcon from '@/pages/Museum/icons/common/TowerIcon.vue';
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

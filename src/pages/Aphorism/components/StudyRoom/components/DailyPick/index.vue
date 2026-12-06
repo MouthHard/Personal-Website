@@ -113,7 +113,7 @@
 <script setup lang="ts">
   import { ref, computed, watch } from 'vue';
   import type { Poem } from '@/typesOfPages/aphorism/poem';
-  import RefreshIcon from '../../../icons/StudyRoom/RefreshIcon.vue';
+  import RefreshIcon from '../../../../icons/StudyRoom/RefreshIcon.vue';
   import { getBackgroundUrl } from '@/composables/aphorism/usePoemBackground';
 
   defineOptions({ name: 'DailyPick' });
@@ -212,3 +212,7 @@
     { immediate: true },
   );
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

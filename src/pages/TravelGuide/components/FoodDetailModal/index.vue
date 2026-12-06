@@ -20,13 +20,19 @@
             <span class="statusbar-sep">//</span>
             <span class="statusbar-mode">ANALYSIS</span>
             <span class="statusbar-spacer"></span>
-            <span class="statusbar-id">ID:0x{{ food.id.slice(0, 4).toUpperCase() }}</span>
+            <span class="statusbar-id">
+              ID:0x{{ food.id.slice(0, 4).toUpperCase() }}
+            </span>
           </div>
 
           <!-- 扫描脉冲线 -->
           <div class="detail-scanline"></div>
 
-          <button class="detail-close" aria-label="关闭" @click="$emit('close')">
+          <button
+            class="detail-close"
+            aria-label="关闭"
+            @click="$emit('close')"
+          >
             <CloseIcon class="close-icon" />
           </button>
 
@@ -40,11 +46,7 @@
               </div>
 
               <div class="detail-hero">
-                <img
-                  :src="food.image"
-                  :alt="food.name"
-                  class="detail-image"
-                />
+                <img :src="food.image" :alt="food.name" class="detail-image" />
                 <div class="detail-hero-shade"></div>
                 <div class="detail-hero-grid"></div>
 
@@ -55,7 +57,9 @@
                   <span class="detail-badge-rating">
                     <StarIcon class="badge-star" />
                     {{ food.rating ?? 0 }}
-                    <span v-if="food.reviewCount" class="badge-review-count">({{ food.reviewCount }})</span>
+                    <span v-if="food.reviewCount" class="badge-review-count">
+                      ({{ food.reviewCount }})
+                    </span>
                   </span>
                 </div>
               </div>
@@ -79,7 +83,6 @@
                   <span class="action-label">点赞</span>
                 </button>
                 <button
-
                   class="action-btn action-share"
                   aria-label="分享"
                   @click="$emit('share')"
@@ -95,7 +98,10 @@
                   :class="{ active: isEaten(food.id) }"
                   @click="handleToggleEaten"
                 >
-                  <UtensilsIcon class="checkin-icon" :filled="isEaten(food.id)" />
+                  <UtensilsIcon
+                    class="checkin-icon"
+                    :filled="isEaten(food.id)"
+                  />
                   <span>已吃</span>
                 </button>
                 <button
@@ -116,14 +122,25 @@
                   <span class="header-mark-text">DATA_CRYSTAL</span>
                 </div>
                 <h2 class="detail-name">{{ food.name }}</h2>
-                <div v-if="food.taste || food.cookingMethod" class="detail-meta-row">
-                  <span v-if="food.taste" class="detail-meta-chip detail-meta-taste">
+                <div
+                  v-if="food.taste || food.cookingMethod"
+                  class="detail-meta-row"
+                >
+                  <span
+                    v-if="food.taste"
+                    class="detail-meta-chip detail-meta-taste"
+                  >
                     <span class="meta-chip-label">口味</span>
                     <span class="meta-chip-value">{{ food.taste }}</span>
                   </span>
-                  <span v-if="food.cookingMethod" class="detail-meta-chip detail-meta-cook">
+                  <span
+                    v-if="food.cookingMethod"
+                    class="detail-meta-chip detail-meta-cook"
+                  >
                     <span class="meta-chip-label">做法</span>
-                    <span class="meta-chip-value">{{ food.cookingMethod }}</span>
+                    <span class="meta-chip-value">
+                      {{ food.cookingMethod }}
+                    </span>
                   </span>
                 </div>
               </header>
@@ -241,7 +258,9 @@
     toggleCheckin(props.food.id, 'eaten');
     showToast({
       type: 'eaten',
-      message: wasEaten ? `已取消品鉴「${props.food.name}」` : `已品鉴「${props.food.name}」`,
+      message: wasEaten
+        ? `已取消品鉴「${props.food.name}」`
+        : `已品鉴「${props.food.name}」`,
     });
   };
 
@@ -251,9 +270,13 @@
     toggleCheckin(props.food.id, 'want');
     showToast({
       type: 'want',
-      message: wasWant ? `「${props.food.name}」已移出想吃清单` : `「${props.food.name}」已收入想吃清单`,
+      message: wasWant
+        ? `「${props.food.name}」已移出想吃清单`
+        : `「${props.food.name}」已收入想吃清单`,
     });
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

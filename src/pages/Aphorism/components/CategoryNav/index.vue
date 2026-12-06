@@ -116,8 +116,6 @@
   import SchoolIcon from '@/pages/Aphorism/icons/common/SchoolIcon.vue';
   import SubjectIcon from '@/pages/Aphorism/icons/common/SubjectIcon.vue';
   import UsageIcon from '@/pages/Aphorism/icons/common/UsageIcon.vue';
-  import './index.scss';
-  import './responsive.scss';
 
   const emit = defineEmits<{
     (e: 'category-change', categoryId: string, subCategoryId?: number): void;
@@ -265,3 +263,8 @@
     { immediate: true },
   );
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

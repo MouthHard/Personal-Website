@@ -14,7 +14,6 @@
   defineProps<{
     seasons: Season[];
   }>();
-
 </script>
 
 <template>
@@ -27,15 +26,20 @@
     </h3>
     <div class="seasons-detail">
       <template v-if="seasons.length > 0">
-          <div
-            v-for="(season, index) in seasons"
-            :key="index"
-            class="season-detail-item"
-            :data-season="season.name"
-            :style="`--index: ${index}`"
-          >
+        <div
+          v-for="(season, index) in seasons"
+          :key="index"
+          class="season-detail-item"
+          :data-season="season.name"
+          :style="`--index: ${index}`"
+        >
           <div v-if="season.image" class="season-image-wrap">
-            <img :src="season.image" :alt="season.name" class="season-image" loading="lazy" />
+            <img
+              :src="season.image"
+              :alt="season.name"
+              class="season-image"
+              loading="lazy"
+            />
           </div>
           <h4 class="season-name">{{ season.name }}</h4>
           <p class="season-description">{{ season.description }}</p>
@@ -45,7 +49,6 @@
               :key="actIndex"
               class="activity-tag"
               :class="`tag-${(actIndex % 4) + 1}`"
-
             >
               {{ activity }}
             </span>
@@ -61,4 +64,6 @@
   </section>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

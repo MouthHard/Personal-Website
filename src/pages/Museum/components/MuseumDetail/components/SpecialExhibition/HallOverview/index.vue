@@ -74,7 +74,16 @@
 </template>
 
 <script setup lang="ts">
-  import { TicketIcon, LocationIcon, HeadphoneIcon, ClockIcon, TimerIcon, VaseIcon, ImageIcon, VisitorsIcon } from '@/pages/Museum/icons/common';
+  import {
+    TicketIcon,
+    LocationIcon,
+    HeadphoneIcon,
+    ClockIcon,
+    TimerIcon,
+    VaseIcon,
+    ImageIcon,
+    VisitorsIcon,
+  } from '@/pages/Museum/icons/common';
   import type { ExhibitionHall } from '@/typesOfPages/museum';
 
   interface Props {
@@ -84,4 +93,6 @@
   defineProps<Props>();
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

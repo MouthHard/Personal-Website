@@ -15,7 +15,7 @@
 
       <ul class="tab-list">
         <li
-          v-for="(tab ) in tabs"
+          v-for="tab in tabs"
           :key="tab.id"
           class="tab-item"
           :class="{ active: activeTab === tab.id }"
@@ -36,12 +36,16 @@
           <span class="item-icon-housing">
             <span class="housing-ring"></span>
             <span class="housing-glow"></span>
-            <component :is="iconMap[tab.id]" width="24" height="24" class="item-icon" />
+            <component
+              :is="iconMap[tab.id]"
+              width="24"
+              height="24"
+              class="item-icon"
+            />
           </span>
 
           <span class="item-body">
             <span class="item-text">{{ tab.name }}</span>
-
           </span>
 
           <span class="item-scan-line"></span>
@@ -65,7 +69,9 @@
         "
         :key="provinceId + '-' + activeTab"
         :province-id="provinceId"
-        :spots-search-query="activeTab === 'spots' ? spotsSearchQuery : undefined"
+        :spots-search-query="
+          activeTab === 'spots' ? spotsSearchQuery : undefined
+        "
         class="tab-panel active"
         @navigate-to-spot="handleNavigateToSpot"
       />
@@ -108,7 +114,6 @@
   import SparklesIcon from '../../icons/common/SparklesIcon.vue';
   import MapIcon from '../../icons/common/MapIcon.vue';
   import TheaterMasksIcon from '../../icons/common/TheaterMasksIcon.vue';
-  import './index.scss';
 
   const travelStore = useTravelGuideStore();
 
@@ -129,7 +134,13 @@
     }
   };
 
-  watch(() => props.provinceId, () => { loadSceneryData(); }, { immediate: true });
+  watch(
+    () => props.provinceId,
+    () => {
+      loadSceneryData();
+    },
+    { immediate: true },
+  );
 
   const spotModalVisible = ref(false);
   const selectedSpot = ref<ScenerySpot | null>(null);
@@ -161,31 +172,56 @@
     isSpotBeen,
   } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const toggleSpotLike = (spotId: string) => {
     const wasLiked = isSpotLike(spotId);
     toggleSpotLikeRaw(spotId);
     const spot = (sceneryData.value?.spots || []).find((s) => s.id === spotId);
-    showToast({ type: 'like', message: wasLiked ? `已取消点赞 ${spot?.name ?? spotId}` : `已点赞 ${spot?.name ?? spotId}` });
+    showToast({
+      type: 'like',
+      message: wasLiked
+        ? `已取消点赞 ${spot?.name ?? spotId}`
+        : `已点赞 ${spot?.name ?? spotId}`,
+    });
   };
   const toggleSpotWant = (spotId: string) => {
     const wasWant = isSpotWant(spotId);
     toggleSpotWantRaw(spotId);
     const spot = (sceneryData.value?.spots || []).find((s) => s.id === spotId);
-    showToast({ type: 'want', message: wasWant ? `已移除想去 ${spot?.name ?? spotId}` : `已加入想去 ${spot?.name ?? spotId}` });
+    showToast({
+      type: 'want',
+      message: wasWant
+        ? `已移除想去 ${spot?.name ?? spotId}`
+        : `已加入想去 ${spot?.name ?? spotId}`,
+    });
   };
   const toggleSpotBeen = (spotId: string) => {
     const wasBeen = isSpotBeen(spotId);
     toggleSpotBeenRaw(spotId);
     const spot = (sceneryData.value?.spots || []).find((s) => s.id === spotId);
-    showToast({ type: 'eaten', message: wasBeen ? `已移除去过 ${spot?.name ?? spotId}` : `已标记去过 ${spot?.name ?? spotId}` });
+    showToast({
+      type: 'eaten',
+      message: wasBeen
+        ? `已移除去过 ${spot?.name ?? spotId}`
+        : `已标记去过 ${spot?.name ?? spotId}`,
+    });
   };
 
   const handleSpotShare = (spotId: string) => {
     const spot = (sceneryData.value?.spots || []).find((s) => s.id === spotId);
     if (spot) {
-      openShare(spot.name, `${spot.name}｜${spot.location}｜评分 ${spot.rating ?? 4.5}｜门票 ${spot.ticketPrice || '免费'}`);
+      openShare(
+        spot.name,
+        `${spot.name}｜${spot.location}｜评分 ${spot.rating ?? 4.5}｜门票 ${spot.ticketPrice || '免费'}`,
+      );
     }
   };
 
@@ -193,7 +229,11 @@
     const spot = (sceneryData.value?.spots || []).find((s) => s.id === spotId);
     if (spot) {
       const query = encodeURIComponent(`${spot.name} ${spot.location}`);
-      window.open(`https://www.amap.com/search?query=${query}`, '_blank', 'noopener,noreferrer');
+      window.open(
+        `https://www.amap.com/search?query=${query}`,
+        '_blank',
+        'noopener,noreferrer',
+      );
     }
   };
 
@@ -203,10 +243,13 @@
     discover: markRaw(SparklesIcon),
     spots: markRaw(MapIcon),
     experience: markRaw(TheaterMasksIcon),
-
   };
 
   const switchTab = (tabId: string) => {
     activeTab.value = tabId;
   };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

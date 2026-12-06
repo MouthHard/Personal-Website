@@ -448,7 +448,6 @@
                 文创
               </a>
             </li>
-
           </ul>
         </div>
         <div class="footer-links">
@@ -459,10 +458,7 @@
           <ul>
             <li v-for="link in friendLinks" :key="link.id">
               <span class="official-tag">官方网站</span>
-              <a
-                href="#"
-                @click.prevent="goToMuseum(link.id)"
-              >
+              <a href="#" @click.prevent="goToMuseum(link.id)">
                 {{ link.name }}
               </a>
             </li>
@@ -559,4 +555,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

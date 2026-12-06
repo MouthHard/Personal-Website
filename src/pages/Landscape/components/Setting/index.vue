@@ -34,21 +34,41 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, defineAsyncComponent } from 'vue'
-  import SettingsIcon from '@/pages/Landscape/icons/common/SettingsIcon.vue'
-  import SettingSidebar from './components/SettingSidebar/index.vue'
-  const AccountSection = defineAsyncComponent(() => import('./components/AccountSection/index.vue'))
-  const PhotographySection = defineAsyncComponent(() => import('./components/PhotographySection/index.vue'))
-  const UploadSection = defineAsyncComponent(() => import('./components/UploadSection/index.vue'))
-  const AppearanceSection = defineAsyncComponent(() => import('./components/AppearanceSection/index.vue'))
-  const CopyrightSection = defineAsyncComponent(() => import('./components/CopyrightSection/index.vue'))
-  const NotificationsSection = defineAsyncComponent(() => import('./components/NotificationsSection/index.vue'))
-  const SocialSection = defineAsyncComponent(() => import('./components/SocialSection/index.vue'))
-  const PrivacySection = defineAsyncComponent(() => import('./components/PrivacySection/index.vue'))
-  const AboutSection = defineAsyncComponent(() => import('./components/AboutSection/index.vue'))
+  import { ref, defineAsyncComponent } from 'vue';
+  import SettingsIcon from '@/pages/Landscape/icons/common/SettingsIcon.vue';
+  import SettingSidebar from './components/SettingSidebar/index.vue';
+  const AccountSection = defineAsyncComponent(
+    () => import('./components/AccountSection/index.vue'),
+  );
+  const PhotographySection = defineAsyncComponent(
+    () => import('./components/PhotographySection/index.vue'),
+  );
+  const UploadSection = defineAsyncComponent(
+    () => import('./components/UploadSection/index.vue'),
+  );
+  const AppearanceSection = defineAsyncComponent(
+    () => import('./components/AppearanceSection/index.vue'),
+  );
+  const CopyrightSection = defineAsyncComponent(
+    () => import('./components/CopyrightSection/index.vue'),
+  );
+  const NotificationsSection = defineAsyncComponent(
+    () => import('./components/NotificationsSection/index.vue'),
+  );
+  const SocialSection = defineAsyncComponent(
+    () => import('./components/SocialSection/index.vue'),
+  );
+  const PrivacySection = defineAsyncComponent(
+    () => import('./components/PrivacySection/index.vue'),
+  );
+  const AboutSection = defineAsyncComponent(
+    () => import('./components/AboutSection/index.vue'),
+  );
 
-  defineOptions({ name: 'Setting' })
+  defineOptions({ name: 'Setting' });
   const activeSection = ref('account');
 </script>
 
-<style lang="scss" src="./index.scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

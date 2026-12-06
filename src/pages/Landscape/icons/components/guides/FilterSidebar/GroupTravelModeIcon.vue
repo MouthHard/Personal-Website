@@ -1,0 +1,11 @@
+<template>
+  <svg viewBox="0 0 24 24">
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+    <path d="M3 12.5h18" />
+  </svg>
+</template>
+
+<script setup lang="ts">
+  defineOptions({ name: 'GroupTravelModeIcon' });
+</script>

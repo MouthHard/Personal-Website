@@ -3,7 +3,12 @@
     <div class="console-brand">TRAVEL&nbsp;BOY</div>
     <div class="modal-hero">
       <div class="screen-led"></div>
-      <img :src="spot.image" :alt="spot.name" class="modal-image" loading="lazy" />
+      <img
+        :src="spot.image"
+        :alt="spot.name"
+        class="modal-image"
+        loading="lazy"
+      />
       <div class="modal-hero-shade"></div>
     </div>
 
@@ -20,7 +25,9 @@
         v-for="cat in spot.landscapeCategory || []"
         :key="cat"
         class="prism-shard shard-cat"
-      >{{ cat }}</span>
+      >
+        {{ cat }}
+      </span>
       <div v-if="spot.rating" class="prism-shard shard-rating">
         <StarIcon width="13" height="13" />
         <span class="shard-rating-num">{{ spot.rating }}</span>
@@ -76,7 +83,6 @@
     <div class="console-speaker">
       <span v-for="n in 6" :key="n"></span>
     </div>
-
   </aside>
 </template>
 
@@ -106,4 +112,6 @@
   }>();
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -46,12 +46,8 @@
         </div>
 
         <div class="modal-footer">
-          <button class="btn btn-cancel" @click="handleClose">
-            取消
-          </button>
-          <button class="btn btn-save" @click="handleSave">
-            保存
-          </button>
+          <button class="btn btn-cancel" @click="handleClose">取消</button>
+          <button class="btn btn-save" @click="handleSave">保存</button>
         </div>
       </div>
     </div>
@@ -59,59 +55,69 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import CloseIcon from '../../../../icons/common/CloseIcon.vue';
+  import { ref, watch } from 'vue';
+  import CloseIcon from '../../../../icons/common/CloseIcon.vue';
 
-const props = defineProps({
-  visible: {
-    type: Boolean,
-    default: false
-  },
-  userData: {
-    type: Object,
-    default: () => ({
-      nickname: '',
-      bio: '',
-      location: ''
-    })
-  }
-});
+  const props = defineProps({
+    visible: {
+      type: Boolean,
+      default: false,
+    },
+    userData: {
+      type: Object,
+      default: () => ({
+        nickname: '',
+        bio: '',
+        location: '',
+      }),
+    },
+  });
 
-const emit = defineEmits(['close', 'save']);
+  const emit = defineEmits(['close', 'save']);
 
-const formData = ref({
-  nickname: '',
-  bio: '',
-  location: ''
-});
+  const formData = ref({
+    nickname: '',
+    bio: '',
+    location: '',
+  });
 
-watch(() => props.visible, (newVal) => {
-  if (newVal) {
-    formData.value = {
-      nickname: props.userData.nickname || '',
-      bio: props.userData.bio || '',
-      location: props.userData.location || ''
-    };
-  }
-}, { immediate: true });
+  watch(
+    () => props.visible,
+    (newVal) => {
+      if (newVal) {
+        formData.value = {
+          nickname: props.userData.nickname || '',
+          bio: props.userData.bio || '',
+          location: props.userData.location || '',
+        };
+      }
+    },
+    { immediate: true },
+  );
 
-watch(() => props.userData, (newData) => {
-  if (props.visible) {
-    formData.value = {
-      nickname: newData.nickname || '',
-      bio: newData.bio || '',
-      location: newData.location || ''
-    };
-  }
-}, { deep: true });
+  watch(
+    () => props.userData,
+    (newData) => {
+      if (props.visible) {
+        formData.value = {
+          nickname: newData.nickname || '',
+          bio: newData.bio || '',
+          location: newData.location || '',
+        };
+      }
+    },
+    { deep: true },
+  );
 
-const handleClose = () => {
-  emit('close');
-};
+  const handleClose = () => {
+    emit('close');
+  };
 
-const handleSave = () => {
-  emit('save', { ...formData.value });
-};
+  const handleSave = () => {
+    emit('save', { ...formData.value });
+  };
 </script>
 
-<style src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

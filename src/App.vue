@@ -240,4 +240,6 @@
     window.removeEventListener('mousemove', handlePointerMove);
   });
 </script>
-<style scoped lang="scss" src="@/assets/css/SolarSystem.scss" />
+<style scoped lang="scss">
+  @use './assets/css/SolarSystem.scss';
+</style>

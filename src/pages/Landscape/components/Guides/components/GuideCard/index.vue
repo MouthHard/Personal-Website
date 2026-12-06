@@ -1,62 +1,91 @@
 <template>
-  <article class="guide-card" @mousemove="handleCardMouseMove">
+  <article
+    class="guide-card"
+    @mousemove="handleCardMouseMove"
+    @mouseleave="handleCardMouseLeave"
+  >
+    <span class="map-frame" aria-hidden="true"></span>
+    <span class="sun-wash" aria-hidden="true"></span>
+
+    <!-- 顶部图例标签 -->
+    <div class="card-tags top-tags">
+      <span v-if="guide.travelMode" class="tag mode">
+        {{ guide.travelMode }}
+      </span>
+      <span v-if="guide.sceneryTheme" class="tag theme">
+        {{ guide.sceneryTheme }}
+      </span>
+      <span class="tag season">{{ seasonLabel }}</span>
+    </div>
+
     <div class="card-image" @click="$emit('click', guide)">
-      <LandscapeImage :src="guide.cover" :alt="guide.title" loading="lazy" />
-      <div class="image-overlay"></div>
+      <!-- 航拍相片：四角图钉钉在地图上 -->
+      <div class="photo-print">
+        <div class="photo-window">
+          <LandscapeImage
+            :src="guide.cover"
+            :alt="guide.title"
+            loading="lazy"
+          />
+          <div class="image-overlay"></div>
 
-      <!-- 状态标签 -->
-      <div class="card-badges">
-        <span v-if="guide.isFeatured" class="badge featured">
-          <StarIcon />
-          精选
-        </span>
-        <span v-if="guide.isNew" class="badge new">
-          <CircleIcon />
-          新
-        </span>
-        <span v-if="guide.isHot" class="badge hot">
-          <StarIcon />
-          热
-        </span>
-      </div>
+          <!-- 勘察章式状态标签 -->
+          <div class="card-badges">
+            <span v-if="guide.isFeatured" class="badge featured">
+              <StarIcon />
+              精选
+            </span>
+            <span v-if="guide.isNew" class="badge new">
+              <CircleIcon />
+              新
+            </span>
+            <span v-if="guide.isHot" class="badge hot">
+              <StarIcon />
+              热
+            </span>
+          </div>
 
-      <!-- 时长标签 -->
-      <div class="card-duration">
-        <ClockIcon />
-        <span>{{ guide.duration }}</span>
+          <!-- 季节勘察章 -->
+          <div class="survey-stamp" aria-hidden="true">
+            <span>{{ seasonLabel }}</span>
+            <span>FIELD</span>
+          </div>
+
+          <!-- 行进时间 + 地点：并排放在照片底部 -->
+          <div class="photo-meta">
+            <div class="card-duration">
+              <ClockIcon />
+              <span>{{ guide.duration }}</span>
+            </div>
+            <div class="card-location">
+              <LocationIcon />
+              <span>{{ guide.location }}</span>
+            </div>
+          </div>
+        </div>
+
+        <span class="pin pin-tl" aria-hidden="true"></span>
+        <span class="pin pin-tr" aria-hidden="true"></span>
+        <span class="pin pin-bl" aria-hidden="true"></span>
+        <span class="pin pin-br" aria-hidden="true"></span>
+
+        <!-- 罗盘：放在相片角落，指针跟随鼠标 -->
+        <div ref="compassRef" class="compass" aria-hidden="true">
+          <span class="compass-letter n">N</span>
+          <span class="compass-letter e">E</span>
+          <span class="compass-letter s">S</span>
+          <span class="compass-letter w">W</span>
+          <span class="compass-needle"></span>
+          <span class="compass-hub"></span>
+        </div>
       </div>
     </div>
 
     <div class="card-content">
-      <!-- 位置标签 -->
-      <div class="card-location">
-        <LocationIcon />
-        <span>{{ guide.location }}</span>
-      </div>
+      <h3 class="card-title">{{ guide.title }}</h3>
 
-      <!-- 标题-->
-      <div class="title-row">
-        <h3 class="card-title">{{ guide.title }}</h3>
-        <span v-if="guide.publishDate" class="publish-date">
-          {{ guide.publishDate }}
-        </span>
-      </div>
-
-      <!-- 简介 -->
       <p class="card-excerpt">{{ guide.excerpt }}</p>
 
-      <!-- 标签 -->
-      <div class="card-tags">
-        <span v-if="guide.travelMode" class="tag mode">
-          {{ guide.travelMode }}
-        </span>
-        <span v-if="guide.sceneryTheme" class="tag theme">
-          {{ guide.sceneryTheme }}
-        </span>
-        <span class="tag season">{{ seasonLabel }}</span>
-      </div>
-
-      <!-- 底部信息 -->
       <div class="card-footer">
         <div class="author-info">
           <LandscapeImage
@@ -65,16 +94,14 @@
             :alt="guide.author"
             variant="avatar"
           />
-          <div class="author-details">
-            <span class="author-name">{{ guide.author }}</span>
-            <span v-if="guide.category" class="author-badge">
-              {{ guide.category }}
-            </span>
-          </div>
+          <span class="author-name">{{ guide.author }}</span>
         </div>
+        <span v-if="guide.publishDate" class="publish-date">
+          {{ guide.publishDate }}
+        </span>
       </div>
 
-      <!-- 数据按钮-->
+      <!-- 图例栏：数据 -->
       <div class="card-stats-row">
         <div class="stat-item">
           <EyeIcon />
@@ -86,7 +113,7 @@
           :class="{ active: isLiked }"
           @click.stop="toggleLike"
         >
-          <ThumbUpIcon />
+          <ThumbUpIcon :filled="isLiked" />
           <span>{{ formatNumber(getCount().likes) }}</span>
         </button>
         <button
@@ -95,7 +122,7 @@
           :class="{ active: isLoved }"
           @click.stop="toggleLove"
         >
-          <HeartIcon />
+          <HeartIcon :filled="isLoved" />
           <span>{{ formatNumber(getCount().loves) }}</span>
         </button>
         <button
@@ -104,10 +131,14 @@
           :class="{ active: isFavorited }"
           @click.stop="toggleBookmark"
         >
-          <BookmarkIcon />
+          <BookmarkIcon :filled="isFavorited" />
           <span>{{ formatNumber(getCount().favorites) }}</span>
         </button>
-        <button class="stat-item" @click.stop="handleShare">
+        <button
+          class="stat-item interactive"
+          type="button"
+          @click.stop="handleShare"
+        >
           <ShareIcon />
           <span>{{ formatNumber(getCount().shares) }}</span>
         </button>
@@ -276,14 +307,41 @@
     }
   };
 
+  /** 罗盘元素：用于计算指针朝向 */
+  const compassRef = ref<HTMLElement | null>(null);
+
+  /** 纸面倾斜、反光位置，以及罗盘指针朝向 */
   const handleCardMouseMove = (event: MouseEvent) => {
     const card = event.currentTarget as HTMLElement;
     const rect = card.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    card.style.setProperty('--mouse-x', `${x}%`);
-    card.style.setProperty('--mouse-y', `${y}%`);
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+
+    card.style.setProperty('--tilt-y', `${(x - 0.5) * 6}deg`);
+    card.style.setProperty('--tilt-x', `${(0.5 - y) * 5}deg`);
+    card.style.setProperty('--glow-x', `${x * 100}%`);
+    card.style.setProperty('--glow-y', `${y * 100}%`);
+
+    const compass = compassRef.value;
+    if (compass) {
+      const cr = compass.getBoundingClientRect();
+      const cx = cr.left + cr.width / 2;
+      const cy = cr.top + cr.height / 2;
+      const deg =
+        (Math.atan2(event.clientY - cy, event.clientX - cx) * 180) / Math.PI +
+        90;
+      card.style.setProperty('--needle-angle', `${deg}deg`);
+    }
+  };
+
+  const handleCardMouseLeave = (event: MouseEvent) => {
+    const card = event.currentTarget as HTMLElement;
+    card.style.setProperty('--tilt-x', '0deg');
+    card.style.setProperty('--tilt-y', '0deg');
+    card.style.setProperty('--needle-angle', '0deg');
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

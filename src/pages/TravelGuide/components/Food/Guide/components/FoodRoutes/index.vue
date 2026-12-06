@@ -1,70 +1,75 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import type { Food, FoodGuideRoute } from '@/typesOfPages/travelGuide';
-import MapIcon from '../../../../../icons/common/MapIcon.vue';
-import ClockIcon from '../../../../../icons/common/ClockIcon.vue';
-import HeartIcon from '../../../../../icons/common/HeartIcon.vue';
-import FlagIcon from '../../../../../icons/common/FlagIcon.vue';
-import ChevronRightIcon from '../../../../../icons/common/ChevronRightIcon.vue';
-import { useFoodRoutePrefs } from '@/composables/travelGuide/useFoodRoutePrefs';
-import { useTravelToast } from '@/composables/travelGuide/useTravelToast';
-import FoodEmptyState from '../../../components/FoodEmptyState/index.vue';
+  import { ref, computed } from 'vue';
+  import type { Food, FoodGuideRoute } from '@/typesOfPages/travelGuide';
+  import MapIcon from '../../../../../icons/common/MapIcon.vue';
+  import ClockIcon from '../../../../../icons/common/ClockIcon.vue';
+  import HeartIcon from '../../../../../icons/common/HeartIcon.vue';
+  import FlagIcon from '../../../../../icons/common/FlagIcon.vue';
+  import ChevronRightIcon from '../../../../../icons/common/ChevronRightIcon.vue';
+  import { useFoodRoutePrefs } from '@/composables/travelGuide/useFoodRoutePrefs';
+  import { useTravelToast } from '@/composables/travelGuide/useTravelToast';
+  import FoodEmptyState from '../../../components/FoodEmptyState/index.vue';
 
-const props = defineProps<{
-  routes: FoodGuideRoute[];
-  allFoods: Food[];
-}>();
+  const props = defineProps<{
+    routes: FoodGuideRoute[];
+    allFoods: Food[];
+  }>();
 
-const { isFavorited, isCompleted, toggleFavorited, toggleCompleted } = useFoodRoutePrefs();
-const { show: showToast } = useTravelToast();
+  const { isFavorited, isCompleted, toggleFavorited, toggleCompleted } =
+    useFoodRoutePrefs();
+  const { show: showToast } = useTravelToast();
 
-const foodMap = computed(() => {
-  const m = new Map<string, Food>();
-  for (const f of props.allFoods) m.set(f.id, f);
-  return m;
-});
-
-const getFoodName = (foodId: string) =>
-  foodMap.value.get(foodId)?.name || '未知美食';
-
-const expandedRoutes = ref<Set<string>>(new Set());
-
-const toggleRoute = (routeId: string) => {
-  const next = new Set(expandedRoutes.value);
-  if (next.has(routeId)) next.delete(routeId);
-  else next.add(routeId);
-  expandedRoutes.value = next;
-};
-
-const handleToggleFavorited = (routeId: string, name: string) => {
-  const wasFav = isFavorited(routeId);
-  toggleFavorited(routeId);
-  showToast({
-    type: 'route-fav',
-    message: wasFav ? `已取消收藏「${name}」` : `已收藏「${name}」`,
+  const foodMap = computed(() => {
+    const m = new Map<string, Food>();
+    for (const f of props.allFoods) m.set(f.id, f);
+    return m;
   });
-};
 
-const handleToggleCompleted = (routeId: string, name: string) => {
-  const wasDone = isCompleted(routeId);
-  toggleCompleted(routeId);
-  showToast({
-    type: 'route-done',
-    message: wasDone ? `已取消「${name}」的完成标记` : `已完成「${name}」全程`,
-  });
-};
+  const getFoodName = (foodId: string) =>
+    foodMap.value.get(foodId)?.name || '未知美食';
 
-const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
-  const tags: string[] = [];
-  const seen = new Set<string>();
-  for (const step of route.steps) {
-    if (!seen.has(step.foodId)) {
-      seen.add(step.foodId);
-      tags.push(getFoodName(step.foodId));
+  const expandedRoutes = ref<Set<string>>(new Set());
+
+  const toggleRoute = (routeId: string) => {
+    const next = new Set(expandedRoutes.value);
+    if (next.has(routeId)) next.delete(routeId);
+    else next.add(routeId);
+    expandedRoutes.value = next;
+  };
+
+  const handleToggleFavorited = (routeId: string, name: string) => {
+    const wasFav = isFavorited(routeId);
+    toggleFavorited(routeId);
+    showToast({
+      type: 'route-fav',
+      message: wasFav ? `已取消收藏「${name}」` : `已收藏「${name}」`,
+    });
+  };
+
+  const handleToggleCompleted = (routeId: string, name: string) => {
+    const wasDone = isCompleted(routeId);
+    toggleCompleted(routeId);
+    showToast({
+      type: 'route-done',
+      message: wasDone
+        ? `已取消「${name}」的完成标记`
+        : `已完成「${name}」全程`,
+    });
+  };
+
+  const getRouteFoodTags = (route: {
+    steps: { foodId: string }[];
+  }): string[] => {
+    const tags: string[] = [];
+    const seen = new Set<string>();
+    for (const step of route.steps) {
+      if (!seen.has(step.foodId)) {
+        seen.add(step.foodId);
+        tags.push(getFoodName(step.foodId));
+      }
     }
-  }
-  return tags;
-};
+    return tags;
+  };
 </script>
 
 <template>
@@ -96,7 +101,10 @@ const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
               aria-label="收藏路线"
               @click="handleToggleFavorited(route.id, route.name)"
             >
-              <HeartIcon class="route-action-icon" :filled="isFavorited(route.id)" />
+              <HeartIcon
+                class="route-action-icon"
+                :filled="isFavorited(route.id)"
+              />
             </button>
             <button
               class="route-action route-done"
@@ -104,7 +112,10 @@ const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
               aria-label="标记已完成"
               @click="handleToggleCompleted(route.id, route.name)"
             >
-              <FlagIcon class="route-action-icon" :filled="isCompleted(route.id)" />
+              <FlagIcon
+                class="route-action-icon"
+                :filled="isCompleted(route.id)"
+              />
             </button>
           </div>
           <button
@@ -112,8 +123,14 @@ const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
             :aria-label="expandedRoutes.has(route.id) ? '收起' : '展开'"
             @click.stop="toggleRoute(route.id)"
           >
-            <span class="toggle-text">{{ expandedRoutes.has(route.id) ? '收起' : '展开' }}</span>
-            <ChevronRightIcon class="toggle-chevron" :size="16" :stroke-width="2.5" />
+            <span class="toggle-text">
+              {{ expandedRoutes.has(route.id) ? '收起' : '展开' }}
+            </span>
+            <ChevronRightIcon
+              class="toggle-chevron"
+              :size="16"
+              :stroke-width="2.5"
+            />
           </button>
         </div>
         <div v-if="!expandedRoutes.has(route.id)" class="route-tags-row">
@@ -121,7 +138,9 @@ const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
             v-for="tag in getRouteFoodTags(route)"
             :key="tag"
             class="route-food-tag"
-          >{{ tag }}</span>
+          >
+            {{ tag }}
+          </span>
         </div>
         <div v-else class="portal-chain">
           <div
@@ -153,4 +172,6 @@ const getRouteFoodTags = (route: { steps: { foodId: string }[] }): string[] => {
   <FoodEmptyState v-else type="food-routes" />
 </template>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

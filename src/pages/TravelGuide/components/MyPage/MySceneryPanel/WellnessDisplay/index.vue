@@ -33,25 +33,45 @@
     modalVisible.value = false;
   };
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const CAT = 'wellness';
 
   const pidOf = (exp: ExperienceItem) => (exp as any).provinceId || '';
-  const isFav = (exp: ExperienceItem) => isExperienceFavorite(exp.id, pidOf(exp), CAT);
-  const isBeen = (exp: ExperienceItem) => isExperienceBeen(exp.id, pidOf(exp), CAT);
+  const isFav = (exp: ExperienceItem) =>
+    isExperienceFavorite(exp.id, pidOf(exp), CAT);
+  const isBeen = (exp: ExperienceItem) =>
+    isExperienceBeen(exp.id, pidOf(exp), CAT);
 
   const onToggleFavorite = (exp: ExperienceItem) => {
     const was = isFav(exp);
     toggleExperienceFavorite(exp.id, pidOf(exp), CAT);
-    showToast({ type: 'info', message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}` });
+    showToast({
+      type: 'info',
+      message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}`,
+    });
   };
   const onToggleBeen = (exp: ExperienceItem) => {
     const was = isBeen(exp);
     toggleExperienceBeen(exp.id, pidOf(exp), CAT);
-    showToast({ type: 'success', message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}` });
+    showToast({
+      type: 'success',
+      message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}`,
+    });
   };
   const onShare = (exp: ExperienceItem) => {
     openShare(exp.name, `${exp.name}｜${exp.location}｜休闲养生`);
@@ -111,34 +131,70 @@
         </div>
 
         <div class="inscribed-meta">
-          <span v-if="exp.duration" class="meta-cell"><ClockIcon :size="13" />{{ exp.duration }}</span>
-          <span v-if="exp.difficulty" class="meta-cell"><LeafIcon :size="13" />{{ exp.difficulty }}</span>
-          <span v-if="exp.bestSeason" class="meta-cell"><SunIcon :size="13" />{{ exp.bestSeason }}</span>
+          <span v-if="exp.duration" class="meta-cell">
+            <ClockIcon :size="13" />
+            {{ exp.duration }}
+          </span>
+          <span v-if="exp.difficulty" class="meta-cell">
+            <LeafIcon :size="13" />
+            {{ exp.difficulty }}
+          </span>
+          <span v-if="exp.bestSeason" class="meta-cell">
+            <SunIcon :size="13" />
+            {{ exp.bestSeason }}
+          </span>
         </div>
 
-        <div v-if="(exp as any).efficacyTags && (exp as any).efficacyTags.length" class="silk-tags">
-          <span v-for="t in (exp as any).efficacyTags.slice(0, 3)" :key="t" class="silk-tag">{{ t }}</span>
+        <div
+          v-if="(exp as any).efficacyTags && (exp as any).efficacyTags.length"
+          class="silk-tags"
+        >
+          <span
+            v-for="t in (exp as any).efficacyTags.slice(0, 3)"
+            :key="t"
+            class="silk-tag"
+          >
+            {{ t }}
+          </span>
         </div>
         <div v-else-if="exp.tags && exp.tags.length" class="silk-tags">
-          <span v-for="t in exp.tags.slice(0, 3)" :key="t" class="silk-tag">{{ t }}</span>
+          <span v-for="t in exp.tags.slice(0, 3)" :key="t" class="silk-tag">
+            {{ t }}
+          </span>
         </div>
 
         <div class="pillow-foot">
           <span v-if="exp.rating" class="foot-rating">
             <StarIcon :size="15" />
             <span class="rating-val">{{ exp.rating }}</span>
-            <span v-if="exp.reviewCount" class="rating-count">({{ exp.reviewCount }})</span>
+            <span v-if="exp.reviewCount" class="rating-count">
+              ({{ exp.reviewCount }})
+            </span>
           </span>
           <span v-if="exp.price" class="foot-price">¥{{ exp.price }}</span>
           <span v-else class="foot-free">免费</span>
           <div class="foot-actions">
-            <button class="pa-btn pa-fav" :class="{ 'is-active': isFav(exp) }" title="收藏" @click.stop="onToggleFavorite(exp)">
+            <button
+              class="pa-btn pa-fav"
+              :class="{ 'is-active': isFav(exp) }"
+              title="收藏"
+              @click.stop="onToggleFavorite(exp)"
+            >
               <HeartIcon :size="15" :filled="isFav(exp)" />
             </button>
-            <button class="pa-btn pa-been" :class="{ 'is-active': isBeen(exp) }" title="体验" @click.stop="onToggleBeen(exp)">
+            <button
+              class="pa-btn pa-been"
+              :class="{ 'is-active': isBeen(exp) }"
+              title="体验"
+              @click.stop="onToggleBeen(exp)"
+            >
               <FlagIcon :size="15" :filled="isBeen(exp)" />
             </button>
-            <button class="pa-btn pa-share" title="分享" @click.stop="onShare(exp)">
+            <button
+              class="pa-btn pa-share"
+              title="分享"
+              @click.stop="onShare(exp)"
+            >
               <ShareIcon :size="15" />
             </button>
           </div>
@@ -150,15 +206,34 @@
       <button
         class="pillow-remove"
         title="移除"
-        @click.stop="emit('remove', exp.id, (exp as any).provinceId, (exp as any).experienceCategory)"
+        @click.stop="
+          emit(
+            'remove',
+            exp.id,
+            (exp as any).provinceId,
+            (exp as any).experienceCategory,
+          )
+        "
       >
         <CloseIcon :size="16" />
       </button>
     </li>
   </ul>
 
-  <WellnessDisplayModal :visible="modalVisible" :item="modalItem" @close="closeDetail" />
-  <TravelShareModal :visible="shareVisible" :title="shareTitle" :share-text="shareText" :share-url="shareUrl" @close="closeShare" />
+  <WellnessDisplayModal
+    :visible="modalVisible"
+    :item="modalItem"
+    @close="closeDetail"
+  />
+  <TravelShareModal
+    :visible="shareVisible"
+    :title="shareTitle"
+    :share-text="shareText"
+    :share-url="shareUrl"
+    @close="closeShare"
+  />
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

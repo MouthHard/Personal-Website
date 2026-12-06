@@ -5,7 +5,10 @@
       <p>加载中...</p>
     </div>
     <template v-else-if="sceneryData">
-      <Gallery :scenery-data="sceneryData" @navigate-to-spot="$emit('navigate-to-spot', $event)" />
+      <Gallery
+        :scenery-data="sceneryData"
+        @navigate-to-spot="$emit('navigate-to-spot', $event)"
+      />
       <ControlPanel
         :scenery-data="sceneryData"
         @navigate-to-spot="$emit('navigate-to-spot', $event)"
@@ -32,4 +35,6 @@
   }>();
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -5,8 +5,8 @@
       <div class="header-content">
         <div class="header-icon">
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 8v4l3 3"/>
-            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4l3 3" />
+            <circle cx="12" cy="12" r="10" />
           </svg>
         </div>
         <div class="header-info">
@@ -17,7 +17,7 @@
       <div class="header-actions">
         <button class="btn btn-primary" @click="playAll">
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5 3 19 12 5 21 5 3"/>
+            <polygon points="5 3 19 12 5 21 5 3" />
           </svg>
           播放全部
         </button>
@@ -28,7 +28,7 @@
       <div class="section-header">
         <h2>最近听过</h2>
       </div>
-      
+
       <div class="timeline">
         <div
           v-for="(group, groupIndex) in groupedSongs"
@@ -40,7 +40,7 @@
             <span class="group-label">{{ group.date }}</span>
             <div class="group-line"></div>
           </div>
-          
+
           <div
             v-for="item in group.songs"
             :key="item.song.id"
@@ -48,10 +48,14 @@
             @click="handlePlaySong(item.song)"
           >
             <div class="item-cover">
-              <img loading="lazy" :src="item.song.cover" :alt="item.song.name" />
+              <img
+                loading="lazy"
+                :src="item.song.cover"
+                :alt="item.song.name"
+              />
               <div class="cover-overlay">
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="5 3 19 12 5 21 5 3"/>
+                  <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
               </div>
             </div>
@@ -63,10 +67,18 @@
                   <span v-if="item.song.isSq" class="badge sq">SQ</span>
                 </div>
               </div>
-              <span class="item-artist">{{ item.song.artists.map((a: { name: string }) => a.name).join(' / ') }}</span>
+              <span class="item-artist">
+                {{
+                  item.song.artists
+                    .map((a: { name: string }) => a.name)
+                    .join(' / ')
+                }}
+              </span>
             </div>
             <span class="item-time">{{ item.playTime.split(' ')[1] }}</span>
-            <span class="item-duration">{{ formatDuration(item.song.duration) }}</span>
+            <span class="item-duration">
+              {{ formatDuration(item.song.duration) }}
+            </span>
           </div>
         </div>
       </div>
@@ -77,7 +89,7 @@
         <h2>最近听过的歌单</h2>
         <button class="see-all-btn">查看全部</button>
       </div>
-      
+
       <div class="playlists-grid">
         <div
           v-for="playlist in recentPlaylistsData"
@@ -89,7 +101,7 @@
             <img loading="lazy" :src="playlist.cover" :alt="playlist.name" />
             <div class="cover-overlay">
               <svg viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"/>
+                <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             </div>
             <div class="card-badge">{{ playlist.songCount }}首</div>
@@ -105,43 +117,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue";
-import { recentPlayedData, recentPlaylistsData } from "@/stores/music";
-import { formatDuration } from "@/utils/music";
-import type { Song, MyPlaylist, PlayTimeInfo } from "@/typesOfPages/music";
+  import { computed, inject } from 'vue';
+  import { recentPlayedData, recentPlaylistsData } from '@/stores/music';
+  import { formatDuration } from '@/utils/music';
+  import type { Song, MyPlaylist, PlayTimeInfo } from '@/typesOfPages/music';
 
-const playSong = inject<(song: Song) => void>("playSong");
+  const playSong = inject<(song: Song) => void>('playSong');
 
-const groupedSongs = computed(() => {
-  const groups: { date: string; songs: PlayTimeInfo[] }[] = [];
-  let currentDate = "";
+  const groupedSongs = computed(() => {
+    const groups: { date: string; songs: PlayTimeInfo[] }[] = [];
+    let currentDate = '';
 
-  recentPlayedData.forEach((item: PlayTimeInfo) => {
-    const date = item.playTime.split(' ')[0];
-    if (date !== currentDate) {
-      currentDate = date;
-      groups.push({ date, songs: [item] });
-    } else {
-      groups[groups.length - 1].songs.push(item);
-    }
+    recentPlayedData.forEach((item: PlayTimeInfo) => {
+      const date = item.playTime.split(' ')[0];
+      if (date !== currentDate) {
+        currentDate = date;
+        groups.push({ date, songs: [item] });
+      } else {
+        groups[groups.length - 1].songs.push(item);
+      }
+    });
+
+    return groups;
   });
 
-  return groups;
-});
+  const handlePlaySong = (song: Song) => {
+    playSong?.(song);
+  };
 
-const handlePlaySong = (song: Song) => {
-  playSong?.(song);
-};
+  const playAll = () => {
+    if (recentPlayedData.length > 0) {
+      playSong?.(recentPlayedData[0].song);
+    }
+  };
 
-const playAll = () => {
-  if (recentPlayedData.length > 0) {
-    playSong?.(recentPlayedData[0].song);
-  }
-};
-
-const handlePlaylistClick = (_playlist: MyPlaylist) => {
-  // 播放列表点击处理
-};
+  const handlePlaylistClick = (_playlist: MyPlaylist) => {
+    // 播放列表点击处理
+  };
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

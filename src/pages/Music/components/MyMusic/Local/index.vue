@@ -5,9 +5,9 @@
       <div class="header-content">
         <div class="header-icon">
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
         </div>
         <div class="header-info">
@@ -17,17 +17,29 @@
       </div>
       <div class="header-actions">
         <button class="btn btn-primary" @click="importMusic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
           导入音乐
         </button>
         <button class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+            />
+            <polyline points="22,6 12,13 2,6" />
           </svg>
         </button>
       </div>
@@ -37,8 +49,13 @@
       <div class="storage-card">
         <div class="storage-header">
           <div class="storage-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
             </svg>
           </div>
           <div class="storage-title">
@@ -58,10 +75,15 @@
         <div class="storage-stats">
           <div class="stat-item">
             <div class="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 19V6l12-3v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M9 19V6l12-3v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
               </svg>
             </div>
             <div class="stat-content">
@@ -71,8 +93,15 @@
           </div>
           <div class="stat-item">
             <div class="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                />
               </svg>
             </div>
             <div class="stat-content">
@@ -82,9 +111,16 @@
           </div>
           <div class="stat-item">
             <div class="stat-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7.5 19l-4 1 1-4L16.5 3.5z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M12 20h9" />
+                <path
+                  d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7.5 19l-4 1 1-4L16.5 3.5z"
+                />
               </svg>
             </div>
             <div class="stat-content">
@@ -104,7 +140,12 @@
         :class="{ active: activeTab === tab.key }"
         @click="activeTab = tab.key"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <path :d="tab.icon" />
         </svg>
         <span class="tab-label">{{ tab.label }}</span>
@@ -113,22 +154,40 @@
 
     <div v-if="activeTab === 'songs'" class="content-section songs-view">
       <div class="view-toggle">
-        <button class="toggle-btn" :class="{ active: viewMode === 'list' }" @click="viewMode = 'list'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="8" y1="6" x2="21" y2="6"/>
-            <line x1="8" y1="12" x2="21" y2="12"/>
-            <line x1="8" y1="18" x2="21" y2="18"/>
-            <line x1="3" y1="6" x2="3.01" y2="6"/>
-            <line x1="3" y1="12" x2="3.01" y2="12"/>
-            <line x1="3" y1="18" x2="3.01" y2="18"/>
+        <button
+          class="toggle-btn"
+          :class="{ active: viewMode === 'list' }"
+          @click="viewMode = 'list'"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
           </svg>
         </button>
-        <button class="toggle-btn" :class="{ active: viewMode === 'grid' }" @click="viewMode = 'grid'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7"/>
-            <rect x="14" y="3" width="7" height="7"/>
-            <rect x="14" y="14" width="7" height="7"/>
-            <rect x="3" y="14" width="7" height="7"/>
+        <button
+          class="toggle-btn"
+          :class="{ active: viewMode === 'grid' }"
+          @click="viewMode = 'grid'"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
           </svg>
         </button>
       </div>
@@ -154,7 +213,9 @@
             <img loading="lazy" :src="song.cover" :alt="song.name" />
           </div>
           <div class="col title">{{ song.name }}</div>
-          <div class="col artist">{{ song.artists.map((a: { name: string }) => a.name).join(' / ') }}</div>
+          <div class="col artist">
+            {{ song.artists.map((a: { name: string }) => a.name).join(' / ') }}
+          </div>
           <div class="col album">{{ song.album.name }}</div>
           <div class="col duration">{{ formatDuration(song.duration) }}</div>
           <div class="col size">{{ song.size }}</div>
@@ -172,13 +233,17 @@
             <img loading="lazy" :src="song.cover" :alt="song.name" />
             <div class="card-overlay">
               <svg viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"/>
+                <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             </div>
           </div>
           <div class="card-info">
             <h4>{{ song.name }}</h4>
-            <p>{{ song.artists.map((a: { name: string }) => a.name).join(' / ') }}</p>
+            <p>
+              {{
+                song.artists.map((a: { name: string }) => a.name).join(' / ')
+              }}
+            </p>
             <span class="card-size">{{ song.size }}</span>
           </div>
         </div>
@@ -194,8 +259,15 @@
           @click="handleFolderClick(folder)"
         >
           <div class="folder-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+              />
             </svg>
           </div>
           <div class="folder-info">
@@ -205,10 +277,15 @@
           <div class="folder-meta">
             <span class="song-count">{{ folder.songCount }} 首</span>
             <button class="more-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="1"/>
-                <circle cx="19" cy="12" r="1"/>
-                <circle cx="5" cy="12" r="1"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+                <circle cx="5" cy="12" r="1" />
               </svg>
             </button>
           </div>
@@ -219,46 +296,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from "vue";
-import { localSongsData, localFoldersData } from "@/stores/music";
-import { formatDuration } from "@/utils/music";
-import type { Song, LocalFolder } from "@/typesOfPages/music";
+  import { ref, computed, inject } from 'vue';
+  import { localSongsData, localFoldersData } from '@/stores/music';
+  import { formatDuration } from '@/utils/music';
+  import type { Song, LocalFolder } from '@/typesOfPages/music';
 
-const playSong = inject<(song: Song) => void>("playSong");
+  const playSong = inject<(song: Song) => void>('playSong');
 
-const activeTab = ref('songs');
-const viewMode = ref<'list' | 'grid'>('list');
+  const activeTab = ref('songs');
+  const viewMode = ref<'list' | 'grid'>('list');
 
-const tabs = [
-  {
-    key: 'songs',
-    label: '歌曲',
-    icon: 'M9 19V6l12-3v13'
-  },
-  {
-    key: 'folders',
-    label: '文件夹',
-    icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'
-  }
-];
+  const tabs = [
+    {
+      key: 'songs',
+      label: '歌曲',
+      icon: 'M9 19V6l12-3v13',
+    },
+    {
+      key: 'folders',
+      label: '文件夹',
+      icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+    },
+  ];
 
-const totalSize = computed(() => {
-  const sizes = localSongsData.map(s => parseFloat(s.size));
-  const total = sizes.reduce((a: number, b: number) => a + b, 0);
-  return total.toFixed(1) + ' MB';
-});
+  const totalSize = computed(() => {
+    const sizes = localSongsData.map((s) => parseFloat(s.size));
+    const total = sizes.reduce((a: number, b: number) => a + b, 0);
+    return total.toFixed(1) + ' MB';
+  });
 
-const handlePlaySong = (song: Song) => {
-  playSong?.(song);
-};
+  const handlePlaySong = (song: Song) => {
+    playSong?.(song);
+  };
 
-const handleFolderClick = (_folder: LocalFolder) => {
-  // 文件夹点击处理
-};
+  const handleFolderClick = (_folder: LocalFolder) => {
+    // 文件夹点击处理
+  };
 
-const importMusic = () => {
-  // 导入音乐处理
-};
+  const importMusic = () => {
+    // 导入音乐处理
+  };
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

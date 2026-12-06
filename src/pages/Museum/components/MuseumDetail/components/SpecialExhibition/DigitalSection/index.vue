@@ -5,13 +5,19 @@
         <span class="title-icon"><GlobeIcon /></span>
         数字体验
       </h4>
-      <p class="section-subtitle">沉浸式数字技术带你穿越时空，感受文物背后的故事</p>
+      <p class="section-subtitle">
+        沉浸式数字技术带你穿越时空，感受文物背后的故事
+      </p>
     </div>
 
     <div v-if="filteredItems.length > 0" class="digital-showcase">
       <div class="featured-card" @click="openExperience(filteredItems[0])">
         <div class="featured-image">
-          <img loading="lazy" :src="filteredItems[0].image" :alt="filteredItems[0].title" />
+          <img
+            loading="lazy"
+            :src="filteredItems[0].image"
+            :alt="filteredItems[0].title"
+          />
           <div class="featured-overlay"></div>
           <div class="featured-glow"></div>
         </div>
@@ -56,7 +62,7 @@
           <div class="card-footer">
             <button class="card-btn">
               <span class="btn-text">进入体验</span>
-              
+
               <span class="btn-glow"></span>
               <span class="btn-sweep"></span>
             </button>
@@ -115,11 +121,10 @@
     if (props.hallName) {
       for (const [hallKey, keywords] of Object.entries(hallKeywordMap)) {
         if (props.hallName.includes(hallKey.replace('馆', ''))) {
-          const matched = allItems.filter(
-            (item: ImmersiveExperience) =>
-              keywords.some(
-                (kw) => item.title.includes(kw) || item.description.includes(kw),
-              ),
+          const matched = allItems.filter((item: ImmersiveExperience) =>
+            keywords.some(
+              (kw) => item.title.includes(kw) || item.description.includes(kw),
+            ),
           );
           if (matched.length > 0) return matched;
         }
@@ -172,4 +177,6 @@
   const openExperience = (_item: ImmersiveExperience) => {};
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

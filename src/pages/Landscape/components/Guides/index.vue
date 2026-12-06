@@ -18,7 +18,9 @@
             <div class="result-count">
               <SearchIcon class="result-icon" />
               共找到
-              <strong>{{ filteredGuides.length }}</strong>
+              <strong :key="filteredGuides.length" class="count-flip">
+                {{ filteredGuides.length }}
+              </strong>
               篇攻略
             </div>
             <div class="sort-options">
@@ -77,15 +79,20 @@
             </button>
           </div>
 
-          <!-- 空状态 -->
+          <!-- 空状态：地图纸 + 走了一半的路线 + 「未收录」邮戳 -->
           <div
             v-if="filteredGuides.length === 0 && !isLoadingMore"
             class="empty-state"
           >
-            <div class="empty-icon">🔍</div>
-            <h3>没有找到相关攻略</h3>
-            <p>试试调整筛选条件或搜索关键词</p>
-            <button class="reset-btn" @click="clearAllFilters">重置筛选</button>
+            <div class="empty-art">
+              <EmptyJourneyIcon />
+            </div>
+            <h3>这条路线还没有攻略</h3>
+            <p>换一组筛选条件，或清空行囊重新出发</p>
+            <button class="reset-btn" @click="clearAllFilters">
+              <CompassIcon class="reset-icon" :stroke-width="2" />
+              <span>重新规划路线</span>
+            </button>
           </div>
         </main>
       </div>
@@ -93,11 +100,7 @@
       <!-- 右侧列：筛选菜单 - 极简卡片式设计 -->
       <FilterSidebar
         :travel-modes-with-count="travelModesWithCount"
-        :natural-scenery-with-count="naturalSceneryWithCount"
-        :weather-scenery-with-count="weatherSceneryWithCount"
-        :seasonal-scenery-with-count="seasonalSceneryWithCount"
-        :cultural-scenery-with-count="culturalSceneryWithCount"
-        :wildlife-scenery-with-count="wildlifeSceneryWithCount"
+        :scenery-themes-with-count="sceneryThemesWithCount"
         :locations-with-count="locationsWithCount"
         :seasons-with-count="seasonsWithCount"
         :duration-with-count="durationWithCount"
@@ -138,16 +141,16 @@
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
   import {
     useGuidesFilter,
-    modeMap,
-    seasonMap,
-    durationMap,
-    themeMap,
+    guideMatchesKeyword,
+    guideMatchesCategory,
   } from '@/composables/landscape/guides/useGuidesFilter';
   import TopNav from './components/TopNav/index.vue';
   import FilterSidebar from './components/FilterSidebar/index.vue';
   import GuideCard from './components/GuideCard/index.vue';
   import GuideModal from './components/GuideModal/index.vue';
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
+  import CompassIcon from '@/pages/Landscape/icons/common/CompassIcon.vue';
+  import EmptyJourneyIcon from '@/pages/Landscape/icons/components/guides/Guides/EmptyJourneyIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
   import EyeIcon from '@/pages/Landscape/icons/common/EyeIcon.vue';
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
@@ -157,11 +160,7 @@
   import ShareMenu from '../common/ShareMenu/index.vue';
   import {
     travelModes,
-    naturalScenery,
-    weatherScenery,
-    seasonalScenery,
-    culturalScenery,
-    wildlifeScenery,
+    sceneryThemes,
     locations,
     seasons,
     durations,
@@ -214,92 +213,46 @@
   const isLoadingMore = ref(false);
   const hasMoreGuides = ref(true);
 
+  // 动态分面计数（Solr/Amazon 语义）：其他维度的已选条件（含搜索词）全部生效，
+  // 仅把本维度放宽为当前候选选项——数字永远「预言」跨组交集后的真实结果数。
+  // 26 项 × 30 篇全量遍历，性能无压力。
   const getCountForFilter = (category: string, filterId: string): number => {
-    let result = [...guides.value];
+    const keyword = (searchKeyword.value || '').toLowerCase();
+    const otherSelected = Object.entries(selectedFilters.value).filter(
+      ([key]) => key !== category,
+    ) as [string, string[]][];
 
-    if (category === 'travelMode') {
-      result = result.filter((guide) => guide.travelMode === modeMap[filterId]);
-    } else if (category === 'sceneryTheme') {
-      result = result.filter(
-        (guide) => guide.sceneryTheme === themeMap[filterId],
-      );
-    } else if (category === 'season') {
-      result = result.filter((guide) => guide.season === seasonMap[filterId]);
-    } else if (category === 'location') {
-      result = result.filter(
-        (guide) => guide.locationId === filterId || guide.location === filterId,
-      );
-    } else if (category === 'duration') {
-      result = result.filter(
-        (guide) => guide.duration === durationMap[filterId],
-      );
-    }
-
-    return result.length;
+    return guides.value.filter((guide) => {
+      if (keyword && !guideMatchesKeyword(guide, keyword)) return false;
+      for (const [key, filters] of otherSelected) {
+        if (filters.length && !guideMatchesCategory(guide, key, filters)) {
+          return false;
+        }
+      }
+      return guideMatchesCategory(guide, category, [filterId]);
+    }).length;
   };
 
+  // 已选项保持可见（供反选），其余零结果项由侧栏置灰禁用（Booking/Airbnb 风格）
+  const withCount = <T,>(items: T[], category: string) =>
+    items.map((item) => ({
+      ...item,
+      count: getCountForFilter(category, (item as { id: string }).id),
+    }));
+
   const travelModesWithCount = computed(() =>
-    travelModes.map((mode) => ({
-      ...mode,
-      count: getCountForFilter('travelMode', mode.id),
-    })),
+    withCount(travelModes, 'travelMode'),
   );
 
-  const naturalSceneryWithCount = computed(() =>
-    naturalScenery.map((theme) => ({
-      ...theme,
-      count: getCountForFilter('sceneryTheme', theme.id),
-    })),
+  const sceneryThemesWithCount = computed(() =>
+    withCount(sceneryThemes, 'sceneryTheme'),
   );
 
-  const weatherSceneryWithCount = computed(() =>
-    weatherScenery.map((theme) => ({
-      ...theme,
-      count: getCountForFilter('sceneryTheme', theme.id),
-    })),
-  );
+  const locationsWithCount = computed(() => withCount(locations, 'location'));
 
-  const seasonalSceneryWithCount = computed(() =>
-    seasonalScenery.map((theme) => ({
-      ...theme,
-      count: getCountForFilter('sceneryTheme', theme.id),
-    })),
-  );
+  const seasonsWithCount = computed(() => withCount(seasons, 'season'));
 
-  const culturalSceneryWithCount = computed(() =>
-    culturalScenery.map((theme) => ({
-      ...theme,
-      count: getCountForFilter('sceneryTheme', theme.id),
-    })),
-  );
-
-  const wildlifeSceneryWithCount = computed(() =>
-    wildlifeScenery.map((theme) => ({
-      ...theme,
-      count: getCountForFilter('sceneryTheme', theme.id),
-    })),
-  );
-
-  const locationsWithCount = computed(() =>
-    locations.map((loc) => ({
-      ...loc,
-      count: getCountForFilter('location', loc.id),
-    })),
-  );
-
-  const seasonsWithCount = computed(() =>
-    seasons.map((season) => ({
-      ...season,
-      count: getCountForFilter('season', season.id),
-    })),
-  );
-
-  const durationWithCount = computed(() =>
-    durations.map((dur) => ({
-      ...dur,
-      count: getCountForFilter('duration', dur.id),
-    })),
-  );
+  const durationWithCount = computed(() => withCount(durations, 'duration'));
 
   const contentAreaRef = ref<HTMLElement | null>(null);
 
@@ -429,4 +382,6 @@
   });
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

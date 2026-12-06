@@ -133,6 +133,8 @@
             class="social-icon"
             :title="s.platform"
           >
+            <!-- 平台图标由数据里的 path 字符串注入（v-html），无法静态化为 icon 组件，
+                 故此处保留内联 svg 作为渲染容器，不是遗漏的硬编码图标 -->
             <svg
               viewBox="0 0 24 24"
               fill="currentColor"
@@ -317,4 +319,6 @@
   };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

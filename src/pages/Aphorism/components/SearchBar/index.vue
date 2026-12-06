@@ -171,8 +171,6 @@
   import CompassIcon from '../../icons/StudyRoom/CompassIcon.vue';
   import SearchModeIcon from '../../icons/common/SearchModeIcon.vue';
   import PoetIcon from '../../icons/common/PoetIcon.vue';
-  import './index.scss';
-  import './responsive.scss';
 
   interface SuggestionItem {
     icon: 'poem' | 'author';
@@ -388,3 +386,8 @@
 
   defineExpose({ focusInput });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

@@ -52,30 +52,7 @@
                 <div class="map-sheet">
                   <span class="map-fold fold-a"></span>
                   <span class="map-fold fold-b"></span>
-                  <svg
-                    class="map-trail"
-                    viewBox="0 0 300 190"
-                    preserveAspectRatio="none"
-                  >
-                    <!-- 海岸线：右上角一小片水域 -->
-                    <path
-                      class="map-coast"
-                      d="M300 6v74c-12-4-22-12-24-24-2-14 6-22 10-32 3-7 3-13 2-18Z"
-                    />
-                    <!-- 山脊符号 -->
-                    <g class="map-peaks">
-                      <path d="M92 92l7-11 7 11" />
-                      <path d="M108 95l6-9 6 9" />
-                      <path d="M188 138l6-9 6 9" />
-                      <path d="M199 141l5-7 5 7" />
-                    </g>
-                    <path
-                      class="trail-dash"
-                      d="M26 166c34-4 42-38 72-45 27-6 40 12 62 6 17-5 24-20 44-28"
-                    />
-                    <path class="trail-fade" d="M204 99c13-6 25-8 38-6" />
-                    <circle class="trail-start" cx="26" cy="166" r="2.6" />
-                  </svg>
+                  <MapTrailArtIcon />
                   <span class="map-mark">
                     <i></i>
                     <i></i>
@@ -196,6 +173,7 @@
   import ShareMenu from '../common/ShareMenu/index.vue';
 
   import RefreshIcon from '@/pages/Landscape/icons/components/category/Category/RefreshIcon.vue';
+  import MapTrailArtIcon from '@/pages/Landscape/icons/components/category/Category/MapTrailArtIcon.vue';
   import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
 
@@ -535,4 +513,6 @@
   );
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

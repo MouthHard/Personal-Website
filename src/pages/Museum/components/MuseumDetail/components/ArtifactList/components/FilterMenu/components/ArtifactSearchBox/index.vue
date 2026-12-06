@@ -1,7 +1,6 @@
 <template>
   <div ref="searchBoxRef" class="artifact-search-box">
     <div class="search-input-wrapper" :class="{ focused: isFocused }">
-
       <SearchIcon class="search-icon" />
       <input
         ref="inputRef"
@@ -44,7 +43,10 @@
             @mousedown.prevent="handleSuggestionClick(s)"
           >
             <SearchIcon class="suggest-icon" />
-            <span class="suggest-text" v-html="highlightMatch(s, searchQuery)"></span>
+            <span
+              class="suggest-text"
+              v-html="highlightMatch(s, searchQuery)"
+            ></span>
             <kbd class="enter-hint">↵</kbd>
           </button>
         </div>
@@ -67,7 +69,11 @@
           >
             <div class="section-header">
               <h4 class="section-title">搜索历史</h4>
-              <button class="clear-history-btn" @mousedown.prevent @click.stop="clearHistory">
+              <button
+                class="clear-history-btn"
+                @mousedown.prevent
+                @click.stop="clearHistory"
+              >
                 清空
               </button>
             </div>
@@ -82,13 +88,17 @@
                 class="history-tag"
                 @mousedown.prevent="handleHistoryClick(item)"
               >
-                <span class="history-text" :title="item.length > 4 ? item : ''">{{ truncateText(item, 4) }}</span>
+                <span class="history-text" :title="item.length > 4 ? item : ''">
+                  {{ truncateText(item, 4) }}
+                </span>
                 <span
                   class="history-remove-btn"
                   role="button"
                   tabindex="0"
                   title="删除此记录"
-                  @mousedown.prevent.stop="removeHistoryAt(history.indexOf(item))"
+                  @mousedown.prevent.stop="
+                    removeHistoryAt(history.indexOf(item))
+                  "
                 >
                   <CloseIcon />
                 </span>
@@ -100,13 +110,20 @@
               @mousedown.prevent
               @click="toggleHistory"
             >
-              <span class="more-text">{{ showAllHistory ? '收起' : '更多' }}</span>
-              <span class="more-arrow" :class="{ expanded: showAllHistory }">›</span>
+              <span class="more-text">
+                {{ showAllHistory ? '收起' : '更多' }}
+              </span>
+              <span class="more-arrow" :class="{ expanded: showAllHistory }">
+                ›
+              </span>
             </button>
           </div>
 
           <div
-            v-if="searchQuery.length === 0 || (searchQuery.length > 0 && suggestions.length === 0)"
+            v-if="
+              searchQuery.length === 0 ||
+              (searchQuery.length > 0 && suggestions.length === 0)
+            "
             class="hot-section"
           >
             <div class="section-header">
@@ -181,9 +198,12 @@
     });
   };
 
-  const { history, addHistory, clearHistory, removeHistoryAt } = useArtifactSearchHistory();
+  const { history, addHistory, clearHistory, removeHistoryAt } =
+    useArtifactSearchHistory();
   const { hotSearchTags } = useArtifactHotTags(() => props.artifacts);
-  const { suggestions, updateSuggestions } = useArtifactSuggestions(() => props.artifacts);
+  const { suggestions, updateSuggestions } = useArtifactSuggestions(
+    () => props.artifacts,
+  );
 
   watch(
     () => props.modelValue,
@@ -225,7 +245,6 @@
     });
   });
 
-
   const sanitizeKeyword = (keyword: string): string => {
     return keyword
       .replace(/[<>"'&]/g, '')
@@ -249,7 +268,6 @@
     if (sanitized !== target.value) {
       searchQuery.value = sanitized;
     }
-
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -326,7 +344,10 @@
   };
 
   const handleClickOutside = (event: MouseEvent) => {
-    if (searchBoxRef.value && !searchBoxRef.value.contains(event.target as Node)) {
+    if (
+      searchBoxRef.value &&
+      !searchBoxRef.value.contains(event.target as Node)
+    ) {
       if (isFocused.value) {
         inputRef.value?.blur();
       }
@@ -344,7 +365,12 @@
   };
 
   const escapeHtml = (str: string): string =>
-    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   const highlightMatch = (text: string, keyword: string): string => {
     if (!keyword) return escapeHtml(text);
@@ -378,4 +404,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

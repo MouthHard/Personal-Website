@@ -1,7 +1,12 @@
 <template>
   <section class="darkroom-nav">
     <div class="film-strip">
-      <div v-for="i in 14" :key="i" class="strip-perf" :class="{ top: i <= 7, bottom: i > 7 }"></div>
+      <div
+        v-for="i in 14"
+        :key="i"
+        class="strip-perf"
+        :class="{ top: i <= 7, bottom: i > 7 }"
+      ></div>
       <div class="nav-track">
         <button
           v-for="tab in tabs"
@@ -19,7 +24,12 @@
           <span class="tab-label">{{ tab.name }}</span>
           <span class="tab-count">{{ tab.count }}</span>
           <span class="tab-grain"></span>
-          <span v-for="d in 3" :key="d" class="tab-drip" :class="`drip-${d}`"></span>
+          <span
+            v-for="d in 3"
+            :key="d"
+            class="tab-drip"
+            :class="`drip-${d}`"
+          ></span>
         </button>
       </div>
     </div>
@@ -27,34 +37,35 @@
 </template>
 
 <script setup lang="ts">
+  interface Tab {
+    key: string;
+    name: string;
+    count: number;
+    icon: string;
+  }
 
-interface Tab {
-  key: string;
-  name: string;
-  count: number;
-  icon: string;
-}
+  defineProps<{
+    tabs: Tab[];
+    activeTab: string;
+  }>();
 
-defineProps<{
-  tabs: Tab[];
-  activeTab: string;
-}>();
+  defineEmits<{
+    'update:activeTab': [key: string];
+  }>();
 
-defineEmits<{
-  'update:activeTab': [key: string];
-}>();
+  const onEnter = (e: MouseEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    el.style.setProperty('--hx', `${e.offsetX}`);
+    el.style.setProperty('--hy', `${e.offsetY}`);
+  };
 
-const onEnter = (e: MouseEvent) => {
-  const el = e.currentTarget as HTMLElement;
-  el.style.setProperty('--hx', `${e.offsetX}`);
-  el.style.setProperty('--hy', `${e.offsetY}`);
-};
-
-const onLeave = (e: MouseEvent) => {
-  const el = e.currentTarget as HTMLElement;
-  el.style.setProperty('--hx', `${e.offsetX}`);
-  el.style.setProperty('--hy', `${e.offsetY}`);
-};
+  const onLeave = (e: MouseEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    el.style.setProperty('--hx', `${e.offsetX}`);
+    el.style.setProperty('--hy', `${e.offsetY}`);
+  };
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

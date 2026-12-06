@@ -19,7 +19,9 @@
               已同步
             </div>
           </div>
-          <p class="subtitle">{{ downloadedSongs.length }} 首已下载 路 {{ totalSize }}</p>
+          <p class="subtitle">
+            {{ downloadedSongs.length }} 首已下载 路 {{ totalSize }}
+          </p>
         </div>
       </div>
       <div class="header-actions">
@@ -47,13 +49,25 @@
           </div>
           <div class="storage-percentage">
             <svg viewBox="0 0 36 36" class="circular-chart">
-              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3" />
-              <path class="circle-fill" :stroke-dasharray="`${storagePercent}, 100`"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
-                stroke-width="3" stroke-linecap="round" />
+              <path
+                class="circle-bg"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="rgba(255,255,255,0.06)"
+                stroke-width="3"
+              />
+              <path
+                class="circle-fill"
+                :stroke-dasharray="`${storagePercent}, 100`"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
             </svg>
-            <span class="percentage-text">{{ storagePercent.toFixed(1) }}%</span>
+            <span class="percentage-text">
+              {{ storagePercent.toFixed(1) }}%
+            </span>
           </div>
         </div>
         <div class="storage-bar-container">
@@ -80,8 +94,13 @@
 
     <div class="filter-bar">
       <div class="filter-tabs">
-        <button v-for="tab in filterTabs" :key="tab.key" class="filter-tab"
-          :class="{ active: activeFilter === tab.key }" @click="activeFilter = tab.key">
+        <button
+          v-for="tab in filterTabs"
+          :key="tab.key"
+          class="filter-tab"
+          :class="{ active: activeFilter === tab.key }"
+          @click="activeFilter = tab.key"
+        >
           <span class="tab-text">{{ tab.label }}</span>
           <span class="tab-count">{{ tab.count }}</span>
           <div v-if="activeFilter === tab.key" class="tab-indicator"></div>
@@ -118,12 +137,21 @@
           <div class="col col-action"></div>
         </div>
         <transition-group name="list-fade" tag="div" class="list-body">
-          <div v-for="(song, idx) in filteredSongs" :key="song.id" class="list-row"
-            :class="{ selected: selectedIds.has(song.id) }" :style="{ animationDelay: `${idx * 30}ms` }">
+          <div
+            v-for="(song, idx) in filteredSongs"
+            :key="song.id"
+            class="list-row"
+            :class="{ selected: selectedIds.has(song.id) }"
+            :style="{ animationDelay: `${idx * 30}ms` }"
+          >
             <div class="row-hover-effect"></div>
             <div class="col col-check">
               <label class="custom-checkbox">
-                <input type="checkbox" :checked="selectedIds.has(song.id)" @change="toggleSelect(song.id)" />
+                <input
+                  type="checkbox"
+                  :checked="selectedIds.has(song.id)"
+                  @change="toggleSelect(song.id)"
+                />
                 <span class="checkmark"></span>
               </label>
             </div>
@@ -148,7 +176,9 @@
               </div>
             </div>
             <div class="col col-artist">
-              <span class="artist-name">{{ song.artists[0]?.name || '-' }}</span>
+              <span class="artist-name">
+                {{ song.artists[0]?.name || '-' }}
+              </span>
             </div>
             <div class="col col-size">
               <span class="size-value">{{ song.fileSize }}</span>
@@ -157,13 +187,19 @@
               <span class="date-value">{{ song.downloadTime }}</span>
             </div>
             <div class="col col-quality">
-              <span :class="'quality-badge ' + song.quality.toLowerCase()">{{ song.qualityLabel }}</span>
+              <span :class="'quality-badge ' + song.quality.toLowerCase()">
+                {{ song.qualityLabel }}
+              </span>
             </div>
             <div class="col col-action">
               <button class="action-btn play" title="播放" disabled>
                 <PlayIcon fill="currentColor" />
               </button>
-              <button class="action-btn delete" title="删除" @click="handleDelete(song)">
+              <button
+                class="action-btn delete"
+                title="删除"
+                @click="handleDelete(song)"
+              >
                 <TrashIcon />
               </button>
             </div>
@@ -177,7 +213,10 @@
           </div>
           <p class="empty-title">暂无下载</p>
           <span class="empty-desc">暂无下载内容，去发现好音乐吧</span>
-          <button class="btn-go-discover" @click="$router.push('/music/discover')">
+          <button
+            class="btn-go-discover"
+            @click="$router.push('/music/discover')"
+          >
             <SearchIcon :stroke-width="2" />
             去发现
           </button>
@@ -193,7 +232,10 @@
             <div class="selected-icon">
               <CheckIcon :stroke-width="2.5" />
             </div>
-            <span class="selected-count">宸查€夋嫨 <strong>{{ selectedIds.size }}</strong> </span>
+            <span class="selected-count">
+              宸查€夋嫨
+              <strong>{{ selectedIds.size }}</strong>
+            </span>
           </div>
           <div class="batch-buttons">
             <button class="btn-batch primary" @click="batchDelete">
@@ -211,98 +253,129 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { downloadedSongsData } from '@/stores/music/data'
-import type { DownloadedSong } from '@/typesOfPages/music'
-import PlayIcon from '@/pages/Music/icons/common/PlayIcon.vue';
-import DownloadIcon from '@/pages/Music/icons/MyMusic/common/DownloadIcon.vue';
-import CheckCircleIcon from '@/pages/Music/icons/MyMusic/common/CheckCircleIcon.vue';
-import TrashIcon from '@/pages/Music/icons/MyMusic/common/TrashIcon.vue';
-import StarIcon from '@/pages/Music/icons/PlayerBar/StarIcon.vue';
-import MonitorIcon from '@/pages/Music/icons/MyMusic/common/MonitorIcon.vue';
-import SearchIcon from '@/pages/Music/icons/common/SearchIcon.vue';
+  import { ref, computed } from 'vue';
+  import { downloadedSongsData } from '@/stores/music/data';
+  import type { DownloadedSong } from '@/typesOfPages/music';
+  import PlayIcon from '@/pages/Music/icons/common/PlayIcon.vue';
+  import DownloadIcon from '@/pages/Music/icons/MyMusic/common/DownloadIcon.vue';
+  import CheckCircleIcon from '@/pages/Music/icons/MyMusic/common/CheckCircleIcon.vue';
+  import TrashIcon from '@/pages/Music/icons/MyMusic/common/TrashIcon.vue';
+  import StarIcon from '@/pages/Music/icons/PlayerBar/StarIcon.vue';
+  import MonitorIcon from '@/pages/Music/icons/MyMusic/common/MonitorIcon.vue';
+  import SearchIcon from '@/pages/Music/icons/common/SearchIcon.vue';
 
-const downloadedSongs = ref([...downloadedSongsData])
-const selectedIds = ref<Set<number>>(new Set())
-const activeFilter = ref('all')
-const sortBy = ref('time')
+  const downloadedSongs = ref([...downloadedSongsData]);
+  const selectedIds = ref<Set<number>>(new Set());
+  const activeFilter = ref('all');
+  const sortBy = ref('time');
 
-const filterTabs = computed(() => [
-  { key: 'all', label: '全部', count: downloadedSongs.value.length },
-  { key: 'high', label: '高品质', count: downloadedSongs.value.filter((s: DownloadedSong) => s.quality === 'lossless' || s.quality === 'hi-res').length },
-  { key: 'standard', label: '标准', count: downloadedSongs.value.filter((s: DownloadedSong) => s.quality === 'standard').length },
-])
+  const filterTabs = computed(() => [
+    { key: 'all', label: '全部', count: downloadedSongs.value.length },
+    {
+      key: 'high',
+      label: '高品质',
+      count: downloadedSongs.value.filter(
+        (s: DownloadedSong) =>
+          s.quality === 'lossless' || s.quality === 'hi-res',
+      ).length,
+    },
+    {
+      key: 'standard',
+      label: '标准',
+      count: downloadedSongs.value.filter(
+        (s: DownloadedSong) => s.quality === 'standard',
+      ).length,
+    },
+  ]);
 
-const totalSize = computed(() => {
-  const bytes = downloadedSongs.value.reduce((sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0), 0)
-  return formatSize(bytes)
-})
+  const totalSize = computed(() => {
+    const bytes = downloadedSongs.value.reduce(
+      (sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0),
+      0,
+    );
+    return formatSize(bytes);
+  });
 
-const usedSize = computed(() => {
-  const bytes = downloadedSongs.value.reduce((sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0), 0)
-  return formatSize(bytes)
-})
+  const usedSize = computed(() => {
+    const bytes = downloadedSongs.value.reduce(
+      (sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0),
+      0,
+    );
+    return formatSize(bytes);
+  });
 
-const maxSpace = '5.0 GB'
-const storagePercent = computed(() => {
-  const bytes = downloadedSongs.value.reduce((sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0), 0)
-  return Math.min((bytes / (5 * 1024 * 1024 * 1024)) * 100, 100)
-})
+  const maxSpace = '5.0 GB';
+  const storagePercent = computed(() => {
+    const bytes = downloadedSongs.value.reduce(
+      (sum: number, s: DownloadedSong) => sum + (s.fileBytes || 0),
+      0,
+    );
+    return Math.min((bytes / (5 * 1024 * 1024 * 1024)) * 100, 100);
+  });
 
-const filteredSongs = computed(() => {
-  let list = [...downloadedSongs.value]
-  if (activeFilter.value !== 'all') {
-    if (activeFilter.value === 'high') {
-      list = list.filter((s: DownloadedSong) => s.quality === 'lossless' || s.quality === 'hi-res')
-    } else if (activeFilter.value === 'standard') {
-      list = list.filter((s: DownloadedSong) => s.quality === 'standard')
+  const filteredSongs = computed(() => {
+    let list = [...downloadedSongs.value];
+    if (activeFilter.value !== 'all') {
+      if (activeFilter.value === 'high') {
+        list = list.filter(
+          (s: DownloadedSong) =>
+            s.quality === 'lossless' || s.quality === 'hi-res',
+        );
+      } else if (activeFilter.value === 'standard') {
+        list = list.filter((s: DownloadedSong) => s.quality === 'standard');
+      }
+    }
+    if (sortBy.value === 'name') {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortBy.value === 'size') {
+      list.sort((a, b) => (b.fileBytes || 0) - (a.fileBytes || 0));
+    }
+    return list;
+  });
+
+  function formatSize(bytes: number): string {
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' MB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' GB';
+  }
+
+  function toggleSelect(id: number) {
+    if (selectedIds.value.has(id)) {
+      selectedIds.value.delete(id);
+    } else {
+      selectedIds.value.add(id);
     }
   }
-  if (sortBy.value === 'name') {
-    list.sort((a, b) => a.name.localeCompare(b.name))
-  } else if (sortBy.value === 'size') {
-    list.sort((a, b) => (b.fileBytes || 0) - (a.fileBytes || 0))
+
+  function toggleSelectAll(e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    if (checked) {
+      selectedIds.value = new Set(filteredSongs.value.map((s) => s.id));
+    } else {
+      selectedIds.value.clear();
+    }
   }
-  return list
-})
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' MB'
-  return (bytes / (1024 * 1024)).toFixed(1) + ' GB'
-}
-
-function toggleSelect(id: number) {
-  if (selectedIds.value.has(id)) {
-    selectedIds.value.delete(id)
-  } else {
-    selectedIds.value.add(id)
+  function handleDelete(song: DownloadedSong) {
+    const idx = downloadedSongs.value.findIndex(
+      (s: DownloadedSong) => s.id === song.id,
+    );
+    if (idx > -1) downloadedSongs.value.splice(idx, 1);
+    selectedIds.value.delete(song.id);
   }
-}
 
-function toggleSelectAll(e: Event) {
-  const checked = (e.target as HTMLInputElement).checked
-  if (checked) {
-    selectedIds.value = new Set(filteredSongs.value.map(s => s.id))
-  } else {
-    selectedIds.value.clear()
+  function batchDelete() {
+    downloadedSongs.value = downloadedSongs.value.filter(
+      (s: DownloadedSong) => !selectedIds.value.has(s.id),
+    );
+    selectedIds.value.clear();
   }
-}
 
-function handleDelete(song: DownloadedSong) {
-  const idx = downloadedSongs.value.findIndex((s: DownloadedSong) => s.id === song.id)
-  if (idx > -1) downloadedSongs.value.splice(idx, 1)
-  selectedIds.value.delete(song.id)
-}
-
-function batchDelete() {
-  downloadedSongs.value = downloadedSongs.value.filter((s: DownloadedSong) => !selectedIds.value.has(s.id))
-  selectedIds.value.clear()
-}
-
-function clearAll() {
-  downloadedSongs.value = []
-  selectedIds.value.clear()
-}
+  function clearAll() {
+    downloadedSongs.value = [];
+    selectedIds.value.clear();
+  }
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

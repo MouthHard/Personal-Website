@@ -33,10 +33,16 @@
           <span class="rating-num">{{ spot.rating.toFixed(1) }}</span>
         </span>
         <span class="highlight-tooltip">
-          <span class="tooltip-desc">{{ spot.highlight || spot.description }}</span>
+          <span class="tooltip-desc">
+            {{ spot.highlight || spot.description }}
+          </span>
           <span class="tooltip-meta">
-            <span v-if="spot.ticketPrice" class="tooltip-price">{{ spot.ticketPrice }}</span>
-            <span v-if="spot.bestTime" class="tooltip-best-time">最佳{{ spot.bestTime }}</span>
+            <span v-if="spot.ticketPrice" class="tooltip-price">
+              {{ spot.ticketPrice }}
+            </span>
+            <span v-if="spot.bestTime" class="tooltip-best-time">
+              最佳{{ spot.bestTime }}
+            </span>
           </span>
         </span>
       </span>
@@ -47,4 +53,6 @@
   </section>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

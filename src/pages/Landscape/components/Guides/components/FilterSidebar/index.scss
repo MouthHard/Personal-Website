@@ -1,47 +1,168 @@
+/* 旅行票据侧栏：一级=护照签证内页，二级=纯文字票卡（无 emoji） */
+.filter-sidebar,
+.filter-sidebar * {
+  box-sizing: border-box;
+}
+
 .filter-sidebar {
   display: flex;
   flex-direction: column;
   height: 100vh;
   max-height: 100vh;
   overflow: hidden;
-  background: linear-gradient(
-    175deg,
-    #1a1a2e 0%,
-    #16213e 25%,
-    #1a1a2e 50%,
-    #0f1525 100%
-  );
-  border-left: 1px solid rgba(255, 255, 255, 0.06);
   position: relative;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(circle at 8% 4%, rgba(96, 205, 190, 0.08), transparent 32%),
+    radial-gradient(
+      circle at 92% 94%,
+      rgba(240, 194, 127, 0.07),
+      transparent 36%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 31px,
+      rgba(255, 255, 255, 0.014) 31px 32px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 31px,
+      rgba(255, 255, 255, 0.014) 31px 32px
+    ),
+    linear-gradient(175deg, #121b2d 0%, #0e1626 55%, #0b1220 100%);
   box-shadow:
-    -12px 0 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    -14px 0 44px rgba(0, 0, 0, 0.52),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04);
 
   .filter-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    background: linear-gradient(
-      180deg,
-      rgba(32, 32, 58, 0.98) 0%,
-      rgba(24, 28, 50, 0.95) 100%
-    );
+    gap: 0.5rem;
+    padding: 1.25rem 1.35rem;
     flex-shrink: 0;
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.012) 0 2px,
+        transparent 2px 6px
+      ),
+      linear-gradient(180deg, rgba(30, 42, 66, 0.96), rgba(17, 26, 43, 0.94));
     box-shadow:
-      0 4px 16px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+      0 6px 20px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 1.25rem;
+      right: 1.25rem;
+      bottom: 0.25rem;
+      height: 1px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(240, 194, 127, 0.3) 0 5px,
+        transparent 5px 10px
+      );
+    }
+
+    .header-tape {
+      position: absolute;
+      top: -8px;
+      left: 2.4rem;
+      width: 58px;
+      height: 17px;
+      transform: rotate(-5deg);
+      background: linear-gradient(
+        180deg,
+        rgba(238, 226, 192, 0.72),
+        rgba(205, 189, 148, 0.66)
+      );
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    .header-plate {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .compass {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 50%;
+      color: #f0c27f;
+      background:
+        radial-gradient(
+          circle at 34% 28%,
+          rgba(255, 255, 255, 0.24),
+          transparent 52%
+        ),
+        radial-gradient(
+          circle,
+          rgba(240, 194, 127, 0.18),
+          rgba(12, 20, 34, 0.92)
+        );
+      border: 2px solid rgba(240, 194, 127, 0.42);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.45),
+        0 0 16px rgba(240, 194, 127, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border-radius: 50%;
+        border: 1px dashed rgba(240, 194, 127, 0.28);
+      }
+
+      svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+      }
+    }
+
+    .header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .header-eyebrow {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: rgba(240, 194, 127, 0.66);
+      white-space: nowrap;
+    }
 
     .filter-title {
       display: flex;
       align-items: center;
-      gap: 0.625rem;
-      font-size: 0.95rem;
+      gap: 0.45rem;
+      margin: 0;
+      font-size: 1.12rem;
       font-weight: 700;
-      position: relative;
-      z-index: 1;
+      white-space: nowrap;
 
       .filter-icon {
         width: 18px;
@@ -51,915 +172,1293 @@
       }
 
       .title-text {
-        background: linear-gradient(135deg, #f7d794, #e8a87c, #d4956b);
+        background: linear-gradient(135deg, #f9e2ab, #e8a87c 55%, #d4956b);
         background-size: 200% 100%;
         -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
         background-clip: text;
-        letter-spacing: 0.08em;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 0.06em;
       }
     }
 
     .reset-btn {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.5rem 1rem;
-      background: linear-gradient(
-        145deg,
-        rgba(239, 68, 68, 0.12) 0%,
-        rgba(185, 28, 28, 0.08) 100%
-      );
-      border: 1px solid rgba(239, 68, 68, 0.25);
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #fca5a5;
+      gap: 0.35rem;
+      padding: 0.5rem 0.82rem;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffd9d6;
       cursor: pointer;
-      transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 122, 110, 0.45);
+      text-shadow: 0 1px 1px rgba(88, 10, 8, 0.55);
+      background:
+        // 顶部天光：实心按钮的第一层立体来源
+
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.24) 0%,
+          rgba(255, 255, 255, 0) 46%
+        ),
+        linear-gradient(165deg, #d4483d 0%, #b02f28 55%, #8c211c 100%);
       box-shadow:
-        0 2px 8px rgba(0, 0, 0, 0.25),
-        0 1px 3px rgba(239, 68, 68, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+        // 红蜡底厚度：像一块有厚度的火漆块
+        0 3px 0 rgba(96, 18, 14, 0.85),
+        0 6px 12px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -2px 4px rgba(70, 8, 8, 0.42);
+      transition:
+        transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 240ms ease,
+        border-color 240ms ease,
+        color 240ms ease;
 
       svg {
-        width: 13px;
-        height: 13px;
-        stroke-width: 2;
-      }
-
-      span {
-        position: relative;
-        z-index: 1;
+        width: 15px;
+        height: 15px;
+        stroke-width: 2.2;
+        filter: drop-shadow(0 1px 1px rgba(88, 10, 8, 0.5));
       }
 
       &:hover {
-        border-color: rgba(239, 68, 68, 0.45);
-        color: #fecaca;
-        background: linear-gradient(
-          145deg,
-          rgba(239, 68, 68, 0.2) 0%,
-          rgba(185, 28, 28, 0.12) 100%
-        );
-        transform: translateY(-1px);
+        color: #fff;
+        border-color: rgba(255, 140, 128, 0.7);
+        transform: translateY(-1px) rotate(-2deg);
         box-shadow:
-          0 6px 16px rgba(239, 68, 68, 0.15),
-          0 2px 6px rgba(0, 0, 0, 0.3),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          0 4px 0 rgba(96, 18, 14, 0.85),
+          0 10px 18px rgba(0, 0, 0, 0.46),
+          0 0 14px rgba(239, 68, 68, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -2px 4px rgba(70, 8, 8, 0.4);
       }
 
       &:active {
-        transform: translateY(0);
+        // 按下：底厚度被压扁，按钮真正「陷进去」
+        transform: translateY(2px) rotate(-2deg) scale(0.97);
         box-shadow:
-          inset 0 2px 5px rgba(0, 0, 0, 0.4),
-          inset 0 1px 0 rgba(255, 255, 255, 0.04),
-          inset 0 -1px 0 rgba(239, 68, 68, 0.1);
+          0 1px 0 rgba(96, 18, 14, 0.85),
+          0 3px 6px rgba(0, 0, 0, 0.4),
+          inset 0 2px 6px rgba(60, 6, 6, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
     }
   }
 
   .filter-content {
     flex: 1;
-    padding: 1rem 1.25rem;
-    padding-bottom: 200px;
-    overflow: hidden scroll;
-    box-sizing: border-box;
     min-height: 0;
+    padding: 1rem 1.1rem 200px;
+    overflow: hidden scroll;
+    position: relative;
     scrollbar-width: thin;
-    scrollbar-color: rgba(232, 168, 124, 0.5) rgba(0, 0, 0, 0.2);
+    scrollbar-color: rgba(240, 194, 127, 0.5) rgba(0, 0, 0, 0.22);
+
+    // 护照脊背装订线
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0.3rem;
+      width: 3px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(240, 194, 127, 0.24) 0 2px,
+        transparent 2px 13px
+      );
+    }
 
     &::-webkit-scrollbar {
-      width: 6px;
+      width: 7px;
     }
 
     &::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 4px;
     }
 
     &::-webkit-scrollbar-thumb {
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
       background: linear-gradient(
         180deg,
-        rgba(232, 168, 124, 0.5),
-        rgba(212, 149, 107, 0.3)
+        rgba(240, 194, 127, 0.72),
+        rgba(212, 149, 107, 0.42)
       );
-      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
       &:hover {
         background: linear-gradient(
           180deg,
-          rgba(232, 168, 124, 0.7),
-          rgba(212, 149, 107, 0.5)
+          rgba(249, 226, 171, 0.9),
+          rgba(232, 168, 124, 0.6)
         );
       }
     }
 
     .filter-group {
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
+      perspective: 900px;
 
       &:last-child {
         margin-bottom: 0;
       }
 
-      .group-trigger {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.875rem 1rem;
-        background: linear-gradient(
-          150deg,
-          rgba(42, 42, 68, 0.75) 0%,
-          rgba(32, 32, 56, 0.65) 60%,
-          rgba(28, 28, 50, 0.6) 100%
-        );
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
+      // ── 一级：护照签证内页 ──
+      .group-head {
         position: relative;
+        margin: 0 0.15rem;
+        border-radius: 7px;
+        background: linear-gradient(160deg, #1e2a42 0%, #141d31 100%);
         box-shadow:
-          0 3px 10px rgba(0, 0, 0, 0.3),
-          0 1px 4px rgba(0, 0, 0, 0.2),
-          inset 0 1px 0 rgba(255, 255, 255, 0.06),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+          0 10px 22px rgba(0, 0, 0, 0.5),
+          0 20px 36px rgba(0, 0, 0, 0.26),
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.32);
+        transition: box-shadow 320ms ease;
+      }
 
-        .group-info {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
+      .group-trigger {
+        display: block;
+        width: 100%;
+        padding: 4px 4px 6px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        text-align: left;
+        perspective: 900px;
+      }
 
-          .group-icon {
-            font-size: 1.25rem;
-            line-height: 1;
-            transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
-          }
+      // 签证页：浅米黄纸张 + 纤维纹理 + 装订侧留白
+      .visa-page {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 98px;
+        padding-left: 38px;
+        overflow: hidden;
+        border-radius: 5px;
+        border: 1px solid rgba(120, 92, 52, 0.34);
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(120, 90, 50, 0.045) 0 1px,
+            transparent 1px 4px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(120, 90, 50, 0.035) 0 1px,
+            transparent 1px 5px
+          ),
+          linear-gradient(158deg, #f8efd9 0%, #f0e3c6 55%, #e6d7b1 100%);
+        box-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.42),
+          0 6px 14px rgba(0, 0, 0, 0.3),
+          0 18px 32px rgba(0, 0, 0, 0.24),
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -4px 9px rgba(120, 95, 55, 0.28),
+          inset 0 0 26px rgba(140, 110, 60, 0.14);
+        transform-origin: left center;
+        transition:
+          transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1),
+          box-shadow 300ms ease,
+          border-color 300ms ease;
 
-          .group-label {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: #d0d8e6;
-            letter-spacing: 0.02em;
-            transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-          }
-
-          .group-badge {
-            font-size: 0.6rem;
-            font-weight: 700;
-            color: #fff;
-            background: linear-gradient(135deg, #f0c27f, #d4956b);
-            padding: 0.12rem 0.45rem;
-            border-radius: 999px;
-            min-width: 16px;
-            text-align: center;
-            line-height: 1.4;
-            box-shadow:
-              0 2px 6px rgba(212, 149, 107, 0.35),
-              inset 0 1px 0 rgba(255, 255, 255, 0.15);
-          }
+        // hover 叠加特效层二：入境邮戳，从上方盖落、震动后落定为半透明墨印
+        // multiply 混色让章油透进纸纹；中央刻段模拟日期数字，双实环为章体
+        &::after {
+          content: '';
+          position: absolute;
+          top: 9px;
+          right: 19px;
+          width: 52px;
+          height: 52px;
+          z-index: 6;
+          opacity: 0;
+          pointer-events: none;
+          transform: rotate(-14deg);
+          mix-blend-mode: multiply;
+          border: 2px solid rgba(var(--accent-deep-rgb), 0.78);
+          border-radius: 50%;
+          background-image:
+            // 日期刻段：细碎横段模拟日期数字
+            repeating-linear-gradient(
+              90deg,
+              rgba(var(--accent-deep-rgb), 0.85) 0 4px,
+              transparent 4px 7px
+            ),
+            // 日期框上下细线
+            linear-gradient(
+                0deg,
+                transparent 0 calc(50% - 7px),
+                rgba(var(--accent-deep-rgb), 0.85) calc(50% - 7px)
+                  calc(50% - 5.5px),
+                transparent calc(50% - 5.5px) calc(50% + 5.5px),
+                rgba(var(--accent-deep-rgb), 0.85) calc(50% + 5.5px)
+                  calc(50% + 7px),
+                transparent calc(50% + 7px) 100%
+              );
+          background-size:
+            calc(100% - 18px) 6px,
+            calc(100% - 12px) 100%;
+          background-position: center, center;
+          background-repeat: no-repeat;
+          box-shadow:
+            inset 0 0 0 4px rgba(250, 242, 222, 0.94),
+            inset 0 0 0 5.5px rgba(var(--accent-deep-rgb), 0.62),
+            inset 0 0 9px rgba(var(--accent-deep-rgb), 0.22);
         }
 
-        .chevron {
-          width: 16px;
-          height: 16px;
-          color: #64748b;
-          stroke-width: 2;
-          transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-
-          &.expanded {
-            transform: rotate(180deg);
-          }
-        }
-
+        // hover 纸面被拿起：投影加深拉远 + 入境邮戳盖落，不位移、不放大
         &:hover {
-          background: linear-gradient(
-            150deg,
-            rgba(52, 52, 78, 0.85) 0%,
-            rgba(42, 42, 66, 0.75) 60%,
-            rgba(38, 38, 60, 0.7) 100%
-          );
-          border-color: rgba(255, 255, 255, 0.12);
-          transform: translateY(-1px);
+          border-color: rgba(120, 92, 52, 0.55);
           box-shadow:
-            0 6px 18px rgba(0, 0, 0, 0.35),
-            0 2px 8px rgba(0, 0, 0, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+            0 4px 8px rgba(0, 0, 0, 0.46),
+            0 14px 24px rgba(0, 0, 0, 0.38),
+            0 26px 42px rgba(0, 0, 0, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            inset 0 -4px 9px rgba(120, 95, 55, 0.26),
+            inset 0 0 26px rgba(140, 110, 60, 0.17);
 
-          .group-info {
-            .group-icon {
-              transform: scale(1.15);
-              filter: drop-shadow(0 2px 6px rgba(232, 168, 124, 0.3));
-            }
-
-            .group-label {
-              color: #dde2ea;
-            }
+          &::after {
+            opacity: 1;
+            animation: stampDown 430ms cubic-bezier(0.24, 0.62, 0.36, 1) 1;
           }
-
-          .chevron {
-            color: #e8a87c;
-            filter: drop-shadow(0 0 4px rgba(232, 168, 124, 0.3));
-          }
-        }
-
-        &:active {
-          transform: translateY(0) scale(0.98);
-          box-shadow:
-            inset 0 3px 8px rgba(0, 0, 0, 0.45),
-            inset 0 1px 0 rgba(255, 255, 255, 0.04),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.2);
         }
       }
 
-      &.active {
-        .group-trigger {
-          background: linear-gradient(
-            150deg,
-            rgba(232, 168, 124, 0.14) 0%,
-            rgba(212, 149, 107, 0.08) 40%,
-            rgba(38, 38, 60, 0.7) 100%
-          );
-          border-color: rgba(232, 168, 124, 0.22);
-          box-shadow:
-            0 6px 20px rgba(232, 168, 124, 0.1),
-            0 2px 8px rgba(0, 0, 0, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+      // 展开激活：光带从装订侧横扫整页
+      .visa-sweep {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          100deg,
+          transparent 0%,
+          rgba(var(--accent-rgb), 0.22) 32%,
+          rgba(255, 255, 255, 0.42) 50%,
+          rgba(var(--accent-rgb), 0.22) 68%,
+          transparent 100%
+        );
+        transform: translateX(-110%);
+      }
 
+      // 回形针：SVG 经典双自由端金属丝，挂在 .group-head 上，一半露在容器外
+      // 金属丝本体（落影 / 渐变 / 高光）随 VisaClipIcon 组件走，这里只管挂载位置
+      .visa-clip {
+        position: absolute;
+        top: -14px;
+        right: 22px;
+        width: 19px;
+        height: 38px;
+        overflow: visible;
+        opacity: 0;
+        transform: rotate(-18deg) translateY(-5px);
+        transition:
+          opacity 260ms ease,
+          transform 320ms cubic-bezier(0.34, 1.42, 0.64, 1);
+        filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45))
+          drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      // 半边涟漪：圆心压在左边框上，只向纸面内扩散半边圆波纹
+      .visa-watermark {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 300ms ease;
+        background: radial-gradient(
+          circle at 0 50%,
+          rgba(var(--accent-deep-rgb), 0.07),
+          transparent 46%
+        );
+
+        .ripple-ring {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          width: 44px;
+          height: 44px;
+          margin: -22px 0 0 -22px;
+          border: 1px solid rgba(var(--accent-deep-rgb), 0.55);
+          border-radius: 50%;
+          opacity: 0;
+          transform: scale(0.2);
+        }
+      }
+
+      // 装订侧：两个打孔 + 跨页骑缝章
+      .visa-gutter {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 34px;
+        border-right: 1px dashed rgba(90, 70, 45, 0.42);
+        background: linear-gradient(
+          90deg,
+          rgba(60, 45, 25, 0.16) 0%,
+          transparent 100%
+        );
+      }
+
+      .gutter-hole {
+        position: absolute;
+        left: 11px;
+        width: 12px;
+        height: 12px;
+        border: 2px solid rgba(206, 184, 142, 0.72);
+        border-radius: 50%;
+        background: #101827;
+        box-shadow:
+          inset 0 1px 3px rgba(0, 0, 0, 0.8),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+          0 0 0 2px rgba(120, 95, 55, 0.22),
+          0 1px 0 rgba(255, 255, 255, 0.55);
+
+        &:first-child {
+          top: 17px;
+        }
+
+        &:last-child {
+          bottom: 17px;
+        }
+      }
+
+      // 深色签证印章：同色系深色双环 + 图标
+      .visa-seal {
+        position: absolute;
+
+        // 收起态：徽章缩小上移，贴住纸张上沿，下方空间留给已选票根
+        top: 10px;
+        left: 38px;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        z-index: 2;
+        border: 2px solid rgb(var(--accent-deep-rgb));
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle at 34% 28%,
+            rgba(255, 255, 255, 0.92),
+            rgba(var(--accent-rgb), 0.22) 72%
+          ),
+          repeating-conic-gradient(
+            from 0deg,
+            rgba(var(--accent-deep-rgb), 0.16) 0 6deg,
+            transparent 6deg 12deg
+          );
+        box-shadow:
+          0 3px 0 rgba(var(--accent-deep-rgb), 0.42),
+          0 8px 14px rgba(0, 0, 0, 0.34),
+          inset 0 0 0 3px rgba(255, 255, 255, 0.56),
+          inset 0 2px 2px rgba(255, 255, 255, 0.78),
+          inset 0 -4px 6px rgba(var(--accent-deep-rgb), 0.26);
+        transform: rotate(-5deg);
+        transition:
+          top 320ms ease,
+          left 320ms ease,
+          width 320ms ease,
+          height 320ms ease,
+          transform 360ms cubic-bezier(0.34, 1.42, 0.64, 1);
+
+        // 金属徽章的釉面高光与下方暗边
+        &::before,
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 3px;
+          border-radius: 50%;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        &::before {
+          background: linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.72),
+            rgba(255, 255, 255, 0) 44%
+          );
+        }
+
+        &::after {
+          box-shadow: inset -3px -4px 6px rgba(var(--accent-deep-rgb), 0.24);
+        }
+      }
+
+      .seal-outer {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        position: relative;
+        z-index: 2;
+        border: 1px dashed rgba(var(--accent-deep-rgb), 0.82);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.68),
+          rgba(255, 255, 255, 0) 72%
+        );
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.72),
+          inset 0 1px 3px rgba(var(--accent-deep-rgb), 0.16);
+        transition:
+          width 320ms ease,
+          height 320ms ease;
+      }
+
+      .group-icon {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        color: rgb(var(--accent-deep-rgb));
+        transition:
+          width 320ms ease,
+          height 320ms ease;
+
+        svg {
+          width: 16px;
+          height: 16px;
+          fill: none;
+          stroke: currentcolor;
+          stroke-width: 2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.92))
+            drop-shadow(0 2px 2px rgba(var(--accent-deep-rgb), 0.3));
+        }
+      }
+
+      .visa-info {
+        position: absolute;
+
+        // 收起态：标题跟着徽章上移贴近上边框
+        top: 12px;
+        left: 84px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition:
+          top 320ms ease,
+          left 320ms ease;
+      }
+
+      // 收起组的已选票根：凹槽式收纳槽，tags 从顶部逐行排布、放不下自动换行
+      .group-stubs {
+        position: absolute;
+
+        // 收起态：tags 独占下半区；左避装订孔、右避圆形箭头，上避标题
+        inset: 39px 46px 6px 84px;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-items: flex-start;
+        gap: 4px 5px;
+        padding: 3px 4px;
+        min-width: 0;
+        overflow: hidden;
+        z-index: 2;
+        border-radius: 4px;
+        border: 1px solid rgba(120, 95, 55, 0.22);
+        background: linear-gradient(
+          180deg,
+          rgba(120, 95, 55, 0.12),
+          rgba(255, 255, 255, 0.18)
+        );
+        box-shadow:
+          inset 0 2px 5px rgba(90, 70, 40, 0.18),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.6),
+          0 1px 0 rgba(255, 255, 255, 0.5);
+
+        .stub-chip {
+          flex: 0 0 auto;
+          max-width: 100%;
+          padding: 2px 6px 2px 12px;
+          position: relative;
+          overflow: hidden;
+          font-size: 0.72rem;
+          font-weight: 700;
+          line-height: 1.3;
+          letter-spacing: 0.02em;
+          color: rgb(var(--accent-deep-rgb));
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          border: 1px solid rgba(var(--accent-deep-rgb), 0.45);
+          border-radius: 3px;
+
+          // 左侧打孔 + 顶部天光 + 主题色纸面
+          background:
+            radial-gradient(
+              circle at 6px 50%,
+              rgba(var(--accent-deep-rgb), 0.6) 0 1.4px,
+              transparent 2px
+            ),
+            linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.6),
+              rgba(255, 255, 255, 0) 55%
+            ),
+            rgba(var(--accent-rgb), 0.2);
+
+          // 底部小厚度边 + 落影：票根像一张张叠在槽里
+          box-shadow:
+            0 2px 0 rgba(var(--accent-deep-rgb), 0.26),
+            0 3px 5px rgba(0, 0, 0, 0.22),
+            inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .stub-more {
+          flex: 0 0 auto;
+          padding: 2px 6px;
+          font-size: 0.68rem;
+          font-weight: 800;
+          line-height: 1.3;
+          color: #fff;
+          font-variant-numeric: tabular-nums;
+          background: linear-gradient(
+            180deg,
+            rgba(var(--accent-deep-rgb), 0.82),
+            rgb(var(--accent-deep-rgb))
+          );
+          border: 1px solid rgba(var(--accent-deep-rgb), 0.9);
+          border-radius: 3px;
+          box-shadow:
+            0 2px 0 rgba(var(--accent-deep-rgb), 0.4),
+            0 3px 5px rgba(0, 0, 0, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+      }
+
+      .group-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .group-label {
+        font-size: 0.98rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: rgb(var(--accent-deep-rgb));
+        letter-spacing: 0.03em;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.82);
+        transition: font-size 320ms ease;
+      }
+
+      .group-caption {
+        margin-top: 4px;
+        font-size: 0.62rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: rgba(var(--accent-deep-rgb), 0.78);
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      // 收起态隐藏英文副标题，标题整体更轻巧
+      &:not(.open) .group-caption {
+        display: none;
+      }
+
+      .chevron-plate {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        display: grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        border: 1px solid rgba(var(--accent-deep-rgb), 0.75);
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle at 34% 26%,
+            rgba(255, 255, 255, 0.96) 0%,
+            rgba(255, 255, 255, 0.55) 30%,
+            transparent 58%
+          ),
+          repeating-linear-gradient(
+            120deg,
+            rgba(120, 100, 60, 0.11) 0 1px,
+            transparent 1px 3px
+          ),
+          linear-gradient(160deg, #f7edd6 0%, #d8c7a3 100%);
+        box-shadow:
+          0 3px 0 rgba(150, 126, 86, 0.62),
+          0 7px 11px rgba(0, 0, 0, 0.36),
+          inset 0 2px 2px rgba(255, 255, 255, 0.92),
+          inset 0 -3px 4px rgba(120, 95, 60, 0.3);
+        transition:
+          background 300ms ease,
+          border-color 300ms ease,
+          box-shadow 300ms ease;
+
+        // 内圈压印，像金属按钮的车边
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 3px;
+          border: 1px solid rgba(var(--accent-deep-rgb), 0.34);
+          border-radius: 50%;
+          box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.75),
+            0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+      }
+
+      .chevron {
+        position: relative;
+        z-index: 1;
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: rgb(var(--accent-deep-rgb));
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.82));
+        transition:
+          transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          stroke 300ms ease;
+
+        &.expanded {
+          transform: rotate(180deg);
+        }
+      }
+
+      // ── 展开激活态：全新视觉，不依赖倾斜与放大 ──
+      &.open {
+        .group-head {
+          background: linear-gradient(160deg, #26354f 0%, #182339 100%);
+          box-shadow:
+            0 0 0 1px rgba(var(--accent-rgb), 0.42),
+            0 12px 26px rgba(0, 0, 0, 0.5),
+            0 0 22px rgba(var(--accent-rgb), 0.18),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        // 回形针挂在 group-head 上，不在 visa-page 内
+        .visa-clip {
+          opacity: 1;
+          transform: rotate(-16deg) translateY(0);
+        }
+
+        // 展开态：徽章/标题恢复原有尺寸与位置，空间还给正常票面
+        .visa-seal {
+          top: 26px;
+          left: 43px;
+          width: 52px;
+          height: 52px;
+        }
+
+        .seal-outer {
+          width: 38px;
+          height: 38px;
+        }
+
+        .group-icon {
+          width: 28px;
+          height: 28px;
+
+          svg {
+            width: 23px;
+            height: 23px;
+          }
+        }
+
+        .visa-info {
+          top: 34px;
+          left: 112px;
+        }
+
+        .group-label {
+          font-size: 1.12rem;
+        }
+
+        .visa-page {
+          border-color: rgba(var(--accent-deep-rgb), 0.72);
+          box-shadow:
+            0 0 0 2px rgba(var(--accent-rgb), 0.5),
+            0 14px 28px rgba(0, 0, 0, 0.48),
+            0 0 30px rgba(var(--accent-rgb), 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.96),
+            inset 0 -3px 7px rgba(120, 95, 55, 0.18);
+
+          .visa-sweep {
+            opacity: 1;
+            animation: visaSweep 900ms cubic-bezier(0.4, 0, 0.2, 1) 1;
+          }
+
+          // 涟漪只在当前展开的一级出现，三圈错峰向外扩散
+          .visa-watermark {
+            opacity: 1;
+
+            .ripple-ring {
+              animation: waterRipple 3.6s ease-out infinite;
+
+              &:nth-child(2) {
+                animation-delay: 0.72s;
+              }
+
+              &:nth-child(3) {
+                animation-delay: 1.44s;
+              }
+
+              &:nth-child(4) {
+                animation-delay: 2.16s;
+              }
+
+              &:nth-child(5) {
+                animation-delay: 2.88s;
+              }
+            }
+          }
+
+          .chevron-plate {
+            background:
+              radial-gradient(
+                circle at 34% 26%,
+                rgba(255, 255, 255, 0.34),
+                transparent 55%
+              ),
+              rgb(var(--accent-deep-rgb));
+            border-color: rgb(var(--accent-deep-rgb));
+            box-shadow:
+              0 3px 0 rgba(var(--accent-deep-rgb), 0.55),
+              0 7px 12px rgba(0, 0, 0, 0.42),
+              0 0 13px rgba(var(--accent-rgb), 0.42),
+              inset 0 2px 2px rgba(255, 255, 255, 0.28),
+              inset 0 -3px 4px rgba(0, 0, 0, 0.26);
+
+            &::before {
+              border-color: rgba(255, 255, 255, 0.32);
+              box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+            }
+
+            .chevron {
+              stroke: #fff;
+              filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+            }
+          }
+        }
+      }
+
+      @keyframes visaSweep {
+        from {
+          transform: translateX(-110%);
+        }
+
+        to {
+          transform: translateX(110%);
+        }
+      }
+
+      @keyframes waterRipple {
+        0% {
+          opacity: 0;
+          transform: scale(0.2);
+        }
+
+        14% {
+          opacity: 0.72;
+        }
+
+        100% {
+          opacity: 0;
+          transform: scale(2.5);
+        }
+      }
+
+      // 入境邮戳：高空落下 → 砸到纸面压扁 → 回弹 → 落定倾斜角
+      // fill:none，落定值即基线 rotate(-14deg)，衔接无缝
+      @keyframes stampDown {
+        0% {
+          opacity: 0;
+          transform: scale(1.9) rotate(3deg);
+        }
+
+        38% {
+          opacity: 1;
+        }
+
+        55% {
+          transform: scale(0.93) rotate(-15.5deg);
+        }
+
+        76% {
+          transform: scale(1.05) rotate(-13.4deg);
+        }
+
+        100% {
+          transform: scale(1) rotate(-14deg);
+        }
+      }
+
+      // 展开区：票夹内页
+      .group-options {
+        margin-top: 0.5rem;
+        padding: 1rem 0.8rem 0.9rem;
+        position: relative;
+        border-radius: 5px;
+        border: 1px solid rgba(var(--accent-rgb), 0.14);
+        background:
+          repeating-linear-gradient(
+            180deg,
+            transparent 0 19px,
+            rgba(var(--accent-rgb), 0.045) 19px 20px
+          ),
+          linear-gradient(
+            180deg,
+            rgba(var(--accent-rgb), 0.05),
+            rgba(8, 14, 26, 0.46)
+          );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.04),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+          0 6px 18px rgba(0, 0, 0, 0.24);
+        transform-origin: top center;
+
+        // 票据抬头
+        .options-head {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.8rem;
+          font-size: 0.6rem;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          color: rgba(var(--accent-rgb), 0.7);
+          white-space: nowrap;
+
+          .head-line {
+            flex: 1;
+            height: 1px;
+            background: repeating-linear-gradient(
+              90deg,
+              rgba(var(--accent-rgb), 0.32) 0 4px,
+              transparent 4px 8px
+            );
+          }
+        }
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0.16rem;
+          top: 0.8rem;
+          bottom: 0.8rem;
+          width: 4px;
+          border-radius: 3px;
+          background: repeating-linear-gradient(
+            180deg,
+            rgba(var(--accent-rgb), 0.35) 0 4px,
+            transparent 4px 22px
+          );
+        }
+
+        // 票夹顶部的金属长尾夹
+        &::after {
+          content: '';
+          position: absolute;
+          top: -7px;
+          left: 50%;
+          width: 36px;
+          height: 13px;
+          transform: translateX(-50%);
+          border-radius: 3px 3px 2px 2px;
+          background: linear-gradient(
+            180deg,
+            #c4cdd8 0%,
+            #8796a7 42%,
+            #4b5a6d 100%
+          );
+          box-shadow:
+            0 3px 6px rgba(0, 0, 0, 0.48),
+            inset 0 1px 0 rgba(255, 255, 255, 0.75),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.28);
+        }
+      }
+
+      // ── 二级：徽章车票 ──
+      .options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 0.65rem;
+        perspective: 700px;
+
+        .option-card {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 0.45rem;
+          min-height: 96px;
+          padding: 0.9rem 0.5rem 0.95rem;
+          position: relative;
+          cursor: pointer;
+          text-align: center;
+          border-radius: 5px;
+          border: 1px solid rgba(90, 72, 48, 0.4);
+          background:
+            radial-gradient(
+              circle at 0 50%,
+              rgba(8, 14, 26, 0.52) 0 5px,
+              transparent 6px
+            ),
+            radial-gradient(
+              circle at 100% 50%,
+              rgba(8, 14, 26, 0.52) 0 5px,
+              transparent 6px
+            ),
+            // 横向折痕：纸张对折过的压痕，代替扫光的深度暗示
+            linear-gradient(
+                180deg,
+                transparent 0 calc(50% - 1px),
+                rgba(90, 70, 45, 0.14) calc(50% - 1px) calc(50% + 0.5px),
+                transparent calc(50% + 0.5px) 100%
+              ),
+            repeating-linear-gradient(
+              0deg,
+              transparent 0 9px,
+              rgba(120, 95, 60, 0.035) 9px 10px
+            ),
+            linear-gradient(160deg, #f0e8d2 0%, #e4dabf 55%, #d3c6a3 100%);
+          box-shadow:
+            0 3px 0 rgba(150, 126, 86, 0.55),
+            0 6px 10px rgba(0, 0, 0, 0.42),
+            0 18px 30px rgba(0, 0, 0, 0.22),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -4px 8px rgba(120, 95, 60, 0.3),
+            // 四周暗角：环境光遮蔽，纸面边缘微微卷沉
+            inset 0 0 16px rgba(120, 95, 60, 0.18);
+          animation: ticketIn 400ms cubic-bezier(0.22, 1.25, 0.36, 1) backwards;
+          animation-delay: calc(var(--i, 0) * 46ms);
+          transition:
+            transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1),
+            box-shadow 260ms ease,
+            border-color 260ms ease;
+
+          // 顶部打孔挂绳
+          &::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            width: 7px;
+            height: 7px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            border: 1px solid rgba(180, 162, 124, 0.6);
+            background: #101a2c;
+            box-shadow:
+              inset 0 1px 2px rgba(0, 0, 0, 0.75),
+              0 1px 0 rgba(255, 255, 255, 0.55);
+            transition:
+              border-color 240ms ease,
+              box-shadow 240ms ease;
+          }
+
+          // 底部条形码：像票根被扫描过
           &::after {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(
+            left: 0.6rem;
+            right: 0.6rem;
+            bottom: 0.45rem;
+            height: 7px;
+            background: repeating-linear-gradient(
               90deg,
-              transparent,
-              rgba(232, 168, 124, 0.4),
-              transparent
+              rgba(70, 55, 35, 0.52) 0 1px,
+              transparent 1px 3px,
+              rgba(70, 55, 35, 0.34) 3px 5px,
+              transparent 5px 8px
             );
-            border-radius: 1px;
-            box-shadow: 0 0 10px rgba(232, 168, 124, 0.2);
+            opacity: 0.52;
+            transition: opacity 240ms ease;
           }
 
-          .group-info {
-            .group-icon {
-              transform: scale(1.15);
-              filter: drop-shadow(0 0 10px rgba(232, 168, 124, 0.45));
-            }
-
-            .group-label {
-              color: #f0c27f;
-              font-weight: 600;
-              text-shadow: 0 0 12px rgba(232, 168, 124, 0.25);
-            }
-          }
-
-          .chevron {
-            color: #e8a87c;
-            filter: drop-shadow(0 0 4px rgba(232, 168, 124, 0.4));
-
-            &.expanded {
-              transform: rotate(180deg);
-            }
-          }
-
-          &:hover {
-            background: linear-gradient(
-              150deg,
-              rgba(232, 168, 124, 0.2) 0%,
-              rgba(212, 149, 107, 0.12) 40%,
-              rgba(44, 44, 68, 0.75) 100%
-            );
-            border-color: rgba(232, 168, 124, 0.32);
-            box-shadow:
-              0 8px 24px rgba(232, 168, 124, 0.14),
-              0 2px 8px rgba(0, 0, 0, 0.25),
-              inset 0 1px 0 rgba(255, 255, 255, 0.08);
-          }
-        }
-      }
-
-      .group-options {
-        margin-top: 0.625rem;
-        padding: 0 0.125rem;
-        animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-        .options-section {
-          margin-bottom: 1rem;
-
-          &:last-child {
-            margin-bottom: 0;
-          }
-
-          .section-title {
+          .ticket-num {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            padding: 1px 4px;
+            border: 1px solid rgba(var(--accent-deep-rgb), 0.42);
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.32);
             font-size: 0.68rem;
-            font-weight: 700;
-            color: #a8b2c4;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            margin-bottom: 0.625rem;
-            padding-left: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-
-            &::before {
-              content: '';
-              width: 6px;
-              height: 6px;
-              background: linear-gradient(135deg, #f0c27f, #d4956b);
-              border-radius: 50%;
-              box-shadow: 0 0 8px rgba(232, 168, 124, 0.4);
-            }
-
-            &::after {
-              content: '';
-              flex: 1;
-              height: 1px;
-              background: linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 0.08),
-                transparent
-              );
-            }
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: rgba(var(--accent-deep-rgb), 0.85);
+            font-variant-numeric: tabular-nums;
+            box-shadow: none;
+            transition:
+              background-color 240ms ease,
+              color 240ms ease,
+              border-color 240ms ease;
           }
 
-          .options-grid {
+          .ticket-label {
+            font-family: 'Kaiti SC', STKaiti, KaiTi, '楷体', serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: rgb(var(--accent-deep-rgb));
+            line-height: 1.25;
+            text-align: center;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+            transition:
+              color 240ms ease,
+              text-shadow 240ms ease;
+          }
+
+          // 右下角圆形票价贴纸
+          .ticket-count {
+            position: absolute;
+            right: -6px;
+            bottom: -6px;
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.5rem;
+            place-items: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 0.3rem;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.38);
+            background:
+              radial-gradient(
+                circle at 32% 26%,
+                rgba(255, 255, 255, 0.38),
+                transparent 55%
+              ),
+              repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 255, 255, 0.2) 0 5deg,
+                transparent 5deg 10deg
+              ),
+              rgb(var(--accent-deep-rgb));
+            border: 2px solid rgba(255, 255, 255, 0.68);
+            box-shadow:
+              0 4px 10px rgba(0, 0, 0, 0.5),
+              0 0 0 1px rgba(var(--accent-deep-rgb), 0.4),
+              inset 0 -3px 4px rgba(0, 0, 0, 0.28);
+            z-index: 2;
+          }
 
-            .option-card {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              gap: 0.4rem;
-              padding: 0.875rem 0.5rem 0.75rem;
-              background: linear-gradient(
-                155deg,
-                rgba(46, 46, 72, 0.65) 0%,
-                rgba(36, 36, 60, 0.55) 50%,
-                rgba(30, 30, 55, 0.5) 100%
-              );
-              border: 1px solid rgba(255, 255, 255, 0.06);
-              border-radius: 10px;
-              cursor: pointer;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              position: relative;
+          // 选中火漆邮戳
+          .ticket-stamp {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.4rem;
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(203, 66, 54, 0.92);
+            color: rgba(203, 66, 54, 0.95);
+            font-size: 14px;
+            font-weight: 900;
+            line-height: 1;
+            opacity: 0;
+            transform: rotate(-22deg) scale(1.7);
+            background: repeating-conic-gradient(
+              from 0deg,
+              rgba(203, 66, 54, 0.1) 0 9deg,
+              rgba(255, 255, 255, 0.34) 9deg 18deg
+            );
+            box-shadow:
+              inset 0 0 0 2px rgba(255, 255, 255, 0.6),
+              0 2px 5px rgba(120, 30, 24, 0.3);
+            transition:
+              opacity 260ms ease,
+              transform 320ms cubic-bezier(0.34, 1.7, 0.64, 1);
+            z-index: 3;
+          }
+
+          // hover：轻微抬起示意「可拾取」，不旋转、不大位移
+          &:hover {
+            transform: translateY(-2px);
+            border-color: rgba(var(--accent-deep-rgb), 0.6);
+            box-shadow:
+              0 3px 0 rgba(150, 126, 86, 0.55),
+              0 10px 20px rgba(0, 0, 0, 0.46),
+              0 0 10px rgba(var(--accent-rgb), 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95),
+              inset 0 -3px 6px rgba(120, 95, 60, 0.22);
+          }
+
+          &:active {
+            transform: translateY(1px) scale(0.97);
+            box-shadow:
+              0 1px 0 rgba(150, 126, 86, 0.5),
+              inset 0 3px 9px rgba(120, 95, 60, 0.4);
+          }
+
+          // 零结果票：与当前已选条件无交集，整票压灰作废、不可检票
+          &.is-out,
+          &:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            filter: grayscale(0.7);
+            box-shadow:
+              0 2px 0 rgba(150, 126, 86, 0.35),
+              0 4px 8px rgba(0, 0, 0, 0.28),
+              inset 0 1px 0 rgba(255, 255, 255, 0.6),
+              inset 0 -2px 5px rgba(120, 95, 60, 0.18);
+
+            &:hover {
+              transform: none;
+              border-color: rgba(90, 72, 48, 0.4);
               box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.3),
-                0 1px 4px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+                0 2px 0 rgba(150, 126, 86, 0.35),
+                0 4px 8px rgba(0, 0, 0, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                inset 0 -2px 5px rgba(120, 95, 60, 0.18);
+            }
 
-              .card-icon {
-                font-size: 1.5rem;
-                line-height: 1;
-                transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-                filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
-                position: relative;
-                z-index: 1;
-              }
+            .ticket-count {
+              color: rgba(96, 84, 64, 0.72);
+              text-shadow: none;
+              background: rgba(255, 255, 255, 0.4);
+              border-color: rgba(255, 255, 255, 0.45);
+              box-shadow: none;
+            }
 
-              .card-label {
-                font-size: 0.75rem;
-                font-weight: 500;
-                color: #c8d2e0;
-                text-align: center;
-                line-height: 1.2;
-                transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-                position: relative;
-                z-index: 1;
-              }
-
-              .card-count {
-                font-size: 0.6rem;
-                font-weight: 700;
-                color: #e8a87c;
-                background: linear-gradient(
-                  145deg,
-                  rgba(232, 168, 124, 0.12),
-                  rgba(212, 149, 107, 0.08)
-                );
-                padding: 0.12rem 0.5rem;
-                border-radius: 999px;
-                min-width: 20px;
-                text-align: center;
-                transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-                position: relative;
-                z-index: 1;
-                border: 1px solid rgba(232, 168, 124, 0.18);
-                box-shadow:
-                  0 1px 4px rgba(0, 0, 0, 0.2),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.05);
-              }
-
-              &:hover {
-                background: linear-gradient(
-                  155deg,
-                  rgba(56, 56, 82, 0.75) 0%,
-                  rgba(46, 46, 70, 0.65) 50%,
-                  rgba(40, 40, 65, 0.6) 100%
-                );
-                border-color: rgba(255, 255, 255, 0.12);
-                transform: translateY(-3px);
-                box-shadow:
-                  0 10px 24px rgba(0, 0, 0, 0.4),
-                  0 4px 10px rgba(0, 0, 0, 0.25),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.08),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.12);
-
-                .card-icon {
-                  transform: scale(1.18);
-                  filter: drop-shadow(0 3px 8px rgba(232, 168, 124, 0.25));
-                }
-
-                .card-label {
-                  color: #dde2ea;
-                }
-
-                .card-count {
-                  background: linear-gradient(
-                    145deg,
-                    rgba(232, 168, 124, 0.2),
-                    rgba(212, 149, 107, 0.14)
-                  );
-                  border-color: rgba(232, 168, 124, 0.3);
-                }
-              }
-
-              &:active {
-                transform: translateY(-1px) scale(0.97);
-                box-shadow:
-                  inset 0 3px 8px rgba(0, 0, 0, 0.45),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-              }
-
-              &.selected {
-                background: linear-gradient(
-                  155deg,
-                  rgba(240, 194, 127, 0.18) 0%,
-                  rgba(232, 168, 124, 0.12) 35%,
-                  rgba(212, 149, 107, 0.08) 60%,
-                  rgba(40, 40, 65, 0.6) 100%
-                );
-                border-color: rgba(232, 168, 124, 0.28);
-                box-shadow:
-                  0 8px 22px rgba(232, 168, 124, 0.14),
-                  0 3px 8px rgba(0, 0, 0, 0.25),
-                  0 0 0 1px rgba(232, 168, 124, 0.08),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.12);
-
-                &::before {
-                  content: '';
-                  position: absolute;
-                  top: 0;
-                  left: 15%;
-                  right: 15%;
-                  height: 2px;
-                  background: linear-gradient(
-                    90deg,
-                    transparent,
-                    rgba(240, 194, 127, 0.5),
-                    transparent
-                  );
-                  border-radius: 1px;
-                  box-shadow: 0 0 8px rgba(232, 168, 124, 0.3);
-                }
-
-                &::after {
-                  content: '';
-                  position: absolute;
-                  bottom: 0;
-                  left: 10%;
-                  right: 10%;
-                  height: 2px;
-                  background: linear-gradient(
-                    90deg,
-                    transparent,
-                    #e8a87c,
-                    transparent
-                  );
-                  border-radius: 1px;
-                  box-shadow: 0 0 10px rgba(232, 168, 124, 0.45);
-                }
-
-                .card-icon {
-                  transform: scale(1.22);
-                  filter: drop-shadow(0 0 12px rgba(232, 168, 124, 0.5));
-                }
-
-                .card-label {
-                  color: #f7d794;
-                  font-weight: 600;
-                  text-shadow: 0 0 10px rgba(232, 168, 124, 0.2);
-                }
-
-                .card-count {
-                  background: linear-gradient(135deg, #f0c27f, #d4956b);
-                  color: #fff;
-                  border-color: rgba(232, 168, 124, 0.45);
-                  box-shadow:
-                    0 2px 8px rgba(212, 149, 107, 0.35),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-                }
-
-                &:hover {
-                  background: linear-gradient(
-                    155deg,
-                    rgba(240, 194, 127, 0.24) 0%,
-                    rgba(232, 168, 124, 0.16) 35%,
-                    rgba(212, 149, 107, 0.1) 60%,
-                    rgba(46, 46, 70, 0.65) 100%
-                  );
-                  border-color: rgba(232, 168, 124, 0.38);
-                  transform: translateY(-3px);
-                  box-shadow:
-                    0 12px 28px rgba(232, 168, 124, 0.18),
-                    0 4px 10px rgba(0, 0, 0, 0.25),
-                    0 0 0 1px rgba(232, 168, 124, 0.12),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-                }
-              }
+            .ticket-stamp {
+              opacity: 0 !important;
             }
           }
-        }
 
-        .options-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 0.5rem;
-
-          .option-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.875rem 0.5rem 0.75rem;
-            background: linear-gradient(
-              155deg,
-              rgba(46, 46, 72, 0.65) 0%,
-              rgba(36, 36, 60, 0.55) 50%,
-              rgba(30, 30, 55, 0.5) 100%
-            );
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
+          &.selected {
+            // 选中即「检票反转票」：整票翻成主题深色底 + 米金文字，与米纸票互换身份
+            transform: translateY(-3px);
+            border: 2px solid rgb(var(--accent-deep-rgb));
+            background:
+              radial-gradient(
+                circle at 0 50%,
+                rgba(4, 10, 8, 0.8) 0 5px,
+                transparent 6px
+              ),
+              radial-gradient(
+                circle at 100% 50%,
+                rgba(4, 10, 8, 0.8) 0 5px,
+                transparent 6px
+              ),
+              repeating-linear-gradient(
+                0deg,
+                transparent 0 9px,
+                rgba(255, 255, 255, 0.05) 9px 10px
+              ),
+              linear-gradient(
+                160deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(0, 0, 0, 0.08) 45%,
+                rgba(0, 0, 0, 0.28) 100%
+              ),
+              rgb(var(--accent-deep-rgb));
             box-shadow:
-              0 4px 12px rgba(0, 0, 0, 0.3),
-              0 1px 4px rgba(0, 0, 0, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.06),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+              0 5px 0 rgba(0, 0, 0, 0.42),
+              0 6px 12px rgba(0, 0, 0, 0.44),
+              0 18px 30px rgba(0, 0, 0, 0.24),
+              0 0 0 1px rgba(var(--accent-rgb), 0.55),
+              0 0 26px rgba(var(--accent-rgb), 0.36),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28),
+              inset 0 -4px 8px rgba(0, 0, 0, 0.32),
+              inset 0 0 18px rgba(0, 0, 0, 0.26);
 
-            .card-icon {
-              font-size: 1.5rem;
-              line-height: 1;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
-              position: relative;
-              z-index: 1;
-            }
-
-            .card-label {
-              font-size: 0.75rem;
-              font-weight: 500;
-              color: #c8d2e0;
-              text-align: center;
-              line-height: 1.2;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              position: relative;
-              z-index: 1;
-            }
-
-            .card-count {
-              font-size: 0.6rem;
-              font-weight: 700;
-              color: #e8a87c;
-              background: linear-gradient(
-                145deg,
-                rgba(232, 168, 124, 0.12),
-                rgba(212, 149, 107, 0.08)
+            // 打孔升级成米金气眼
+            &::before {
+              width: 9px;
+              height: 9px;
+              border: 2px solid rgba(246, 227, 180, 0.85);
+              background: radial-gradient(
+                circle at 38% 32%,
+                rgba(255, 255, 255, 0.4),
+                rgba(4, 10, 8, 0.9) 70%
               );
-              padding: 0.12rem 0.5rem;
-              border-radius: 999px;
-              min-width: 20px;
-              text-align: center;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              position: relative;
-              z-index: 1;
-              border: 1px solid rgba(232, 168, 124, 0.18);
               box-shadow:
-                0 1px 4px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                0 1px 2px rgba(0, 0, 0, 0.5),
+                0 0 0 2px rgba(255, 255, 255, 0.14);
+            }
+
+            // 条形码改成浅色打码，深底上像烫金压印
+            &::after {
+              opacity: 0.9;
+              background: repeating-linear-gradient(
+                90deg,
+                rgba(246, 232, 200, 0.85) 0 1px,
+                transparent 1px 3px,
+                rgba(246, 232, 200, 0.5) 3px 5px,
+                transparent 5px 8px
+              );
+            }
+
+            .ticket-num {
+              border-color: rgba(246, 227, 180, 0.55);
+              background: rgba(255, 255, 255, 0.14);
+              color: #f6e3b0;
+              text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+            }
+
+            .ticket-label {
+              color: #f4dfaa;
+              text-shadow:
+                0 1px 2px rgba(0, 0, 0, 0.5),
+                0 0 16px rgba(240, 194, 127, 0.4);
+            }
+
+            .ticket-stamp {
+              opacity: 0.95;
+              transform: rotate(-16deg) scale(1);
+              border-color: rgba(255, 130, 112, 0.9);
+              color: rgba(255, 205, 194, 0.95);
+              background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 120, 100, 0.16) 0 9deg,
+                rgba(255, 255, 255, 0.22) 9deg 18deg
+              );
+              box-shadow:
+                inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+                0 2px 6px rgba(0, 0, 0, 0.4);
+            }
+
+            // 票价贴纸反白：米金底 + 主题深字，压在深色票面上
+            .ticket-count {
+              color: rgb(var(--accent-deep-rgb));
+              text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+              background:
+                radial-gradient(
+                  circle at 32% 26%,
+                  rgba(255, 255, 255, 0.6),
+                  transparent 55%
+                ),
+                repeating-conic-gradient(
+                  from 0deg,
+                  rgba(120, 95, 60, 0.12) 0 5deg,
+                  transparent 5deg 10deg
+                ),
+                #f3e6c2;
+              border-color: rgba(255, 255, 255, 0.82);
+              box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.45),
+                0 0 0 1px rgba(255, 255, 255, 0.3),
+                inset 0 -3px 4px rgba(120, 95, 60, 0.24);
             }
 
             &:hover {
-              background: linear-gradient(
-                155deg,
-                rgba(56, 56, 82, 0.75) 0%,
-                rgba(46, 46, 70, 0.65) 50%,
-                rgba(40, 40, 65, 0.6) 100%
-              );
-              border-color: rgba(255, 255, 255, 0.12);
-              transform: translateY(-3px);
-              box-shadow:
-                0 10px 24px rgba(0, 0, 0, 0.4),
-                0 4px 10px rgba(0, 0, 0, 0.25),
-                inset 0 1px 0 rgba(255, 255, 255, 0.08),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.12);
-
-              .card-icon {
-                transform: scale(1.18);
-                filter: drop-shadow(0 3px 8px rgba(232, 168, 124, 0.25));
-              }
-
-              .card-label {
-                color: #dde2ea;
-              }
-
-              .card-count {
-                background: linear-gradient(
-                  145deg,
-                  rgba(232, 168, 124, 0.2),
-                  rgba(212, 149, 107, 0.14)
-                );
-                border-color: rgba(232, 168, 124, 0.3);
-              }
-            }
-
-            &:active {
-              transform: translateY(-1px) scale(0.97);
-              box-shadow:
-                inset 0 3px 8px rgba(0, 0, 0, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-            }
-
-            &.selected {
-              background: linear-gradient(
-                155deg,
-                rgba(240, 194, 127, 0.18) 0%,
-                rgba(232, 168, 124, 0.12) 35%,
-                rgba(212, 149, 107, 0.08) 60%,
-                rgba(40, 40, 65, 0.6) 100%
-              );
-              border-color: rgba(232, 168, 124, 0.28);
-              box-shadow:
-                0 8px 22px rgba(232, 168, 124, 0.14),
-                0 3px 8px rgba(0, 0, 0, 0.25),
-                0 0 0 1px rgba(232, 168, 124, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.12);
-
-              &::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 15%;
-                right: 15%;
-                height: 2px;
-                background: linear-gradient(
-                  90deg,
-                  transparent,
-                  rgba(240, 194, 127, 0.5),
-                  transparent
-                );
-                border-radius: 1px;
-                box-shadow: 0 0 8px rgba(232, 168, 124, 0.3);
-              }
-
-              &::after {
-                content: '';
-                position: absolute;
-                bottom: 0;
-                left: 10%;
-                right: 10%;
-                height: 2px;
-                background: linear-gradient(
-                  90deg,
-                  transparent,
-                  #e8a87c,
-                  transparent
-                );
-                border-radius: 1px;
-                box-shadow: 0 0 10px rgba(232, 168, 124, 0.45);
-              }
-
-              .card-icon {
-                transform: scale(1.22);
-                filter: drop-shadow(0 0 12px rgba(232, 168, 124, 0.5));
-              }
-
-              .card-label {
-                color: #f7d794;
-                font-weight: 600;
-                text-shadow: 0 0 10px rgba(232, 168, 124, 0.2);
-              }
-
-              .card-count {
-                background: linear-gradient(135deg, #f0c27f, #d4956b);
-                color: #fff;
-                border-color: rgba(232, 168, 124, 0.45);
-                box-shadow:
-                  0 2px 8px rgba(212, 149, 107, 0.35),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.15);
-              }
-
-              &:hover {
-                background: linear-gradient(
-                  155deg,
-                  rgba(240, 194, 127, 0.24) 0%,
-                  rgba(232, 168, 124, 0.16) 35%,
-                  rgba(212, 149, 107, 0.1) 60%,
-                  rgba(46, 46, 70, 0.65) 100%
-                );
-                border-color: rgba(232, 168, 124, 0.38);
-                transform: translateY(-3px);
-                box-shadow:
-                  0 12px 28px rgba(232, 168, 124, 0.18),
-                  0 4px 10px rgba(0, 0, 0, 0.25),
-                  0 0 0 1px rgba(232, 168, 124, 0.12),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
-              }
-            }
-          }
-        }
-
-        .options-list {
-          display: flex;
-          flex-direction: column;
-          gap: 0.375rem;
-
-          .option-item {
-            display: flex;
-            align-items: center;
-            padding: 0.625rem 0.875rem;
-            background: linear-gradient(
-              155deg,
-              rgba(42, 42, 68, 0.55) 0%,
-              rgba(34, 34, 58, 0.45) 60%,
-              rgba(30, 30, 55, 0.4) 100%
-            );
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            box-shadow:
-              0 2px 8px rgba(0, 0, 0, 0.22),
-              0 1px 3px rgba(0, 0, 0, 0.15),
-              inset 0 1px 0 rgba(255, 255, 255, 0.04),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-
-            .item-dot {
-              width: 6px;
-              height: 6px;
-              border-radius: 50%;
-              background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.18),
-                rgba(255, 255, 255, 0.08)
-              );
-              border: 1px solid rgba(255, 255, 255, 0.06);
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              flex-shrink: 0;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-            }
-
-            .item-label {
-              font-size: 0.8rem;
-              font-weight: 500;
-              color: #c8d2e0;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              flex: 1;
-              margin-left: 0.625rem;
-            }
-
-            .item-count {
-              font-size: 0.65rem;
-              font-weight: 700;
-              color: #e8a87c;
-              background: linear-gradient(
-                145deg,
-                rgba(232, 168, 124, 0.1),
-                rgba(212, 149, 107, 0.06)
-              );
-              padding: 0.12rem 0.5rem;
-              border-radius: 999px;
-              min-width: 22px;
-              text-align: center;
-              transition: all 280ms cubic-bezier(0.4, 0, 0.2, 1);
-              border: 1px solid rgba(232, 168, 124, 0.12);
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-            }
-
-            &:hover {
-              background: linear-gradient(
-                155deg,
-                rgba(52, 52, 78, 0.65) 0%,
-                rgba(44, 44, 68, 0.55) 60%,
-                rgba(40, 40, 65, 0.5) 100%
-              );
-              border-color: rgba(255, 255, 255, 0.1);
-              transform: translateX(4px);
-              box-shadow:
-                0 4px 14px rgba(0, 0, 0, 0.3),
-                0 2px 6px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-
-              .item-dot {
-                background: linear-gradient(
-                  145deg,
-                  rgba(232, 168, 124, 0.7),
-                  rgba(212, 149, 107, 0.5)
-                );
-                border-color: rgba(232, 168, 124, 0.3);
-                box-shadow: 0 0 8px rgba(232, 168, 124, 0.35);
-              }
-
-              .item-label {
-                color: #dde2ea;
-              }
-
-              .item-count {
-                background: linear-gradient(
-                  145deg,
-                  rgba(232, 168, 124, 0.18),
-                  rgba(212, 149, 107, 0.12)
-                );
-                border-color: rgba(232, 168, 124, 0.25);
-              }
-            }
-
-            &:active {
-              transform: translateX(4px) scale(0.98);
-              box-shadow:
-                inset 0 2px 5px rgba(0, 0, 0, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.03);
-            }
-
-            &.selected {
-              background: linear-gradient(
-                95deg,
-                rgba(232, 168, 124, 0.14) 0%,
-                rgba(212, 149, 107, 0.08) 30%,
-                rgba(42, 42, 68, 0.55) 70%,
-                rgba(36, 36, 60, 0.5) 100%
-              );
-              border-color: rgba(232, 168, 124, 0.2);
-              box-shadow:
-                0 4px 14px rgba(232, 168, 124, 0.1),
-                0 2px 6px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-
-              .item-dot {
-                background: linear-gradient(135deg, #f0c27f, #d4956b);
-                border-color: rgba(232, 168, 124, 0.4);
-                box-shadow:
-                  0 0 10px rgba(232, 168, 124, 0.5),
-                  0 1px 4px rgba(0, 0, 0, 0.2);
-              }
-
-              .item-label {
-                color: #f0c27f;
-                font-weight: 600;
-                text-shadow: 0 0 10px rgba(232, 168, 124, 0.2);
-              }
-
-              .item-count {
-                background: linear-gradient(135deg, #f0c27f, #d4956b);
-                color: #fff;
-                border-color: rgba(232, 168, 124, 0.4);
-                box-shadow:
-                  0 2px 8px rgba(212, 149, 107, 0.3),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.12);
-              }
-
-              &:hover {
-                background: linear-gradient(
-                  95deg,
-                  rgba(232, 168, 124, 0.2) 0%,
-                  rgba(212, 149, 107, 0.12) 30%,
-                  rgba(48, 48, 74, 0.6) 70%,
-                  rgba(42, 42, 66, 0.55) 100%
-                );
-                border-color: rgba(232, 168, 124, 0.3);
-                box-shadow:
-                  0 6px 18px rgba(232, 168, 124, 0.14),
-                  0 2px 6px rgba(0, 0, 0, 0.2),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.06);
-              }
+              transform: translateY(-4px);
             }
           }
         }
@@ -968,14 +1467,48 @@
   }
 }
 
-@keyframes slideDown {
+/* 一级分类展开/收起：像抽出一张登机牌 */
+.unfold-enter-active {
+  transition:
+    opacity 300ms ease,
+    transform 340ms cubic-bezier(0.22, 1.1, 0.36, 1);
+}
+
+.unfold-leave-active {
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease-in;
+}
+
+.unfold-enter-from {
+  opacity: 0;
+  transform: translateY(-10px) rotateX(-12deg) scaleY(0.92);
+}
+
+.unfold-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) rotateX(-8deg) scaleY(0.96);
+}
+
+@keyframes ticketIn {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(14px) rotateX(-16deg) rotate(-4deg) scale(0.94);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) rotateX(0) rotate(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-sidebar,
+  .filter-sidebar *,
+  .filter-sidebar *::before,
+  .filter-sidebar *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

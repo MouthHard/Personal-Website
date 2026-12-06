@@ -149,10 +149,18 @@
   import { useRouter } from 'vue-router';
 
   // 导入组件 - 异步懒加载
-  const DynastiesTimeline = defineAsyncComponent(() => import('./components/Dynasties/index.vue'));
-  const HistoricalEvents = defineAsyncComponent(() => import('./components/Events/index.vue'));
-  const HistoricalFigures = defineAsyncComponent(() => import('./components/Figures/index.vue'));
-  const CulturalHeritage = defineAsyncComponent(() => import('./components/Heritage/index.vue'));
+  const DynastiesTimeline = defineAsyncComponent(
+    () => import('./components/Dynasties/index.vue'),
+  );
+  const HistoricalEvents = defineAsyncComponent(
+    () => import('./components/Events/index.vue'),
+  );
+  const HistoricalFigures = defineAsyncComponent(
+    () => import('./components/Figures/index.vue'),
+  );
+  const CulturalHeritage = defineAsyncComponent(
+    () => import('./components/Heritage/index.vue'),
+  );
 
   // 导入图标
   import {
@@ -211,4 +219,6 @@
   });
 </script>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

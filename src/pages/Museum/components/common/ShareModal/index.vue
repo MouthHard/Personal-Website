@@ -1,22 +1,23 @@
 <template>
   <Teleport to="body">
     <transition name="share-modal">
-      <div
-        v-if="visible"
-        class="share-modal-overlay"
-        @click.self="close"
-      >
-        <div
-          class="share-modal"
-          role="dialog"
-          aria-modal="true"
-        >
+      <div v-if="visible" class="share-modal-overlay" @click.self="close">
+        <div class="share-modal" role="dialog" aria-modal="true">
           <!-- 顶部标题栏 -->
           <div class="modal-header">
             <div class="header-glow"></div>
             <h3 class="modal-title">
               <span class="title-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <circle cx="18" cy="5" r="3" />
                   <circle cx="6" cy="12" r="3" />
                   <circle cx="18" cy="19" r="3" />
@@ -27,7 +28,15 @@
               分享到
             </h3>
             <button class="close-btn" aria-label="关闭" @click="close">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              >
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
@@ -40,7 +49,9 @@
             <div class="preview-content">
               <div class="preview-label">分享内容</div>
               <div class="preview-title">{{ title }}</div>
-              <div v-if="description" class="preview-desc">{{ description }}</div>
+              <div v-if="description" class="preview-desc">
+                {{ description }}
+              </div>
             </div>
           </div>
 
@@ -56,7 +67,10 @@
               >
                 <div
                   class="platform-icon"
-                  :style="{ '--platform-color': platform.color, '--platform-color-light': platform.colorLight }"
+                  :style="{
+                    '--platform-color': platform.color,
+                    '--platform-color-light': platform.colorLight,
+                  }"
                 >
                   <span class="platform-letter">{{ platform.letter }}</span>
                   <div class="icon-shine"></div>
@@ -77,16 +91,38 @@
           <div class="other-actions">
             <button class="action-item" @click="copyLink">
               <div class="action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"
+                  />
+                  <path
+                    d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"
+                  />
                 </svg>
               </div>
               <span class="action-name">复制链接</span>
             </button>
             <button class="action-item" @click="showQrCode">
               <div class="action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <rect x="3" y="3" width="7" height="7" rx="1" />
                   <rect x="14" y="3" width="7" height="7" rx="1" />
                   <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -100,7 +136,16 @@
             </button>
             <button class="action-item" @click="saveImage">
               <div class="action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
@@ -110,8 +155,19 @@
             </button>
             <button class="action-item" @click="reportContent">
               <div class="action-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
+                  />
                   <line x1="4" y1="22" x2="4" y2="15" />
                 </svg>
               </div>
@@ -121,7 +177,9 @@
 
           <!-- 底部提示 -->
           <div class="modal-footer">
-            <span class="footer-text">分享内容仅用于个人学习交流，请勿用于商业用途</span>
+            <span class="footer-text">
+              分享内容仅用于个人学习交流，请勿用于商业用途
+            </span>
           </div>
         </div>
       </div>
@@ -161,15 +219,69 @@
   const close = () => emit('update:visible', false);
 
   const platforms: Platform[] = [
-    { name: '微信', key: 'wechat', letter: '微', color: '#07C160', colorLight: '#4ade80' },
-    { name: 'QQ', key: 'qq', letter: 'Q', color: '#12B7F5', colorLight: '#60d4f7' },
-    { name: '微博', key: 'weibo', letter: '博', color: '#E6162D', colorLight: '#ff5a6e' },
-    { name: '知乎', key: 'zhihu', letter: '知', color: '#0084FF', colorLight: '#3aa5ff' },
-    { name: '豆瓣', key: 'douban', letter: '豆', color: '#2E8B57', colorLight: '#52b887' },
-    { name: '小红书', key: 'rednote', letter: '红', color: '#FE2C55', colorLight: '#ff6b8a' },
-    { name: '抖音', key: 'douyin', letter: '抖', color: '#25F4EE', colorLight: '#5ff8f1' },
-    { name: 'B站', key: 'bilibili', letter: 'B', color: '#FB7299', colorLight: '#fc9cb5' },
-    { name: '邮箱', key: 'email', letter: '邮', color: '#3498DB', colorLight: '#5dade2' },
+    {
+      name: '微信',
+      key: 'wechat',
+      letter: '微',
+      color: '#07C160',
+      colorLight: '#4ade80',
+    },
+    {
+      name: 'QQ',
+      key: 'qq',
+      letter: 'Q',
+      color: '#12B7F5',
+      colorLight: '#60d4f7',
+    },
+    {
+      name: '微博',
+      key: 'weibo',
+      letter: '博',
+      color: '#E6162D',
+      colorLight: '#ff5a6e',
+    },
+    {
+      name: '知乎',
+      key: 'zhihu',
+      letter: '知',
+      color: '#0084FF',
+      colorLight: '#3aa5ff',
+    },
+    {
+      name: '豆瓣',
+      key: 'douban',
+      letter: '豆',
+      color: '#2E8B57',
+      colorLight: '#52b887',
+    },
+    {
+      name: '小红书',
+      key: 'rednote',
+      letter: '红',
+      color: '#FE2C55',
+      colorLight: '#ff6b8a',
+    },
+    {
+      name: '抖音',
+      key: 'douyin',
+      letter: '抖',
+      color: '#25F4EE',
+      colorLight: '#5ff8f1',
+    },
+    {
+      name: 'B站',
+      key: 'bilibili',
+      letter: 'B',
+      color: '#FB7299',
+      colorLight: '#fc9cb5',
+    },
+    {
+      name: '邮箱',
+      key: 'email',
+      letter: '邮',
+      color: '#3498DB',
+      colorLight: '#5dade2',
+    },
   ];
 
   const handlePlatformClick = (platform: Platform) => {
@@ -218,7 +330,7 @@
       } else {
         document.body.style.overflow = '';
       }
-    }
+    },
   );
 
   onMounted(() => {
@@ -231,4 +343,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

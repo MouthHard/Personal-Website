@@ -6,11 +6,17 @@
         <div class="summary-stat">
           <span class="stat-icon"></span>
           <span class="stat-text">
-            已获成就 <span class="stat-highlight">{{ achievedCount }}</span> / {{ totalCount }} 个成就          </span>
+            已获成就
+            <span class="stat-highlight">{{ achievedCount }}</span>
+            / {{ totalCount }} 个成就
+          </span>
         </div>
         <div class="summary-progress">
           <div class="progress-bar">
-            <div class="progress-fill" :style="{ width: progressPercentage + '%' }"></div>
+            <div
+              class="progress-fill"
+              :style="{ width: progressPercentage + '%' }"
+            ></div>
           </div>
           <span class="progress-text">{{ progressPercentage }}%</span>
         </div>
@@ -22,7 +28,7 @@
         v-for="achievement in achievements"
         :key="achievement.id"
         class="achievement-card"
-        :class="{ 'achieved': achievement.achieved }"
+        :class="{ achieved: achievement.achieved }"
       >
         <div v-if="achievement.achieved" class="achievement-badge">
           <span class="badge-icon"></span>
@@ -38,7 +44,10 @@
 
           <div v-if="!achievement.achieved" class="achievement-progress">
             <div class="progress-track">
-              <div class="progress-fill" :style="{ width: achievement.progress + '%' }"></div>
+              <div
+                class="progress-fill"
+                :style="{ width: achievement.progress + '%' }"
+              ></div>
             </div>
             <span class="progress-label">{{ achievement.progress }}%</span>
           </div>
@@ -46,7 +55,8 @@
           <div v-if="achievement.achieved" class="achievement-status">
             <span class="status-badge">
               <span class="badge-check"></span>
-              已获成就            </span>
+              已获成就
+            </span>
           </div>
         </div>
 
@@ -54,7 +64,10 @@
       </div>
     </div>
 
-    <div v-if="!achievements || achievements.length === 0" class="achievements-empty">
+    <div
+      v-if="!achievements || achievements.length === 0"
+      class="achievements-empty"
+    >
       <div class="empty-icon"></div>
       <p class="empty-text">暂无成就</p>
     </div>
@@ -62,27 +75,29 @@
 </template>
 
 <script>
-export default {
-  name: 'ProfileAchievements',
-  props: {
-    achievements: {
-      type: Array,
-      default: () => []
-    }
-  },
-  computed: {
-    achievedCount() {
-      return this.achievements.filter(a => a.achieved).length;
+  export default {
+    name: 'ProfileAchievements',
+    props: {
+      achievements: {
+        type: Array,
+        default: () => [],
+      },
     },
-    totalCount() {
-      return this.achievements.length;
+    computed: {
+      achievedCount() {
+        return this.achievements.filter((a) => a.achieved).length;
+      },
+      totalCount() {
+        return this.achievements.length;
+      },
+      progressPercentage() {
+        if (this.totalCount === 0) return 0;
+        return Math.round((this.achievedCount / this.totalCount) * 100);
+      },
     },
-    progressPercentage() {
-      if (this.totalCount === 0) return 0;
-      return Math.round((this.achievedCount / this.totalCount) * 100);
-    }
-  }
-};
+  };
 </script>
 
-<style lang="scss" src="./index.scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

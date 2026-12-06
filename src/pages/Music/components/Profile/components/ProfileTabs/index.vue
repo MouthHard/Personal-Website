@@ -24,31 +24,32 @@
 </template>
 
 <script setup>
-import MusicNoteIcon from '@/pages/Music/icons/Profile/common/MusicNoteIcon.vue';
-import HeartFilledIcon from '@/pages/Music/icons/Profile/common/HeartFilledIcon.vue';
-import PlaylistIcon from '@/pages/Music/icons/Profile/common/PlaylistIcon.vue';
-import HistoryIcon from '@/pages/Music/icons/Profile/common/HistoryIcon.vue';
-import CheckCircleIcon from '@/pages/Music/icons/MyMusic/common/CheckCircleIcon.vue';
+  import MusicNoteIcon from '@/pages/Music/icons/Profile/common/MusicNoteIcon.vue';
+  import HeartFilledIcon from '@/pages/Music/icons/Profile/common/HeartFilledIcon.vue';
+  import PlaylistIcon from '@/pages/Music/icons/Profile/common/PlaylistIcon.vue';
+  import HistoryIcon from '@/pages/Music/icons/Profile/common/HistoryIcon.vue';
+  import CheckCircleIcon from '@/pages/Music/icons/MyMusic/common/CheckCircleIcon.vue';
 
-defineProps({
-  tabs: {
-    type: Array,
-    required: true,
-    default: () => []
-  },
-  activeTab: {
-    type: String,
-    required: true,
-    default: ''
-  }
-});
+  defineProps({
+    tabs: {
+      type: Array,
+      required: true,
+      default: () => [],
+    },
+    activeTab: {
+      type: String,
+      required: true,
+      default: '',
+    },
+  });
 
-const emit = defineEmits(['tabChange']);
+  const emit = defineEmits(['tabChange']);
 
-const handleTabClick = (tabKey) => {
-  emit('tabChange', tabKey);
-};
+  const handleTabClick = (tabKey) => {
+    emit('tabChange', tabKey);
+  };
 </script>
 
-<style src="./index.scss" lang="scss"></style>
-
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

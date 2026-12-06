@@ -8,10 +8,7 @@
 
       <Categories :all-foods="allFoods" />
 
-      <FoodMap
-        :food-map-locations="foodMapLocations"
-        :all-foods="allFoods"
-      />
+      <FoodMap :food-map-locations="foodMapLocations" :all-foods="allFoods" />
 
       <Guide :guide="foodGuide" :all-foods="allFoods" />
 
@@ -24,7 +21,14 @@
 
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
-  import type { Food, FoodItem, FoodLocation, FoodGuide, FoodSouvenir, FoodSeasonal } from '@/typesOfPages/travelGuide/index.ts';
+  import type {
+    Food,
+    FoodItem,
+    FoodLocation,
+    FoodGuide,
+    FoodSouvenir,
+    FoodSeasonal,
+  } from '@/typesOfPages/travelGuide/index.ts';
   import { useTravelGuideStore } from '@/stores/travelGuide';
 
   import Popular from './Popular/index.vue';
@@ -69,7 +73,6 @@
       taste: food.taste,
       cookingMethod: food.cookingMethod,
       reviewCount: food.reviewCount,
-
     }));
 
     return result;
@@ -126,4 +129,6 @@
   );
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

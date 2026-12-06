@@ -3,10 +3,7 @@
   import { useMyData } from './useMyData';
   import { useMyPageState, type MainTab } from './useMyPageState';
   import { useTravelToast } from '@/composables/travelGuide/useTravelToast';
-  import {
-    FoodIcon,
-    SceneryIcon,
-  } from '@/pages/TravelGuide/icons/common';
+  import { FoodIcon, SceneryIcon } from '@/pages/TravelGuide/icons/common';
   import MyFoodPanel from './MyFoodPanel/index.vue';
   import MySceneryPanel from './MySceneryPanel/index.vue';
 
@@ -87,16 +84,32 @@
           key: 'souvenir',
           label: '伴手礼',
           leaves: [
-            { key: 'souvenirWant', label: '想买', count: foodSouvenirWant.value.length },
-            { key: 'souvenirBought', label: '已买', count: foodSouvenirBought.value.length },
+            {
+              key: 'souvenirWant',
+              label: '想买',
+              count: foodSouvenirWant.value.length,
+            },
+            {
+              key: 'souvenirBought',
+              label: '已买',
+              count: foodSouvenirBought.value.length,
+            },
           ],
         },
         {
           key: 'route',
           label: '美食路线',
           leaves: [
-            { key: 'routeFav', label: '收藏', count: foodRouteFav.value.length },
-            { key: 'routeDone', label: '已完成', count: foodRouteDone.value.length },
+            {
+              key: 'routeFav',
+              label: '收藏',
+              count: foodRouteFav.value.length,
+            },
+            {
+              key: 'routeDone',
+              label: '已完成',
+              count: foodRouteDone.value.length,
+            },
           ],
         },
       ],
@@ -119,40 +132,80 @@
           key: 'outdoor',
           label: '户外探险',
           leaves: [
-            { key: 'outdoorFav', label: '已收藏', count: expByCat.value.outdoor?.favorites.length ?? 0 },
-            { key: 'outdoorBeen', label: '已体验', count: expByCat.value.outdoor?.been.length ?? 0 },
+            {
+              key: 'outdoorFav',
+              label: '已收藏',
+              count: expByCat.value.outdoor?.favorites.length ?? 0,
+            },
+            {
+              key: 'outdoorBeen',
+              label: '已体验',
+              count: expByCat.value.outdoor?.been.length ?? 0,
+            },
           ],
         },
         {
           key: 'craft',
           label: '工坊体验',
           leaves: [
-            { key: 'craftFav', label: '已收藏', count: expByCat.value.craft?.favorites.length ?? 0 },
-            { key: 'craftBeen', label: '已体验', count: expByCat.value.craft?.been.length ?? 0 },
+            {
+              key: 'craftFav',
+              label: '已收藏',
+              count: expByCat.value.craft?.favorites.length ?? 0,
+            },
+            {
+              key: 'craftBeen',
+              label: '已体验',
+              count: expByCat.value.craft?.been.length ?? 0,
+            },
           ],
         },
         {
           key: 'performance',
           label: '演艺节目',
           leaves: [
-            { key: 'performanceFav', label: '已收藏', count: expByCat.value.performance?.favorites.length ?? 0 },
-            { key: 'performanceBeen', label: '已体验', count: expByCat.value.performance?.been.length ?? 0 },
+            {
+              key: 'performanceFav',
+              label: '已收藏',
+              count: expByCat.value.performance?.favorites.length ?? 0,
+            },
+            {
+              key: 'performanceBeen',
+              label: '已体验',
+              count: expByCat.value.performance?.been.length ?? 0,
+            },
           ],
         },
         {
           key: 'wellness',
           label: '休闲养生',
           leaves: [
-            { key: 'wellnessFav', label: '已收藏', count: expByCat.value.wellness?.favorites.length ?? 0 },
-            { key: 'wellnessBeen', label: '已体验', count: expByCat.value.wellness?.been.length ?? 0 },
+            {
+              key: 'wellnessFav',
+              label: '已收藏',
+              count: expByCat.value.wellness?.favorites.length ?? 0,
+            },
+            {
+              key: 'wellnessBeen',
+              label: '已体验',
+              count: expByCat.value.wellness?.been.length ?? 0,
+            },
           ],
         },
         {
           key: 'festival',
           label: '节庆日历',
           leaves: [
-            { key: 'festivalFav', label: '已收藏', count: expByCat.value.festival?.favorites.length ?? 0 },
-            { key: 'festivalBeen', label: '已体验', count: expByCat.value.festival?.been.length ?? 0 },
+            {
+              key: 'festivalFav',
+              label: '已收藏',
+              count: expByCat.value.festival?.favorites.length ?? 0,
+            },
+            {
+              key: 'festivalBeen',
+              label: '已体验',
+              count: expByCat.value.festival?.been.length ?? 0,
+            },
           ],
         },
       ],
@@ -160,7 +213,10 @@
   ]);
 
   const branchTotal = (b: Branch): number =>
-    b.subBranches.reduce((s, sub) => s + sub.leaves.reduce((ls, l) => ls + l.count, 0), 0);
+    b.subBranches.reduce(
+      (s, sub) => s + sub.leaves.reduce((ls, l) => ls + l.count, 0),
+      0,
+    );
 
   const toggleBranch = (key: MainTab): void => {
     expanded.value[key] = !expanded.value[key];
@@ -172,8 +228,10 @@
     expanded.value[main] = true;
   };
 
-  const findName = <T extends { id: string; name: string }>(list: T[], id: string): string =>
-    list.find((x) => x.id === id)?.name ?? '';
+  const findName = <T extends { id: string; name: string }>(
+    list: T[],
+    id: string,
+  ): string => list.find((x) => x.id === id)?.name ?? '';
 
   const onRemoveFoodEaten = (id: string): void => {
     const name = findName(foodEaten.value, id);
@@ -218,21 +276,52 @@
   const onRemoveRouteDone = (id: string): void => {
     const item = experienceBeen.value.find((x) => x.id === id);
     if (!item) return;
-    removeExperienceBeen(id, (item as any).provinceId, (item as any).experienceCategory);
+    removeExperienceBeen(
+      id,
+      (item as any).provinceId,
+      (item as any).experienceCategory,
+    );
     showToast({ type: 'remove', message: `已移除「${item.name}」` });
   };
-  const onRemoveExperienceFavorite = (id: string, provinceId: string, category: string): void => {
-    const item = experienceFavorites.value.find((e: any) => e.id === id && e.provinceId === provinceId && e.experienceCategory === category);
+  const onRemoveExperienceFavorite = (
+    id: string,
+    provinceId: string,
+    category: string,
+  ): void => {
+    const item = experienceFavorites.value.find(
+      (e: any) =>
+        e.id === id &&
+        e.provinceId === provinceId &&
+        e.experienceCategory === category,
+    );
     removeExperienceFavorite(id, provinceId, category);
     showToast({ type: 'remove', message: `已移除「${item?.name ?? ''}」` });
   };
-  const onRemoveExperienceWant = (id: string, provinceId: string, category: string): void => {
-    const item = experienceWant.value.find((e: any) => e.id === id && e.provinceId === provinceId && e.experienceCategory === category);
+  const onRemoveExperienceWant = (
+    id: string,
+    provinceId: string,
+    category: string,
+  ): void => {
+    const item = experienceWant.value.find(
+      (e: any) =>
+        e.id === id &&
+        e.provinceId === provinceId &&
+        e.experienceCategory === category,
+    );
     removeExperienceWant(id, provinceId, category);
     showToast({ type: 'remove', message: `已移除「${item?.name ?? ''}」` });
   };
-  const onRemoveExperienceBeen = (id: string, provinceId: string, category: string): void => {
-    const item = experienceBeen.value.find((e: any) => e.id === id && e.provinceId === provinceId && e.experienceCategory === category);
+  const onRemoveExperienceBeen = (
+    id: string,
+    provinceId: string,
+    category: string,
+  ): void => {
+    const item = experienceBeen.value.find(
+      (e: any) =>
+        e.id === id &&
+        e.provinceId === provinceId &&
+        e.experienceCategory === category,
+    );
     removeExperienceBeen(id, provinceId, category);
     showToast({ type: 'remove', message: `已移除「${item?.name ?? ''}」` });
   };
@@ -254,11 +343,16 @@
           v-for="b in tree"
           :key="b.key"
           class="tree-branch"
-          :class="[`branch-${b.accent}`, { active: mainTab === b.key, open: expanded[b.key] }]"
+          :class="[
+            `branch-${b.accent}`,
+            { active: mainTab === b.key, open: expanded[b.key] },
+          ]"
         >
           <button class="branch-head" @click="toggleBranch(b.key)">
             <span class="branch-bar"></span>
-            <span class="branch-icon"><component :is="b.icon" :size="18" /></span>
+            <span class="branch-icon">
+              <component :is="b.icon" :size="18" />
+            </span>
             <span class="branch-label">{{ b.label }}</span>
             <span class="branch-count">
               <span class="count-num">{{ branchTotal(b) }}</span>
@@ -278,7 +372,9 @@
                 v-for="leaf in sub.leaves"
                 :key="leaf.key"
                 class="leaf"
-                :class="{ active: mainTab === b.key && activeLeaf === leaf.key }"
+                :class="{
+                  active: mainTab === b.key && activeLeaf === leaf.key,
+                }"
                 @click="selectLeaf(b.key, leaf.key)"
               >
                 <span class="leaf-node"></span>
@@ -331,4 +427,6 @@
   </div>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

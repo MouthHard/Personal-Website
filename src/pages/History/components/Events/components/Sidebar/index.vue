@@ -31,7 +31,6 @@
 <script setup lang="ts">
   import { computed, watch, ref, onMounted } from 'vue';
   import { useHistoryStore } from '@/stores/history';
-  import './index.scss';
   import DynasticActiveIcon from '@/pages/History/icons/Dynasties/DynasticActiveIcon.vue';
 
   const historyStore = useHistoryStore();
@@ -80,7 +79,9 @@
   const scrollToActiveEvent = () => {
     if (!sidebarContentRef.value) return;
 
-    const activeElement = sidebarContentRef.value.querySelector('.sidebar-item.active');
+    const activeElement = sidebarContentRef.value.querySelector(
+      '.sidebar-item.active',
+    );
     if (!activeElement) return;
 
     // 计算元素是否在视窗范围内
@@ -88,10 +89,9 @@
     const elementRect = activeElement.getBoundingClientRect();
 
     // 检查元素是否在视窗内
-    const isElementInView = (
+    const isElementInView =
       elementRect.top >= sidebarRect.top &&
-      elementRect.bottom <= sidebarRect.bottom
-    );
+      elementRect.bottom <= sidebarRect.bottom;
 
     if (!isElementInView) {
       // 滚动到元素位置，使元素居中
@@ -105,7 +105,7 @@
     () => {
       // 使用 setTimeout 确保 DOM 更新后再滚动
       setTimeout(scrollToActiveEvent, 0);
-    }
+    },
   );
 
   // 监听 activeCategory 变化（类别切换时）
@@ -113,7 +113,7 @@
     () => props.activeCategory,
     () => {
       setTimeout(scrollToActiveEvent, 0);
-    }
+    },
   );
 
   // 组件挂载后执行一次滚动
@@ -121,3 +121,7 @@
     setTimeout(scrollToActiveEvent, 0);
   });
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

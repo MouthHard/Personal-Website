@@ -316,55 +316,14 @@
         }
       }
 
-      // 虚线路线
+      // 虚线路线：形状外观（路线/海岸线/山脊 + 行进动画）随 MapTrailArtIcon 组件走，
+      // 这里只负责把它铺满地图纸
       .map-trail {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         overflow: visible;
-
-        path {
-          fill: none;
-          stroke-linecap: round;
-        }
-
-        .trail-dash {
-          stroke: rgba(148, 76, 34, 0.9);
-          stroke-width: 2;
-          stroke-dasharray: 6 5.5;
-          animation: trailMarch 1.8s linear infinite;
-        }
-
-        .trail-fade {
-          stroke: rgba(150, 84, 42, 0.42);
-          stroke-width: 1.2;
-          stroke-dasharray: 3 6;
-          animation: trailMarchSlow 2.6s linear infinite;
-        }
-
-        .trail-start {
-          fill: rgba(150, 84, 42, 0.85);
-          stroke: rgba(255, 250, 232, 0.7);
-          stroke-width: 0.8;
-        }
-
-        // 海岸线
-        .map-coast {
-          fill: rgba(106, 152, 162, 0.18);
-          stroke: rgba(88, 116, 112, 0.68);
-          stroke-width: 1;
-          stroke-linejoin: round;
-        }
-
-        // 山脊符号
-        .map-peaks {
-          fill: none;
-          stroke: rgba(112, 78, 38, 0.55);
-          stroke-width: 1.1;
-          stroke-linecap: round;
-          stroke-linejoin: round;
-        }
       }
 
       // 路线尽头的红叉
@@ -943,18 +902,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes trailMarch {
-  to {
-    stroke-dashoffset: -21;
-  }
-}
-
-@keyframes trailMarchSlow {
-  to {
-    stroke-dashoffset: -18;
   }
 }
 

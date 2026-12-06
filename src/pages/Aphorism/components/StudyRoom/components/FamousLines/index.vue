@@ -37,7 +37,7 @@
 <script setup lang="ts">
   import { ref, computed } from 'vue';
   import type { Poem } from '@/typesOfPages/aphorism/poem';
-  import EmptyPoemIcon from '../../../icons/common/EmptyPoemIcon.vue';
+  import EmptyPoemIcon from '../../../../icons/common/EmptyPoemIcon.vue';
   import { getBackgroundUrl } from '@/composables/aphorism/usePoemBackground';
 
   defineOptions({ name: 'FamousLines' });
@@ -102,3 +102,7 @@
     }
   };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -17,7 +17,11 @@
             <span class="statusbar-led"></span>
             <span class="statusbar-power-label">POWER</span>
             <span class="statusbar-spacer"></span>
-            <button class="statusbar-close" aria-label="关闭" @click="emit('close')">
+            <button
+              class="statusbar-close"
+              aria-label="关闭"
+              @click="emit('close')"
+            >
               <CloseIcon width="18" height="18" />
             </button>
           </div>
@@ -61,4 +65,6 @@
   }>();
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

@@ -129,8 +129,6 @@
     reportCoverLoaded,
     useCoverStatus,
   } from '@/composables/aphorism/usePoemBackground';
-  import './index.scss';
-  import './responsive.scss';
 
   const props = defineProps<{
     poem: Poem;
@@ -213,4 +211,7 @@
   };
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+  @use './responsive.scss';
+</style>

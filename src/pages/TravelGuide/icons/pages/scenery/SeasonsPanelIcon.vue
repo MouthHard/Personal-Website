@@ -1,13 +1,7 @@
 <template>
   <svg width="48" height="48" viewBox="0 0 24 24">
     <defs>
-      <linearGradient
-        id="seasonGradient"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
+      <linearGradient id="seasonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="rgba(255, 182, 193, 0.9)" />
         <stop offset="50%" stop-color="rgba(255, 160, 122, 0.9)" />
         <stop offset="100%" stop-color="rgba(255, 182, 193, 0.9)" />
@@ -243,8 +237,5 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'SeasonsPanelIcon' });
+  defineOptions({ name: 'SeasonsPanelIcon' });
 </script>
-
-<style scoped>
-</style>

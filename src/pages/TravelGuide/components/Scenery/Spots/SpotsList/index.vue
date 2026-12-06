@@ -14,7 +14,12 @@
         <span class="rivet rivet-br"></span>
 
         <div class="spot-image-wrapper">
-          <img loading="lazy" :src="spot.image" :alt="spot.name" class="spot-image" />
+          <img
+            loading="lazy"
+            :src="spot.image"
+            :alt="spot.name"
+            class="spot-image"
+          />
 
           <div class="main-landscape-types">
             <div
@@ -29,7 +34,9 @@
           <div class="spot-rating">
             <span class="rating-icon"><StarIcon width="14" height="14" /></span>
             <span class="rating-value">{{ spot.rating || 4.5 }}</span>
-            <span v-if="spot.reviewCount" class="review-count">{{ spot.reviewCount }}</span>
+            <span v-if="spot.reviewCount" class="review-count">
+              {{ spot.reviewCount }}
+            </span>
           </div>
 
           <div class="spot-ticket-badge">
@@ -52,13 +59,15 @@
           <div class="spot-header">
             <div class="spot-name-wrapper">
               <h3 class="spot-name" v-html="highlightedName(spot.name)"></h3>
-              <span v-if="spot.rankBadge" class="rank-badge">{{ spot.rankBadge }}</span>
+              <span v-if="spot.rankBadge" class="rank-badge">
+                {{ spot.rankBadge }}
+              </span>
             </div>
-
           </div>
 
-          <p v-if="spot.highlight" class="spot-highlight">{{ spot.highlight }}</p>
-
+          <p v-if="spot.highlight" class="spot-highlight">
+            {{ spot.highlight }}
+          </p>
 
           <div class="spot-meta">
             <div class="meta-item">
@@ -70,7 +79,6 @@
               <span>{{ spot.distance }}</span>
             </div>
           </div>
-
 
           <div class="spot-tags">
             <span
@@ -91,7 +99,11 @@
                 :class="{ active: isSpotLike(spot.id) }"
                 @click.stop="emit('toggle-like', spot.id)"
               >
-                <ThumbUpIcon width="15" height="15" :filled="isSpotLike(spot.id)" />
+                <ThumbUpIcon
+                  width="15"
+                  height="15"
+                  :filled="isSpotLike(spot.id)"
+                />
                 <span>点赞</span>
               </button>
               <button
@@ -99,10 +111,17 @@
                 :class="{ active: isSpotWant(spot.id) }"
                 @click.stop="emit('toggle-want', spot.id)"
               >
-                <HeartIcon width="15" height="15" :filled="isSpotWant(spot.id)" />
+                <HeartIcon
+                  width="15"
+                  height="15"
+                  :filled="isSpotWant(spot.id)"
+                />
                 <span>想去</span>
               </button>
-              <button class="bead-btn bead-share" @click.stop="emit('share', spot.id)">
+              <button
+                class="bead-btn bead-share"
+                @click.stop="emit('share', spot.id)"
+              >
                 <LinkIcon width="15" height="15" />
                 <span>分享</span>
               </button>
@@ -111,14 +130,24 @@
                 :class="{ active: isSpotBeen(spot.id) }"
                 @click.stop="emit('toggle-been', spot.id)"
               >
-                <FlagIcon width="15" height="15" :filled="isSpotBeen(spot.id)" />
+                <FlagIcon
+                  width="15"
+                  height="15"
+                  :filled="isSpotBeen(spot.id)"
+                />
                 <span>去过</span>
               </button>
-              <button class="bead-btn bead-nav" @click.stop="emit('navigate', spot.id)">
+              <button
+                class="bead-btn bead-nav"
+                @click.stop="emit('navigate', spot.id)"
+              >
                 <MapIcon width="15" height="15" />
                 <span>导航</span>
               </button>
-              <button class="bead-btn bead-detail" @click.stop="emit('open-detail', spot.id)">
+              <button
+                class="bead-btn bead-detail"
+                @click.stop="emit('open-detail', spot.id)"
+              >
                 <ChevronRightIcon width="15" height="15" />
                 <span>详情</span>
               </button>
@@ -133,7 +162,6 @@
       <span class="empty-rivet empty-rivet-tr"></span>
       <span class="empty-rivet empty-rivet-bl"></span>
       <span class="empty-rivet empty-rivet-br"></span>
-
 
       <div class="empty-radar">
         <div class="radar-grid"></div>
@@ -245,4 +273,6 @@
   };
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

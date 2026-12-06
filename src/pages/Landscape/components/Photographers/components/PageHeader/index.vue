@@ -3,7 +3,12 @@
     <div class="header-content">
       <div class="title-group">
         <div class="lens-ring">
-          <div v-for="i in 8" :key="i" class="lens-blade" :style="{ '--i': i }"></div>
+          <div
+            v-for="i in 8"
+            :key="i"
+            class="lens-blade"
+            :style="{ '--i': i }"
+          ></div>
           <div class="lens-core"></div>
         </div>
         <div class="title-block">
@@ -44,7 +49,12 @@
       </div>
     </div>
     <div class="camera-dial">
-      <div v-for="i in 36" :key="i" class="dial-mark" :style="{ '--a': (i - 1) * 10 + 'deg' }"></div>
+      <div
+        v-for="i in 36"
+        :key="i"
+        class="dial-mark"
+        :style="{ '--a': (i - 1) * 10 + 'deg' }"
+      ></div>
     </div>
   </header>
 </template>
@@ -59,14 +69,26 @@
 
   const dataStore = useLandscapeDataStore();
 
-  const statsA = computed(() => formatNumber(dataStore.getAllPhotographers().length));
-  const statsB = computed(() => formatNumber(dataStore.getAllImages().length + dataStore.getAllVideos().length));
+  const statsA = computed(() =>
+    formatNumber(dataStore.getAllPhotographers().length),
+  );
+  const statsB = computed(() =>
+    formatNumber(
+      dataStore.getAllImages().length + dataStore.getAllVideos().length,
+    ),
+  );
   const statsC = computed(() => {
     const locations = new Set<string>();
-    dataStore.getAllImages().forEach(img => { if (img.location) locations.add(img.location); });
-    dataStore.getAllVideos().forEach(vid => { if (vid.location) locations.add(vid.location); });
+    dataStore.getAllImages().forEach((img) => {
+      if (img.location) locations.add(img.location);
+    });
+    dataStore.getAllVideos().forEach((vid) => {
+      if (vid.location) locations.add(vid.location);
+    });
     return formatNumber(locations.size);
   });
 </script>
 
-<style scoped lang="scss" src="./index.scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

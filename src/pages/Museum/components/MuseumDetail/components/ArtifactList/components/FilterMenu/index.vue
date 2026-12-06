@@ -12,7 +12,9 @@
       <div v-if="searchKeyword || hasActiveFilter" class="result-count">
         <span class="count-icon"><TargetIcon /></span>
         <span class="count-text">
-          找到 <strong>{{ resultCount }}</strong> 件文物
+          找到
+          <strong>{{ resultCount }}</strong>
+          件文物
         </span>
       </div>
 
@@ -152,4 +154,6 @@
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

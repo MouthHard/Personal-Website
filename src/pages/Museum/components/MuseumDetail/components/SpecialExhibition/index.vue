@@ -42,7 +42,6 @@
           :hall-name="currentHall.name"
         />
 
-
         <!-- 主题展览区 -->
         <ExhibitionsSection
           :exhibitions="currentHall.exhibitions"
@@ -51,7 +50,10 @@
         />
 
         <!-- 数字体验区 -->
-        <DigitalSection :museum-id="props.museum.id" :hall-name="currentHall.name" />
+        <DigitalSection
+          :museum-id="props.museum.id"
+          :hall-name="currentHall.name"
+        />
       </div>
     </div>
 
@@ -69,7 +71,10 @@
   import { ref, computed, watch } from 'vue';
   import type { Museum, ExhibitionHall } from '@/typesOfPages/museum';
   import { useMuseumDataStore } from '@/stores/museum';
-  import { EmptyBoxIcon, MuseumBuildingIcon } from '@/pages/Museum/icons/common';
+  import {
+    EmptyBoxIcon,
+    MuseumBuildingIcon,
+  } from '@/pages/Museum/icons/common';
 
   // 引入子组件
   import HallOverview from './HallOverview/index.vue';
@@ -77,7 +82,6 @@
 
   import ExhibitionsSection from './ExhibitionsSection/index.vue';
   import DigitalSection from './DigitalSection/index.vue';
-
 
   // 接收博物馆参数
   interface Props {
@@ -109,10 +113,13 @@
   const currentHall = computed(() => {
     if (exhibitionHalls.value.length === 0) return null;
     return (
-      exhibitionHalls.value.find((hall: ExhibitionHall) => hall.id === specialTab.value) ||
-      exhibitionHalls.value[0]
+      exhibitionHalls.value.find(
+        (hall: ExhibitionHall) => hall.id === specialTab.value,
+      ) || exhibitionHalls.value[0]
     );
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

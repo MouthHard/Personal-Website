@@ -11,7 +11,8 @@
         <span class="sub">{{ museum.name }}数字文化体验</span>
       </h2>
       <p class="intro-desc">
-        汇聚 App、小游戏、数字展览与壁纸等数字文创，把 {{ museum.name }} 装进口袋
+        汇聚 App、小游戏、数字展览与壁纸等数字文创，把
+        {{ museum.name }} 装进口袋
       </p>
     </div>
 
@@ -49,7 +50,6 @@
     GlobeIcon,
     ImageIcon,
     HeadphoneIcon,
-
   } from '@/pages/Museum/icons/common';
   import { markRaw } from 'vue';
 
@@ -130,4 +130,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

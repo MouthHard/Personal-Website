@@ -71,7 +71,8 @@
       id: i + 1,
       name,
       icon: '',
-      count: allExhibitions.value.filter((item) => item.category === name).length,
+      count: allExhibitions.value.filter((item) => item.category === name)
+        .length,
     }));
   });
 
@@ -82,7 +83,9 @@
     // 状态筛选（status 由服务层按日期派生）
     if (statusFilter.value !== 'all') {
       const filterStatus = (statuses: string[]) =>
-        result.filter((item) => item.status !== undefined && statuses.includes(item.status));
+        result.filter(
+          (item) => item.status !== undefined && statuses.includes(item.status),
+        );
       switch (statusFilter.value) {
         case 'hot': // 热门推荐：当前及未来可看的展览（未结束）
           result = result.filter((item) => item.status !== '已结束');
@@ -119,8 +122,7 @@
           item.description.toLowerCase().includes(query) ||
           (item.location && item.location.toLowerCase().includes(query)) ||
           (item.category && item.category.toLowerCase().includes(query)) ||
-          (item.status &&
-            item.status.toLowerCase().includes(query))
+          (item.status && item.status.toLowerCase().includes(query))
         );
       });
     }
@@ -146,4 +148,6 @@
   });
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

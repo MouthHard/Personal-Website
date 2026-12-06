@@ -4,7 +4,11 @@
       <!-- ============================================
            日志本封面（皮质硬壳 + 螺旋装订）
            ============================================ -->
-      <div v-if="currentItem" class="journal-cover" :data-level="currentItem.difficulty">
+      <div
+        v-if="currentItem"
+        class="journal-cover"
+        :data-level="currentItem.difficulty"
+      >
         <!-- 螺旋装订线圈 -->
         <div class="binding-rings">
           <span v-for="r in 8" :key="r" class="binding-ring"></span>
@@ -16,7 +20,12 @@
           <div class="page-photo">
             <!-- 拍立得照片 -->
             <div class="polaroid">
-              <img loading="lazy" :src="currentItem.image" :alt="currentItem.name" class="polaroid-img" />
+              <img
+                loading="lazy"
+                :src="currentItem.image"
+                :alt="currentItem.name"
+                class="polaroid-img"
+              />
               <div class="polaroid-caption">{{ currentItem.name }}</div>
               <!-- 胶带角 -->
               <div class="tape tape--tl"></div>
@@ -33,7 +42,10 @@
               <div class="form-field form-field--cyan">
                 <RouteIcon class="field-icon" width="18" height="18" />
                 <span class="field-label">距离</span>
-                <span class="field-val">{{ distanceOf(currentItem, activeIndex) }}<small>km</small></span>
+                <span class="field-val">
+                  {{ distanceOf(currentItem, activeIndex) }}
+                  <small>km</small>
+                </span>
               </div>
               <div class="form-field form-field--green">
                 <ClockIcon class="field-icon" width="18" height="18" />
@@ -57,17 +69,31 @@
           <div class="page-info">
             <!-- 日期/位置栏 -->
             <div class="meta-bar">
-              <span class="meta-type">{{ currentItem.type || '徒步穿越' }}</span>
+              <span class="meta-type">
+                {{ currentItem.type || '徒步穿越' }}
+              </span>
               <span class="meta-loc">
                 <LocationIcon class="meta-loc-icon" width="12" height="12" />
                 {{ currentItem.location }}
               </span>
               <button
                 class="go-stamp"
-                :class="{ 'is-done': isExperienceBeen(currentItem.id, provinceId, 'outdoor') }"
+                :class="{
+                  'is-done': isExperienceBeen(
+                    currentItem.id,
+                    provinceId,
+                    'outdoor',
+                  ),
+                }"
                 @click="onToggleBeen(currentItem)"
               >
-                <span class="go-text">{{ isExperienceBeen(currentItem.id, provinceId, 'outdoor') ? '已体验' : '出发' }}</span>
+                <span class="go-text">
+                  {{
+                    isExperienceBeen(currentItem.id, provinceId, 'outdoor')
+                      ? '已体验'
+                      : '出发'
+                  }}
+                </span>
                 <ChevronRightIcon class="go-arrow" width="14" height="14" />
               </button>
             </div>
@@ -79,7 +105,9 @@
             <div v-if="currentItem.rating" class="rating-sketch">
               <StarIcon class="sketch-star" width="14" height="14" />
               <span class="sketch-val">{{ currentItem.rating }}</span>
-              <span v-if="currentItem.reviewCount" class="sketch-count">({{ currentItem.reviewCount }})</span>
+              <span v-if="currentItem.reviewCount" class="sketch-count">
+                ({{ currentItem.reviewCount }})
+              </span>
             </div>
 
             <!-- 描述（手写体） -->
@@ -87,28 +115,53 @@
 
             <!-- 标签（便签贴纸） -->
             <div class="sticky-tags">
-              <span v-for="(tag, ti) in (currentItem.tags || []).slice(0, 3)" :key="ti" class="sticky-tag" :class="`sticky-tag--${Number(ti) + 1}`">{{ tag }}</span>
-              <span v-if="currentItem.price" class="sticky-tag sticky-tag--price">
-                <span class="tag-currency">¥</span>{{ currentItem.price }}起
+              <span
+                v-for="(tag, ti) in (currentItem.tags || []).slice(0, 3)"
+                :key="ti"
+                class="sticky-tag"
+                :class="`sticky-tag--${Number(ti) + 1}`"
+              >
+                {{ tag }}
+              </span>
+              <span
+                v-if="currentItem.price"
+                class="sticky-tag sticky-tag--price"
+              >
+                <span class="tag-currency">¥</span>
+                {{ currentItem.price }}起
               </span>
             </div>
 
             <!-- 路线数据（手写表格栏） -->
             <div class="data-table">
               <div class="data-row data-row--green">
-                <span class="data-icon-housing"><TrendUpIcon width="12" height="12" /></span>
+                <span class="data-icon-housing">
+                  <TrendUpIcon width="12" height="12" />
+                </span>
                 <span class="data-label">累计爬升</span>
-                <span class="data-val">{{ totalAscentOf(currentItem, activeIndex) }}<small>m</small></span>
+                <span class="data-val">
+                  {{ totalAscentOf(currentItem, activeIndex) }}
+                  <small>m</small>
+                </span>
               </div>
               <div class="data-row data-row--cyan">
-                <span class="data-icon-housing"><MountainIcon width="12" height="12" /></span>
+                <span class="data-icon-housing">
+                  <MountainIcon width="12" height="12" />
+                </span>
                 <span class="data-label">最高海拔</span>
-                <span class="data-val">{{ maxElevationOf(currentItem, activeIndex) }}<small>m</small></span>
+                <span class="data-val">
+                  {{ maxElevationOf(currentItem, activeIndex) }}
+                  <small>m</small>
+                </span>
               </div>
               <div class="data-row data-row--amber">
-                <span class="data-icon-housing"><RefreshIcon width="12" height="12" /></span>
+                <span class="data-icon-housing">
+                  <RefreshIcon width="12" height="12" />
+                </span>
                 <span class="data-label">路线类型</span>
-                <span class="data-val data-val--text">{{ routeTypeOf(currentItem) }}</span>
+                <span class="data-val data-val--text">
+                  {{ routeTypeOf(currentItem) }}
+                </span>
               </div>
             </div>
 
@@ -116,34 +169,58 @@
             <div class="note-grid">
               <div class="note-block note-block--access">
                 <div class="note-head">
-                  <span class="note-icon-housing"><BusIcon width="11" height="11" /></span>
+                  <span class="note-icon-housing">
+                    <BusIcon width="11" height="11" />
+                  </span>
                   <span class="note-label">到达方式</span>
                 </div>
-                <span class="note-text">{{ accessInfoOf(currentItem, activeIndex) }}</span>
+                <span class="note-text">
+                  {{ accessInfoOf(currentItem, activeIndex) }}
+                </span>
               </div>
               <div class="note-block note-block--season">
                 <div class="note-head">
-                  <span class="note-icon-housing"><SunIcon width="11" height="11" /></span>
+                  <span class="note-icon-housing">
+                    <SunIcon width="11" height="11" />
+                  </span>
                   <span class="note-label">最佳季节</span>
                 </div>
-                <span class="note-text note-text--accent">{{ bestMonthsOf(currentItem, activeIndex) }}</span>
+                <span class="note-text note-text--accent">
+                  {{ bestMonthsOf(currentItem, activeIndex) }}
+                </span>
               </div>
               <div class="note-block note-block--gear">
                 <div class="note-head">
-                  <span class="note-icon-housing"><ShoppingBagIcon width="11" height="11" /></span>
+                  <span class="note-icon-housing">
+                    <ShoppingBagIcon width="11" height="11" />
+                  </span>
                   <span class="note-label">装备建议</span>
                 </div>
                 <div class="note-list">
-                  <span v-for="(g, gi) in gearArrayOf(currentItem, activeIndex)" :key="gi" class="note-pill">{{ g }}</span>
+                  <span
+                    v-for="(g, gi) in gearArrayOf(currentItem, activeIndex)"
+                    :key="gi"
+                    class="note-pill"
+                  >
+                    {{ g }}
+                  </span>
                 </div>
               </div>
               <div class="note-block note-block--safety">
                 <div class="note-head">
-                  <span class="note-icon-housing note-icon-housing--warn"><WarningIcon width="11" height="11" /></span>
+                  <span class="note-icon-housing note-icon-housing--warn">
+                    <WarningIcon width="11" height="11" />
+                  </span>
                   <span class="note-label note-label--warn">安全提示</span>
                 </div>
                 <div class="note-list">
-                  <span v-for="(t, ti) in safetyArrayOf(currentItem, activeIndex)" :key="ti" class="note-pill note-pill--warn">{{ t }}</span>
+                  <span
+                    v-for="(t, ti) in safetyArrayOf(currentItem, activeIndex)"
+                    :key="ti"
+                    class="note-pill note-pill--warn"
+                  >
+                    {{ t }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -151,20 +228,55 @@
             <div class="exp-actions">
               <button
                 class="action-btn btn-fav"
-                :class="{ 'is-active': isExperienceFavorite(currentItem.id, provinceId, 'outdoor') }"
+                :class="{
+                  'is-active': isExperienceFavorite(
+                    currentItem.id,
+                    provinceId,
+                    'outdoor',
+                  ),
+                }"
                 @click="onToggleFavorite(currentItem)"
               >
-                <BookmarkIcon width="14" height="14" :filled="isExperienceFavorite(currentItem.id, provinceId, 'outdoor')" />
-                <span>{{ isExperienceFavorite(currentItem.id, provinceId, 'outdoor') ? '已收藏' : '收藏' }}</span>
+                <BookmarkIcon
+                  width="14"
+                  height="14"
+                  :filled="
+                    isExperienceFavorite(currentItem.id, provinceId, 'outdoor')
+                  "
+                />
+                <span>
+                  {{
+                    isExperienceFavorite(currentItem.id, provinceId, 'outdoor')
+                      ? '已收藏'
+                      : '收藏'
+                  }}
+                </span>
               </button>
               <button
-
                 class="action-btn btn-been"
-                :class="{ 'is-active': isExperienceBeen(currentItem.id, provinceId, 'outdoor') }"
+                :class="{
+                  'is-active': isExperienceBeen(
+                    currentItem.id,
+                    provinceId,
+                    'outdoor',
+                  ),
+                }"
                 @click="onToggleBeen(currentItem)"
               >
-                <FlagIcon width="14" height="14" :filled="isExperienceBeen(currentItem.id, provinceId, 'outdoor')" />
-                <span>{{ isExperienceBeen(currentItem.id, provinceId, 'outdoor') ? '已体验' : '体验' }}</span>
+                <FlagIcon
+                  width="14"
+                  height="14"
+                  :filled="
+                    isExperienceBeen(currentItem.id, provinceId, 'outdoor')
+                  "
+                />
+                <span>
+                  {{
+                    isExperienceBeen(currentItem.id, provinceId, 'outdoor')
+                      ? '已体验'
+                      : '体验'
+                  }}
+                </span>
               </button>
               <button
                 class="action-btn btn-share"
@@ -192,7 +304,12 @@
         >
           <div class="bookmark-ribbon"></div>
           <div class="bookmark-img-wrap">
-            <img loading="lazy" :src="item.image" :alt="item.name" class="bookmark-img" />
+            <img
+              loading="lazy"
+              :src="item.image"
+              :alt="item.name"
+              class="bookmark-img"
+            />
           </div>
           <span class="bookmark-name">{{ item.name }}</span>
           <span class="bookmark-diff">{{ item.difficulty }}</span>
@@ -271,7 +388,14 @@
     toggleExperienceBeen,
   } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const shareExperience = (item: any): void => {
     if (!item?.name) return;
@@ -288,14 +412,20 @@
     if (!item?.id) return;
     const wasFav = isExperienceFavorite(item.id, props.provinceId, 'outdoor');
     toggleExperienceFavorite(item.id, props.provinceId, 'outdoor');
-    showToast({ type: 'info', message: wasFav ? `已取消收藏 ${item.name}` : `已收藏 ${item.name}` });
+    showToast({
+      type: 'info',
+      message: wasFav ? `已取消收藏 ${item.name}` : `已收藏 ${item.name}`,
+    });
   };
 
   const onToggleBeen = (item: any): void => {
     if (!item?.id) return;
     const wasBeen = isExperienceBeen(item.id, props.provinceId, 'outdoor');
     toggleExperienceBeen(item.id, props.provinceId, 'outdoor');
-    showToast({ type: 'success', message: wasBeen ? `已取消体验 ${item.name}` : `已体验 ${item.name}` });
+    showToast({
+      type: 'success',
+      message: wasBeen ? `已取消体验 ${item.name}` : `已体验 ${item.name}`,
+    });
   };
 
   const activeIndex = ref(0);
@@ -316,7 +446,8 @@
   };
 
   const suitableOf = (item: any) => {
-    if (item.suitableFor && item.suitableFor.length) return item.suitableFor.join('·');
+    if (item.suitableFor && item.suitableFor.length)
+      return item.suitableFor.join('·');
     return '户外爱好者';
   };
 
@@ -349,14 +480,21 @@
 
   const bestMonthsOf = (item: any, idx: number) => {
     if (item.bestMonths) return item.bestMonths;
-    const defaults = ['4-5月·9-10月', '4-10月', '3-5月·9-11月', '6-8月', '全年'];
+    const defaults = [
+      '4-5月·9-10月',
+      '4-10月',
+      '3-5月·9-11月',
+      '6-8月',
+      '全年',
+    ];
     return defaults[idx % defaults.length];
   };
 
   const gearListItem = (val: string) => val.trim();
 
   const gearArrayOf = (item: any, idx: number) => {
-    if (item.gearList && item.gearList.length) return item.gearList.map(gearListItem);
+    if (item.gearList && item.gearList.length)
+      return item.gearList.map(gearListItem);
     const defaults = [
       '登山杖·护膝·雨衣·保暖衣物',
       '防晒·救生衣·防水袋',
@@ -367,7 +505,8 @@
   };
 
   const safetyArrayOf = (item: any, idx: number) => {
-    if (item.safetyTips && item.safetyTips.length) return item.safetyTips.map(gearListItem);
+    if (item.safetyTips && item.safetyTips.length)
+      return item.safetyTips.map(gearListItem);
     const defaults = [
       '山顶温差大·雨后路滑·提前预约',
       '穿戴救生衣·听从船工指挥',
@@ -378,4 +517,6 @@
   };
 </script>
 
-<style scoped src="./index.scss" lang="scss" />
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

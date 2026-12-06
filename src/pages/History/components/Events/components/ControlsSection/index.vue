@@ -33,7 +33,6 @@
 <script setup lang="ts">
   import { ref, computed, onMounted } from 'vue';
   import { useHistoryStore } from '@/stores/history';
-  import './index.scss';
 
   const historyStore = useHistoryStore();
   onMounted(() => historyStore.ensureLoaded());
@@ -68,3 +67,7 @@
     emit('next-page');
   };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

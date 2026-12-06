@@ -25,9 +25,21 @@
     (e: 'remove', id: string, provinceId: string, category: string): void;
   }>();
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const modalVisible = ref(false);
   const modalItem = ref<ExperienceItem | null>(null);
@@ -40,17 +52,24 @@
   };
 
   const pidOf = (exp: any) => exp.provinceId || '';
-  const isFav = (exp: any) => isExperienceFavorite(exp.id, pidOf(exp), 'outdoor');
+  const isFav = (exp: any) =>
+    isExperienceFavorite(exp.id, pidOf(exp), 'outdoor');
   const isBeen = (exp: any) => isExperienceBeen(exp.id, pidOf(exp), 'outdoor');
   const onToggleFavorite = (exp: any) => {
     const was = isFav(exp);
     toggleExperienceFavorite(exp.id, pidOf(exp), 'outdoor');
-    showToast({ type: 'info', message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}` });
+    showToast({
+      type: 'info',
+      message: was ? `已取消收藏 ${exp.name}` : `已收藏 ${exp.name}`,
+    });
   };
   const onToggleBeen = (exp: any) => {
     const was = isBeen(exp);
     toggleExperienceBeen(exp.id, pidOf(exp), 'outdoor');
-    showToast({ type: 'success', message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}` });
+    showToast({
+      type: 'success',
+      message: was ? `已取消体验 ${exp.name}` : `已体验 ${exp.name}`,
+    });
   };
   const onShare = (exp: any) => {
     openShare(exp.name, `${exp.name}｜${exp.location}｜户外探险`);
@@ -70,7 +89,12 @@
 
 <template>
   <ul class="tag-wall">
-    <li v-for="(exp, idx) in experiences" :key="exp.id" class="luggage-tag" @click="openDetail(exp)">
+    <li
+      v-for="(exp, idx) in experiences"
+      :key="exp.id"
+      class="luggage-tag"
+      @click="openDetail(exp)"
+    >
       <svg class="hang-asm" viewBox="0 0 80 52" aria-hidden="true">
         <defs>
           <linearGradient id="ropeGrad" x1="0" y1="0" x2="0" y2="1">
@@ -83,10 +107,38 @@
             <stop offset="1" stop-color="#5a5a62" />
           </linearGradient>
         </defs>
-        <ellipse cx="40" cy="16" rx="24" ry="13" fill="none" stroke="url(#ropeGrad)" stroke-width="5" />
-        <ellipse cx="40" cy="16" rx="24" ry="13" fill="none" stroke="#1a120a" stroke-width="1" stroke-dasharray="3 2.5" />
-        <path d="M26,30 L26,42 L54,42 L54,30 Q54,24 40,24 Q26,24 26,30 Z" fill="url(#steelGrad)" stroke="#3a3a42" stroke-width="1.2" />
-        <path d="M29,28 Q29,26 40,26 Q51,26 51,28" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" stroke-linecap="round" />
+        <ellipse
+          cx="40"
+          cy="16"
+          rx="24"
+          ry="13"
+          fill="none"
+          stroke="url(#ropeGrad)"
+          stroke-width="5"
+        />
+        <ellipse
+          cx="40"
+          cy="16"
+          rx="24"
+          ry="13"
+          fill="none"
+          stroke="#1a120a"
+          stroke-width="1"
+          stroke-dasharray="3 2.5"
+        />
+        <path
+          d="M26,30 L26,42 L54,42 L54,30 Q54,24 40,24 Q26,24 26,30 Z"
+          fill="url(#steelGrad)"
+          stroke="#3a3a42"
+          stroke-width="1.2"
+        />
+        <path
+          d="M29,28 Q29,26 40,26 Q51,26 51,28"
+          fill="none"
+          stroke="rgba(255,255,255,0.55)"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
         <circle cx="40" cy="36" r="2.4" fill="#2a2a30" />
       </svg>
 
@@ -104,15 +156,22 @@
 
         <div class="tag-head">
           <h3 class="tag-name">{{ exp.name }}</h3>
-          <span class="diff-plate" :data-d="exp.difficulty">{{ exp.difficulty }}</span>
+          <span class="diff-plate" :data-d="exp.difficulty">
+            {{ exp.difficulty }}
+          </span>
         </div>
 
         <div class="sub-head">
-          <span class="type-plate"><MapIcon width="14" height="14" />{{ exp.type || '徒步穿越' }}</span>
+          <span class="type-plate">
+            <MapIcon width="14" height="14" />
+            {{ exp.type || '徒步穿越' }}
+          </span>
           <span v-if="exp.rating" class="rating-chip">
             <StarIcon width="14" height="14" />
             <span class="rating-val">{{ exp.rating }}</span>
-            <span v-if="exp.reviewCount" class="rating-count">({{ exp.reviewCount }})</span>
+            <span v-if="exp.reviewCount" class="rating-count">
+              ({{ exp.reviewCount }})
+            </span>
           </span>
           <span v-if="exp.price" class="price-chip">¥{{ exp.price }}起</span>
         </div>
@@ -147,15 +206,29 @@
         </div>
 
         <div v-if="exp.tags && exp.tags.length" class="tags-row">
-          <span v-for="(tag, ti) in exp.tags.slice(0, 3)" :key="ti" class="tag-pill">{{ tag }}</span>
+          <span
+            v-for="(tag, ti) in exp.tags.slice(0, 3)"
+            :key="ti"
+            class="tag-pill"
+          >
+            {{ tag }}
+          </span>
         </div>
 
         <div class="card-actions">
-          <button class="card-act act-fav" :class="{ 'is-active': isFav(exp) }" @click.stop="onToggleFavorite(exp)">
+          <button
+            class="card-act act-fav"
+            :class="{ 'is-active': isFav(exp) }"
+            @click.stop="onToggleFavorite(exp)"
+          >
             <BookmarkIcon width="15" height="15" :filled="isFav(exp)" />
             <span>收藏</span>
           </button>
-          <button class="card-act act-been" :class="{ 'is-active': isBeen(exp) }" @click.stop="onToggleBeen(exp)">
+          <button
+            class="card-act act-been"
+            :class="{ 'is-active': isBeen(exp) }"
+            @click.stop="onToggleBeen(exp)"
+          >
             <FlagIcon width="15" height="15" :filled="isBeen(exp)" />
             <span>体验</span>
           </button>
@@ -174,16 +247,35 @@
       <button
         class="tag-remove"
         title="移除"
-        @click.stop="emit('remove', exp.id, (exp as any).provinceId, (exp as any).experienceCategory)"
+        @click.stop="
+          emit(
+            'remove',
+            exp.id,
+            (exp as any).provinceId,
+            (exp as any).experienceCategory,
+          )
+        "
       >
         <CloseIcon :size="13" />
       </button>
     </li>
   </ul>
 
-  <OutdoorDisplayModal :visible="modalVisible" :item="modalItem" @close="closeDetail" />
+  <OutdoorDisplayModal
+    :visible="modalVisible"
+    :item="modalItem"
+    @close="closeDetail"
+  />
 
-  <TravelShareModal :visible="shareVisible" :title="shareTitle" :share-text="shareText" :share-url="shareUrl" @close="closeShare" />
+  <TravelShareModal
+    :visible="shareVisible"
+    :title="shareTitle"
+    :share-text="shareText"
+    :share-url="shareUrl"
+    @close="closeShare"
+  />
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

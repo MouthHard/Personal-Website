@@ -5,7 +5,10 @@
       <p class="error-message">{{ store.error }}</p>
       <button class="retry-button" @click="retryLoad">重新加载</button>
     </div>
-    <MuseumSkeleton v-else-if="store.loading && !$route.params.id" type="list" />
+    <MuseumSkeleton
+      v-else-if="store.loading && !$route.params.id"
+      type="list"
+    />
     <template v-else>
       <HeroSection v-if="!$route.params.id" />
 
@@ -54,4 +57,6 @@
   };
 </script>
 
-<style lang="scss" src="./index.scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

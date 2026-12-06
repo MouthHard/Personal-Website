@@ -1,4 +1,4 @@
-  <template>
+<template>
   <div class="book-section">
     <div
       class="book"
@@ -8,11 +8,7 @@
       }"
     >
       <!-- 封面 -->
-      <div
-        class="book-cover"
-        @click="toggleBook"
-
-      >
+      <div class="book-cover" @click="toggleBook">
         <!-- 书签 - 放在封面内部，跟随封面一起翻转 -->
         <div class="book-bookmark">
           <div class="bookmark-ribbon"></div>
@@ -30,7 +26,7 @@
             <div class="ornament bottom"></div>
           </div>
           <div class="cover-hint">
-            {{ isBookOpen ? "点击合上" : "点击翻开" }}
+            {{ isBookOpen ? '点击合上' : '点击翻开' }}
           </div>
         </div>
       </div>
@@ -148,7 +144,11 @@
               <span class="page-number">{{ currentPageNumber }}</span>
             </div>
             <div class="page-image">
-              <img loading="lazy" :src="currentEvent.imageUrl" :alt="currentEvent.title" />
+              <img
+                loading="lazy"
+                :src="currentEvent.imageUrl"
+                :alt="currentEvent.title"
+              />
             </div>
             <div class="page-body">
               <h3 class="page-title">{{ currentEvent.title }}</h3>
@@ -206,15 +206,15 @@
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">分类</span>
-                  <span class="meta-value">{{
-                    getCategoryName(currentEvent.category)
-                  }}</span>
+                  <span class="meta-value">
+                    {{ getCategoryName(currentEvent.category) }}
+                  </span>
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">标签</span>
-                  <span class="meta-value">{{
-                    currentEvent.tags.join("、")
-                  }}</span>
+                  <span class="meta-value">
+                    {{ currentEvent.tags.join('、') }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -227,65 +227,67 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
-import { useHistoryStore } from "@/stores/history";
-import "./index.scss";
+  import { computed, onMounted } from 'vue';
+  import { useHistoryStore } from '@/stores/history';
 
-const historyStore = useHistoryStore();
-onMounted(() => historyStore.ensureLoaded());
+  const historyStore = useHistoryStore();
+  onMounted(() => historyStore.ensureLoaded());
 
-const props = defineProps<{
-  activeCategory: string;
-  currentEventIndex: number;
-  isBookOpen: boolean;
-  isFlipping: boolean;
-  flipDirection: string;
-}>();
+  const props = defineProps<{
+    activeCategory: string;
+    currentEventIndex: number;
+    isBookOpen: boolean;
+    isFlipping: boolean;
+    flipDirection: string;
+  }>();
 
-const emit = defineEmits<{
-  (e: "toggle-book"): void;
-  (e: "change-category", category: string): void;
-}>();
+  const emit = defineEmits<{
+    (e: 'toggle-book'): void;
+    (e: 'change-category', category: string): void;
+  }>();
 
+  const categories = [
+    { id: 'all', name: '全部', icon: '📚' },
+    { id: 'political', name: '政治军事', icon: '⚔️' },
+    { id: 'cultural', name: '文化科技', icon: '🔬' },
+    { id: 'economic', name: '经济社会', icon: '💰' },
+    { id: 'diplomatic', name: '外交民族', icon: '🤝' },
+  ];
 
-const categories = [
-  { id: "all", name: "全部", icon: "📚" },
-  { id: "political", name: "政治军事", icon: "⚔️" },
-  { id: "cultural", name: "文化科技", icon: "🔬" },
-  { id: "economic", name: "经济社会", icon: "💰" },
-  { id: "diplomatic", name: "外交民族", icon: "🤝" },
-];
+  const currentCategory = computed(() => {
+    return (
+      categories.find((cat) => cat.id === props.activeCategory) || categories[0]
+    );
+  });
 
-const currentCategory = computed(() => {
-  return (
-    categories.find((cat) => cat.id === props.activeCategory) || categories[0]
-  );
-});
+  const filteredEvents = computed(() => {
+    if (props.activeCategory === 'all') {
+      return historyStore.historicalEvents;
+    }
+    return historyStore.historicalEvents.filter(
+      (event) => event.category === props.activeCategory,
+    );
+  });
 
-const filteredEvents = computed(() => {
-  if (props.activeCategory === "all") {
-    return historyStore.historicalEvents;
-  }
-  return historyStore.historicalEvents.filter(
-    (event) => event.category === props.activeCategory,
-  );
-});
+  const currentEvent = computed(() => {
+    if (filteredEvents.value.length === 0) return null;
+    return filteredEvents.value[props.currentEventIndex];
+  });
 
-const currentEvent = computed(() => {
-  if (filteredEvents.value.length === 0) return null;
-  return filteredEvents.value[props.currentEventIndex];
-});
+  const currentPageNumber = computed(() => {
+    return props.currentEventIndex * 2 + 1;
+  });
 
-const currentPageNumber = computed(() => {
-  return props.currentEventIndex * 2 + 1;
-});
+  const getCategoryName = (categoryId: string) => {
+    const category = categories.find((cat) => cat.id === categoryId);
+    return category ? category.name : categoryId;
+  };
 
-const getCategoryName = (categoryId: string) => {
-  const category = categories.find((cat) => cat.id === categoryId);
-  return category ? category.name : categoryId;
-};
-
-const toggleBook = () => {
-  emit("toggle-book");
-};
+  const toggleBook = () => {
+    emit('toggle-book');
+  };
 </script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

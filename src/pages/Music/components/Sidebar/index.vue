@@ -67,8 +67,6 @@
           <div class="nav-shine"></div>
         </div>
       </div>
-
-
     </nav>
   </aside>
 </template>
@@ -135,4 +133,6 @@
   ];
 </script>
 
-<style lang="scss" src="./index.scss" scoped></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

@@ -1,10 +1,7 @@
 <template>
   <div class="featured-carousel">
     <header>热门推荐</header>
-    <div
-      v-if="featuredProducts.length === 0"
-      class="empty-state"
-    >
+    <div v-if="featuredProducts.length === 0" class="empty-state">
       <div class="empty-icon">
         <EmptyBoxIcon />
       </div>
@@ -28,7 +25,9 @@
             class="carousel-slide"
           >
             <div class="carousel-image">
-              <img loading="lazy"                 :src="product.image || getDefaultImage(index)"
+              <img
+                loading="lazy"
+                :src="product.image || getDefaultImage(index)"
                 class="product-image"
                 @error="handleImageError"
               />
@@ -64,7 +63,6 @@
                   <StarIcon v-else />
                 </button>
                 <button
-
                   class="carousel-share-btn"
                   aria-label="分享"
                   @click="handleShareClick(product)"
@@ -219,8 +217,10 @@
   const isLiked = (product: CreativeProduct) => prefsIsLiked(product.id);
   const isFavored = (product: CreativeProduct) => prefsIsFavored(product.id);
 
-  const handleLikeClick = (product: CreativeProduct) => prefsToggleLike(product.id, product.name);
-  const handleFavoriteClick = (product: CreativeProduct) => prefsToggleFavor(product.id, product.name);
+  const handleLikeClick = (product: CreativeProduct) =>
+    prefsToggleLike(product.id, product.name);
+  const handleFavoriteClick = (product: CreativeProduct) =>
+    prefsToggleFavor(product.id, product.name);
 
   const shareVisible = ref(false);
   const shareTitle = ref('');
@@ -238,13 +238,18 @@
   };
 
   const getDefaultImage = (_index: number) => {
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
-      '<rect width="800" height="600" fill="#f5f5f5"/>' +
-      '<text x="400" y="300" font-size="24" fill="#999" text-anchor="middle" dominant-baseline="middle">暂无图片</text>' +
-      '</svg>'
+    return (
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+          '<rect width="800" height="600" fill="#f5f5f5"/>' +
+          '<text x="400" y="300" font-size="24" fill="#999" text-anchor="middle" dominant-baseline="middle">暂无图片</text>' +
+          '</svg>',
+      )
     );
   };
 </script>
 
-<style lang="scss" scoped src="./index.scss"></style>
+<style lang="scss" scoped>
+  @use './index.scss';
+</style>

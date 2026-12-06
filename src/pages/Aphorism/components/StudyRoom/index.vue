@@ -190,9 +190,9 @@
   import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import PoemModal from '../PoemModal/index.vue';
-  import DailyPick from './components/DailyPick.vue';
-  import FamousLines from './components/FamousLines.vue';
-  import ReadingLedger from './components/ReadingLedger.vue';
+  import DailyPick from './components/DailyPick/index.vue';
+  import FamousLines from './components/FamousLines/index.vue';
+  import ReadingLedger from './components/ReadingLedger/index.vue';
   import { useAphorismDataStore } from '@/stores/aphorism';
   import { useAphorismInteractionStore } from '@/stores/aphorism/interaction';
   import type { Poem } from '@/typesOfPages/aphorism/poem';
@@ -202,7 +202,6 @@
   import BadgeIcon from '../../icons/StudyRoom/BadgeIcon.vue';
   import BambooBackIcon from '../../icons/StudyRoom/BambooBackIcon.vue';
   import EmptyPoemIcon from '../../icons/common/EmptyPoemIcon.vue';
-  import './index.scss';
 
   defineOptions({ name: 'StudyRoomPage' });
 

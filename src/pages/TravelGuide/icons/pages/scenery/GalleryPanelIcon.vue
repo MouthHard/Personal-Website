@@ -1,17 +1,7 @@
 <template>
-  <svg
-    width="64"
-    height="64"
-    viewBox="0 0 16 16"
-  >
+  <svg width="64" height="64" viewBox="0 0 16 16">
     <defs>
-      <linearGradient
-        id="iconGradient"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
+      <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="rgba(255, 165, 0, 0.8)" />
         <stop offset="50%" stop-color="rgba(144, 238, 144, 0.8)" />
         <stop offset="100%" stop-color="rgba(255, 215, 0, 0.8)" />
@@ -91,8 +81,5 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: "GalleryPanelIcon" });
+  defineOptions({ name: 'GalleryPanelIcon' });
 </script>
-
-<style scoped>
-</style>

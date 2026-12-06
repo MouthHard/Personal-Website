@@ -30,15 +30,31 @@
     close: [];
   }>();
 
-  const { isExperienceFavorite, isExperienceBeen, toggleExperienceFavorite, toggleExperienceBeen } = useSceneryPrefs();
+  const {
+    isExperienceFavorite,
+    isExperienceBeen,
+    toggleExperienceFavorite,
+    toggleExperienceBeen,
+  } = useSceneryPrefs();
   const { show: showToast } = useTravelToast();
-  const { shareVisible, shareTitle, shareText, shareUrl, openShare, closeShare } = useTravelShare();
+  const {
+    shareVisible,
+    shareTitle,
+    shareText,
+    shareUrl,
+    openShare,
+    closeShare,
+  } = useTravelShare();
 
   const fest = computed(() => props.item as any);
   const pid = computed(() => fest.value?.provinceId || '');
   const CAT = 'festival';
-  const isFav = computed(() => (props.item ? isExperienceFavorite(props.item.id, pid.value, CAT) : false));
-  const isBeen = computed(() => (props.item ? isExperienceBeen(props.item.id, pid.value, CAT) : false));
+  const isFav = computed(() =>
+    props.item ? isExperienceFavorite(props.item.id, pid.value, CAT) : false,
+  );
+  const isBeen = computed(() =>
+    props.item ? isExperienceBeen(props.item.id, pid.value, CAT) : false,
+  );
 
   const monthNum = computed(() => {
     const m = (fest.value?.month || '').match(/(\d+)/);
@@ -53,17 +69,30 @@
     if (!props.item) return;
     const was = isFav.value;
     toggleExperienceFavorite(props.item.id, pid.value, CAT);
-    showToast({ type: 'info', message: was ? `已取消收藏 ${props.item.name}` : `已收藏 ${props.item.name}` });
+    showToast({
+      type: 'info',
+      message: was
+        ? `已取消收藏 ${props.item.name}`
+        : `已收藏 ${props.item.name}`,
+    });
   };
   const onToggleBeen = () => {
     if (!props.item) return;
     const was = isBeen.value;
     toggleExperienceBeen(props.item.id, pid.value, CAT);
-    showToast({ type: 'success', message: was ? `已取消体验 ${props.item.name}` : `已体验 ${props.item.name}` });
+    showToast({
+      type: 'success',
+      message: was
+        ? `已取消体验 ${props.item.name}`
+        : `已体验 ${props.item.name}`,
+    });
   };
   const onShare = () => {
     if (!props.item) return;
-    openShare(props.item.name, `${props.item.name}｜${props.item.location}｜节庆日历`);
+    openShare(
+      props.item.name,
+      `${props.item.name}｜${props.item.location}｜节庆日历`,
+    );
     showToast({ type: 'share', message: `正在分享 ${props.item.name}` });
   };
 </script>
@@ -111,18 +140,30 @@
                 <h2 class="fm-title">{{ item.name }}</h2>
 
                 <div class="fm-meta">
-                  <span class="meta-text"><LocationIcon :size="15" />{{ item.location }}</span>
+                  <span class="meta-text">
+                    <LocationIcon :size="15" />
+                    {{ item.location }}
+                  </span>
                   <span v-if="fest.duration" class="meta-dot"></span>
-                  <span v-if="fest.duration" class="meta-text"><ClockIcon :size="15" />{{ fest.duration }}</span>
+                  <span v-if="fest.duration" class="meta-text">
+                    <ClockIcon :size="15" />
+                    {{ fest.duration }}
+                  </span>
                 </div>
 
                 <div class="fm-tags">
-                  <span class="fm-tag" :class="fest.isUnique ? 'tag-unique' : 'tag-traditional'">
+                  <span
+                    class="fm-tag"
+                    :class="fest.isUnique ? 'tag-unique' : 'tag-traditional'"
+                  >
                     {{ fest.isUnique ? '特色' : '传统' }}
                   </span>
-                  <span v-if="fest.type" class="fm-tag tag-type">{{ fest.type }}</span>
+                  <span v-if="fest.type" class="fm-tag tag-type">
+                    {{ fest.type }}
+                  </span>
                   <span v-if="fest.heritageLevel" class="fm-tag tag-heritage">
-                    <MedalIcon :size="13" />{{ fest.heritageLevel }}
+                    <MedalIcon :size="13" />
+                    {{ fest.heritageLevel }}
                   </span>
                 </div>
               </div>
@@ -131,21 +172,41 @@
               <div class="fm-body">
                 <!-- 节日简介 -->
                 <div class="fm-section fm-section-intro">
-                  <h6 class="fm-section-title"><LightbulbIcon :size="18" />节日简介</h6>
+                  <h6 class="fm-section-title">
+                    <LightbulbIcon :size="18" />
+                    节日简介
+                  </h6>
                   <div v-if="item.description" class="fm-paper-card">
                     <p class="fm-paper-text">{{ item.description }}</p>
                   </div>
-                  <div v-if="fest.origin" class="fm-paper-card fm-paper-card--quote">
-                    <p class="fm-paper-text fm-paper-text--quote">{{ fest.origin }}</p>
+                  <div
+                    v-if="fest.origin"
+                    class="fm-paper-card fm-paper-card--quote"
+                  >
+                    <p class="fm-paper-text fm-paper-text--quote">
+                      {{ fest.origin }}
+                    </p>
                   </div>
                 </div>
 
                 <!-- 特色活动 -->
-                <div v-if="fest.highlights && fest.highlights.length" class="fm-section fm-section-highlights">
-                  <h6 class="fm-section-title"><SparklesIcon :size="18" />特色活动</h6>
+                <div
+                  v-if="fest.highlights && fest.highlights.length"
+                  class="fm-section fm-section-highlights"
+                >
+                  <h6 class="fm-section-title">
+                    <SparklesIcon :size="18" />
+                    特色活动
+                  </h6>
                   <div class="fm-highlight-list">
-                    <div v-for="(h, hi) in fest.highlights" :key="hi" class="fm-highlight-item">
-                      <span class="fm-highlight-seal">{{ Number(hi) + 1 }}</span>
+                    <div
+                      v-for="(h, hi) in fest.highlights"
+                      :key="hi"
+                      class="fm-highlight-item"
+                    >
+                      <span class="fm-highlight-seal">
+                        {{ Number(hi) + 1 }}
+                      </span>
                       <span class="fm-highlight-name">{{ h }}</span>
                     </div>
                   </div>
@@ -153,28 +214,53 @@
 
                 <!-- 实用信息 -->
                 <div class="fm-section fm-section-info">
-                  <h6 class="fm-section-title"><MapIcon :size="18" />实用信息</h6>
+                  <h6 class="fm-section-title">
+                    <MapIcon :size="18" />
+                    实用信息
+                  </h6>
                   <div class="fm-info-grid">
                     <div v-if="fest.bestTime" class="fm-info-item">
-                      <span class="fm-info-label"><SunIcon :size="14" />最佳时段</span>
+                      <span class="fm-info-label">
+                        <SunIcon :size="14" />
+                        最佳时段
+                      </span>
                       <span class="fm-info-val">{{ fest.bestTime }}</span>
                     </div>
                     <div v-if="fest.ticket" class="fm-info-item">
-                      <span class="fm-info-label"><ShoppingBagIcon :size="14" />门票</span>
+                      <span class="fm-info-label">
+                        <ShoppingBagIcon :size="14" />
+                        门票
+                      </span>
                       <span class="fm-info-val">{{ fest.ticket }}</span>
                     </div>
-                    <div v-if="fest.transport" class="fm-info-item fm-info-item--wide">
-                      <span class="fm-info-label"><BusIcon :size="14" />交通</span>
+                    <div
+                      v-if="fest.transport"
+                      class="fm-info-item fm-info-item--wide"
+                    >
+                      <span class="fm-info-label">
+                        <BusIcon :size="14" />
+                        交通
+                      </span>
                       <span class="fm-info-val">{{ fest.transport }}</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- 注意事项 -->
-                <div v-if="fest.tips && fest.tips.length" class="fm-section fm-section-tips">
-                  <h6 class="fm-section-title"><WarningIcon :size="18" />注意事项</h6>
+                <div
+                  v-if="fest.tips && fest.tips.length"
+                  class="fm-section fm-section-tips"
+                >
+                  <h6 class="fm-section-title">
+                    <WarningIcon :size="18" />
+                    注意事项
+                  </h6>
                   <div class="fm-tips-list">
-                    <div v-for="(t, ti) in fest.tips" :key="ti" class="fm-tip-item">
+                    <div
+                      v-for="(t, ti) in fest.tips"
+                      :key="ti"
+                      class="fm-tip-item"
+                    >
                       <span class="fm-tip-seal">{{ Number(ti) + 1 }}</span>
                       <span class="fm-tip-text">{{ t }}</span>
                     </div>
@@ -182,13 +268,26 @@
                 </div>
 
                 <!-- 关联景点 -->
-                <div v-if="fest.relatedSpots && fest.relatedSpots.length" class="fm-section fm-section-spots">
-                  <h6 class="fm-section-title"><MapIcon :size="18" />关联景点</h6>
+                <div
+                  v-if="fest.relatedSpots && fest.relatedSpots.length"
+                  class="fm-section fm-section-spots"
+                >
+                  <h6 class="fm-section-title">
+                    <MapIcon :size="18" />
+                    关联景点
+                  </h6>
                   <div class="fm-spots-route">
-                    <div v-for="(s, si) in fest.relatedSpots" :key="si" class="fm-spot-station">
+                    <div
+                      v-for="(s, si) in fest.relatedSpots"
+                      :key="si"
+                      class="fm-spot-station"
+                    >
                       <span class="station-node"></span>
                       <span class="station-name">{{ s }}</span>
-                      <span v-if="Number(si) < fest.relatedSpots.length - 1" class="station-link"></span>
+                      <span
+                        v-if="Number(si) < fest.relatedSpots.length - 1"
+                        class="station-link"
+                      ></span>
                     </div>
                   </div>
                 </div>
@@ -196,14 +295,25 @@
 
               <!-- 操作按钮区（融入同一张纸） -->
               <div class="fm-actions">
-                <button class="fm-act act-fav" :class="{ 'is-active': isFav }" @click="onToggleFavorite">
-                  <BookmarkIcon :size="16" :filled="isFav" /><span>{{ isFav ? '已收藏' : '收藏' }}</span>
+                <button
+                  class="fm-act act-fav"
+                  :class="{ 'is-active': isFav }"
+                  @click="onToggleFavorite"
+                >
+                  <BookmarkIcon :size="16" :filled="isFav" />
+                  <span>{{ isFav ? '已收藏' : '收藏' }}</span>
                 </button>
-                <button class="fm-act act-been" :class="{ 'is-active': isBeen }" @click="onToggleBeen">
-                  <FlagIcon :size="16" :filled="isBeen" /><span>{{ isBeen ? '已体验' : '体验' }}</span>
+                <button
+                  class="fm-act act-been"
+                  :class="{ 'is-active': isBeen }"
+                  @click="onToggleBeen"
+                >
+                  <FlagIcon :size="16" :filled="isBeen" />
+                  <span>{{ isBeen ? '已体验' : '体验' }}</span>
                 </button>
                 <button class="fm-act act-share" @click="onShare">
-                  <ShareIcon :size="16" /><span>分享</span>
+                  <ShareIcon :size="16" />
+                  <span>分享</span>
                 </button>
               </div>
             </div>
@@ -212,8 +322,16 @@
       </div>
     </Transition>
 
-    <TravelShareModal :visible="shareVisible" :title="shareTitle" :share-text="shareText" :share-url="shareUrl" @close="closeShare" />
+    <TravelShareModal
+      :visible="shareVisible"
+      :title="shareTitle"
+      :share-text="shareText"
+      :share-url="shareUrl"
+      @close="closeShare"
+    />
   </Teleport>
 </template>
 
-<style scoped src="./index.scss" lang="scss"></style>
+<style scoped lang="scss">
+  @use './index.scss';
+</style>
