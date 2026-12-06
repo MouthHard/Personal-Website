@@ -1,7 +1,19 @@
 <template>
   <transition name="modal">
-    <div v-if="visible" class="guide-modal-overlay" @click="$emit('close')">
-      <div :class="['guide-modal', `mode-${travelModeClass}`]" @click.stop>
+    <div
+      v-if="visible"
+      class="guide-modal-overlay"
+      @click.self="$emit('close')"
+    >
+      <div
+        ref="containerRef"
+        :class="['guide-modal', `mode-${travelModeClass}`]"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="`攻略详情：${guide.title}`"
+        tabindex="-1"
+        @click.stop
+      >
         <button class="modal-close" @click="$emit('close')">×</button>
 
         <div class="modal-layout">
@@ -31,62 +43,37 @@
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, ref } from 'vue';
   import ModalHeader from './components/ModalHeader/index.vue';
   import ModalContent from './components/ModalContent/index.vue';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
   import { travelModeMap } from '@/constants/landscape';
   import { useInteractionStore } from '@/stores/landscape';
-
-  interface Guide {
-    id: string;
-    title: string;
-    cover: string;
-    excerpt: string;
-    travelMode?: string;
-    sceneryTheme?: string;
-    location: string;
-    locationId?: string;
-    duration: string;
-    views: number;
-    likes: number;
-    loves: number;
-    bookmarks: number;
-    shares: number;
-    tags: string[];
-    authorId: string;
-    author: string;
-    authorAvatar?: string;
-    authorVerified?: boolean;
-    category: string;
-    difficulty: 'beginner' | 'intermediate' | 'advanced';
-    season?: string;
-    rating?: number;
-    publishDate?: string;
-    content?: string;
-    type?: string;
-    typeName?: string;
-    date?: string;
-    readTime?: string;
-    isFeatured?: boolean;
-    isNew?: boolean;
-    isHot?: boolean;
-  }
+  import { useModalA11y } from '@/composables/landscape/useModalA11y';
+  import type { GlobalGuide } from '@/typesOfPages/landscape/data';
 
   interface Props {
     visible: boolean;
-    guide: Guide;
+    guide: GlobalGuide;
   }
 
   const props = defineProps<Props>();
 
-  defineEmits<{
+  const emit = defineEmits<{
     (e: 'close'): void;
-    (e: 'like', guide: Guide): void;
-    (e: 'love', guide: Guide): void;
-    (e: 'bookmark', guide: Guide): void;
-    (e: 'share', guide: Guide): void;
+    (e: 'like', guide: GlobalGuide): void;
+    (e: 'love', guide: GlobalGuide): void;
+    (e: 'bookmark', guide: GlobalGuide): void;
+    (e: 'share', guide: GlobalGuide): void;
   }>();
+
+  const containerRef = ref<HTMLElement | null>(null);
+
+  // ESC 关闭 + 焦点陷阱 + 滚动锁（切走页面时由父级关闭弹窗触发解锁）
+  useModalA11y(() => props.visible, {
+    container: containerRef,
+    onClose: () => emit('close'),
+  });
 
   const interactionStore = useInteractionStore();
 

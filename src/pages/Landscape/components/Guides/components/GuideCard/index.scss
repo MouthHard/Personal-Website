@@ -896,17 +896,13 @@ $survey-red: #ad4034;
       position: relative;
       margin: 0 0 4px;
       padding-left: 10px;
+      min-height: 2.9em;
       font-family: 'Noto Serif SC', 'Songti SC', STSong, Georgia, serif;
       font-size: 1.24rem;
       font-weight: 900;
       line-height: 1.45;
       letter-spacing: 0.01em;
       color: #201d10;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      min-height: 2.9em;
       transition: color 0.3s ease;
 
       // 地图标注短竖线：只贴着第一行，不随两行高度拉长
@@ -918,6 +914,34 @@ $survey-red: #ad4034;
         width: 2.5px;
         height: 1.05em;
         background: rgba(173, 64, 52, 0.55);
+      }
+
+      // 标题本身是打开详情的按钮：键盘可达，点击区域覆盖整个标题
+      .card-title-btn {
+        display: -webkit-box;
+        overflow: hidden;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+
+        &:hover {
+          color: #ad4034;
+        }
+
+        &:focus-visible {
+          outline: 2px solid rgba(173, 64, 52, 0.55);
+          outline-offset: 3px;
+          border-radius: 2px;
+        }
       }
     }
 

@@ -1,4 +1,5 @@
 import { ref, computed, type Ref, type ComputedRef } from 'vue';
+import type { LocationQuery } from 'vue-router';
 import type { GlobalGuide } from '@/typesOfPages/landscape';
 import {
   guideModeMap,
@@ -24,9 +25,10 @@ interface UseGuidesFilterReturn {
   filteredGuides: ComputedRef<GlobalGuide[]>;
   toggleSection: (section: string) => void;
   toggleFilter: (category: string, value: string) => void;
+  clearFilters: () => void;
   clearAllFilters: () => void;
   changeSort: (sort: string) => void;
-  initializeFromQuery: (query: Record<string, any>) => void;
+  initializeFromQuery: (query: LocationQuery) => void;
 }
 
 const modeMap = guideModeMap;
@@ -34,7 +36,7 @@ const seasonMap = guideSeasonMap;
 const durationMap = guideDurationMap;
 const themeMap = guideThemeMap;
 
-// 关键词匹配：与 filteredGuides 共用同一套规则
+// 关键词匹配：与搜索建议共用同一批可搜索字段（title/location/category/highlights...）
 export function guideMatchesKeyword(
   guide: GlobalGuide,
   keyword: string,
@@ -49,6 +51,9 @@ export function guideMatchesKeyword(
     (guide.sceneryTheme || '').toLowerCase().includes(keyword) ||
     (guide.duration || '').toLowerCase().includes(keyword) ||
     (guide.publishDate || '').toLowerCase().includes(keyword) ||
+    (guide.category || '').toLowerCase().includes(keyword) ||
+    (guide.typeName || '').toLowerCase().includes(keyword) ||
+    (guide.highlights || []).some((h) => h.toLowerCase().includes(keyword)) ||
     guide.tags.some((tag) => tag.toLowerCase().includes(keyword))
   );
 }
@@ -111,7 +116,7 @@ export function useGuidesFilter(
 
   const filteredGuides = computed(() => {
     const keyword = searchKeyword.value
-      ? searchKeyword.value.toLowerCase()
+      ? searchKeyword.value.trim().toLowerCase()
       : '';
     const hasKeyword = !!keyword;
     const tmFilters = selectedFilters.value.travelMode;
@@ -199,11 +204,17 @@ export function useGuidesFilter(
     }
   };
 
-  const clearAllFilters = () => {
+  // 只清筛选条件：搜索框由用户自己决定，侧栏「重置」不应连带清空搜索词
+  const clearFilters = () => {
     Object.keys(selectedFilters.value).forEach((key) => {
       selectedFilters.value[key as keyof SelectedFilters] = [];
     });
     activeCategory.value = '';
+  };
+
+  // 空态「重新规划路线」：筛选 + 搜索词一起复位
+  const clearAllFilters = () => {
+    clearFilters();
     searchKeyword.value = '';
   };
 
@@ -211,7 +222,7 @@ export function useGuidesFilter(
     currentSort.value = sort;
   };
 
-  const initializeFromQuery = (query: Record<string, any>) => {
+  const initializeFromQuery = (query: LocationQuery) => {
     const { travelMode } = query;
 
     if (travelMode && typeof travelMode === 'string') {
@@ -230,6 +241,7 @@ export function useGuidesFilter(
     filteredGuides,
     toggleSection,
     toggleFilter,
+    clearFilters,
     clearAllFilters,
     changeSort,
     initializeFromQuery,

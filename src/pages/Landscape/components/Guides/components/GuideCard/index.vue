@@ -82,7 +82,15 @@
     </div>
 
     <div class="card-content">
-      <h3 class="card-title">{{ guide.title }}</h3>
+      <h3 class="card-title">
+        <button
+          type="button"
+          class="card-title-btn"
+          @click="$emit('click', guide)"
+        >
+          {{ guide.title }}
+        </button>
+      </h3>
 
       <p class="card-excerpt">{{ guide.excerpt }}</p>
 
@@ -105,7 +113,7 @@
       <div class="card-stats-row">
         <div class="stat-item">
           <EyeIcon />
-          <span>{{ formatNumber(getCount().views) }}</span>
+          <span>{{ formatNumber(counts.views) }}</span>
         </div>
         <button
           class="stat-item interactive"
@@ -114,7 +122,7 @@
           @click.stop="toggleLike"
         >
           <ThumbUpIcon :filled="isLiked" />
-          <span>{{ formatNumber(getCount().likes) }}</span>
+          <span>{{ formatNumber(counts.likes) }}</span>
         </button>
         <button
           class="stat-item interactive"
@@ -123,7 +131,7 @@
           @click.stop="toggleLove"
         >
           <HeartIcon :filled="isLoved" />
-          <span>{{ formatNumber(getCount().loves) }}</span>
+          <span>{{ formatNumber(counts.loves) }}</span>
         </button>
         <button
           class="stat-item interactive"
@@ -132,7 +140,7 @@
           @click.stop="toggleBookmark"
         >
           <BookmarkIcon :filled="isFavorited" />
-          <span>{{ formatNumber(getCount().favorites) }}</span>
+          <span>{{ formatNumber(counts.favorites) }}</span>
         </button>
         <button
           class="stat-item interactive"
@@ -140,7 +148,7 @@
           @click.stop="handleShare"
         >
           <ShareIcon />
-          <span>{{ formatNumber(getCount().shares) }}</span>
+          <span>{{ formatNumber(counts.shares) }}</span>
         </button>
       </div>
     </div>
@@ -166,50 +174,16 @@
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
-  interface Guide {
-    id: string;
-    title: string;
-    cover: string;
-    excerpt: string;
-    travelMode?: string;
-    sceneryTheme?: string;
-    location: string;
-    locationId?: string;
-    duration: string;
-    views: number;
-    likes: number;
-    loves: number;
-    bookmarks: number;
-    shares: number;
-    tags: string[];
-    authorId: string;
-    author: string;
-    authorAvatar?: string;
-    authorVerified?: boolean;
-    category: string;
-    difficulty: 'beginner' | 'intermediate' | 'advanced';
-    season?: string;
-    rating?: number;
-    publishDate?: string;
-    content?: string;
-    type?: string;
-    typeName?: string;
-    date?: string;
-    readTime?: string;
-    isFeatured?: boolean;
-    isNew?: boolean;
-    isHot?: boolean;
-  }
+  import type { GlobalGuide } from '@/typesOfPages/landscape/data';
 
   interface Props {
-    guide: Guide;
-    index?: number;
+    guide: GlobalGuide;
   }
 
   const props = defineProps<Props>();
 
   const emit = defineEmits<{
-    (e: 'click', guide: Guide): void;
+    (e: 'click', guide: GlobalGuide): void;
   }>();
 
   const showShareMenu = ref(false);
@@ -231,21 +205,20 @@
   };
 
   const interactionStore = useInteractionStore();
+  const counts = computed(() => interactionStore.getCount(props.guide.id));
 
   const seasonLabel = computed(() => {
     const season = props.guide.season || 'spring';
     return seasonMap[season] || season;
   });
 
-  const getCount = () => interactionStore.getCount(props.guide.id);
   const isLiked = computed(() => interactionStore.isLiked(props.guide.id));
   const isLoved = computed(() => interactionStore.isLoved(props.guide.id));
   const isFavorited = computed(() =>
     interactionStore.isFavorited(props.guide.id),
   );
 
-  const toggleLike = (event: MouseEvent) => {
-    event.stopPropagation();
+  const toggleLike = () => {
     const item = createSimpleInteractionItem(
       props.guide.id,
       'guide',
@@ -263,8 +236,7 @@
     }
   };
 
-  const toggleLove = (event: MouseEvent) => {
-    event.stopPropagation();
+  const toggleLove = () => {
     const item = createSimpleInteractionItem(
       props.guide.id,
       'guide',
@@ -285,8 +257,7 @@
     }
   };
 
-  const toggleBookmark = (event: MouseEvent) => {
-    event.stopPropagation();
+  const toggleBookmark = () => {
     const item = createSimpleInteractionItem(
       props.guide.id,
       'guide',

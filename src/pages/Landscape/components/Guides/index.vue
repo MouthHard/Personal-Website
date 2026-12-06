@@ -19,7 +19,7 @@
               <SearchIcon class="result-icon" />
               共找到
               <strong :key="filteredGuides.length" class="count-flip">
-                {{ filteredGuides.length }}
+                {{ dataStore.loaded ? filteredGuides.length : '—' }}
               </strong>
               篇攻略
             </div>
@@ -28,6 +28,7 @@
                 v-for="sort in guideSortOptions"
                 :key="sort.value"
                 :class="['sort-btn', { active: currentSort === sort.value }]"
+                :aria-pressed="currentSort === sort.value"
                 @click="changeSort(sort.value)"
               >
                 <ClockIcon v-if="sort.value === 'latest'" class="sort-icon" />
@@ -56,34 +57,35 @@
           <!-- 攻略列表 -->
           <div class="guides-container grid">
             <GuideCard
-              v-for="(guide, index) in filteredGuides"
+              v-for="guide in filteredGuides"
               :key="guide.id"
               :guide="guide"
-              :index="index"
               @click="openGuideDetail"
             />
           </div>
 
-          <!-- 加载更多 -->
+          <!-- 数据加载中（含尚未发起请求的首帧） -->
           <div
-            v-if="filteredGuides.length >= 30 && hasMoreGuides"
-            class="load-more"
+            v-if="!dataStore.loaded && !dataStore.error"
+            class="guides-status"
           >
-            <button
-              class="load-more-btn"
-              :disabled="isLoadingMore"
-              @click="loadMoreGuides"
-            >
-              <span v-if="!isLoadingMore">加载更多攻略</span>
-              <span v-else class="loading-spinner"></span>
+            <span class="status-spinner" aria-hidden="true"></span>
+            <p>正在展开地图…</p>
+          </div>
+
+          <!-- 数据加载失败 -->
+          <div
+            v-else-if="!dataStore.loaded && dataStore.error"
+            class="guides-status"
+          >
+            <p>攻略数据没能送达，检查网络后再试一次</p>
+            <button class="status-retry-btn" @click="retryLoad">
+              重新加载
             </button>
           </div>
 
           <!-- 空状态：地图纸 + 走了一半的路线 + 「未收录」邮戳 -->
-          <div
-            v-if="filteredGuides.length === 0 && !isLoadingMore"
-            class="empty-state"
-          >
+          <div v-else-if="filteredGuides.length === 0" class="empty-state">
             <div class="empty-art">
               <EmptyJourneyIcon />
             </div>
@@ -110,7 +112,7 @@
         :expanded-sections="expandedSections"
         @toggle-section="toggleSection"
         @toggle-filter="toggleFilter"
-        @clear-all-filters="clearAllFilters"
+        @clear-all-filters="clearFilters"
       />
     </div>
 
@@ -133,7 +135,14 @@
 
 <script setup lang="ts">
   defineOptions({ name: 'Guides' });
-  import { ref, computed, onMounted, onActivated, watch, Teleport } from 'vue';
+  import {
+    ref,
+    computed,
+    onMounted,
+    onActivated,
+    onDeactivated,
+    watch,
+  } from 'vue';
   import { useRoute } from 'vue-router';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
   import { useInteractionStore } from '@/stores/landscape';
@@ -204,14 +213,13 @@
     filteredGuides,
     toggleSection,
     toggleFilter,
+    clearFilters,
     clearAllFilters,
     changeSort,
     initializeFromQuery,
   } = useGuidesFilter(guides, searchKeyword);
 
   const selectedGuide = ref<Guide | null>(null);
-  const isLoadingMore = ref(false);
-  const hasMoreGuides = ref(true);
 
   // 动态分面计数（Solr/Amazon 语义）：其他维度的已选条件（含搜索词）全部生效，
   // 仅把本维度放宽为当前候选选项——数字永远「预言」跨组交集后的真实结果数。
@@ -264,26 +272,26 @@
 
   const openGuideDetail = (guide: Guide) => {
     selectedGuide.value = guide;
-    document.body.style.overflow = 'hidden';
   };
 
   const closeGuideDetail = () => {
     selectedGuide.value = null;
-    document.body.style.overflow = '';
   };
 
-  const getGuideId = (id: string) => id;
+  // 带弹窗切走页面时关掉弹窗，让 useModalA11y 正常解锁滚动
+  onDeactivated(() => {
+    selectedGuide.value = null;
+  });
+
+  const retryLoad = () => {
+    void dataStore.loadAll();
+  };
 
   const toggleLike = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isLiked = interactionStore.toggleLike(item);
     if (isLiked) {
       showMessage.like.success(guide.title);
@@ -293,15 +301,10 @@
   };
 
   const toggleLove = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isLoved = interactionStore.toggleLove(item);
     if (isLoved) {
       showMessage.love.success(guide.title, 'guide');
@@ -311,15 +314,10 @@
   };
 
   const toggleBookmark = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isFavorited = interactionStore.toggleFavorite(item);
     if (isFavorited) {
       showMessage.favorite.success(guide.title, 'guide');
@@ -352,17 +350,13 @@
     showShareMenu.value = true;
   };
 
-  const loadMoreGuides = () => {
-    hasMoreGuides.value = false;
-  };
-
   watch(
     () => guides.value.length,
     (len) => {
       if (len > 0) {
         interactionStore.registerBatch(
           guides.value.map((guide) => ({
-            id: getGuideId(guide.id),
+            id: guide.id,
             counts: {
               likes: guide.likes,
               loves: guide.loves,
