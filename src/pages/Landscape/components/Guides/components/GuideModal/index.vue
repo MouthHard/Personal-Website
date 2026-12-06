@@ -1,10 +1,6 @@
 <template>
-  <transition name="modal">
-    <div
-      v-if="visible"
-      class="guide-modal-overlay"
-      @click.self="$emit('close')"
-    >
+  <transition name="modal" appear>
+    <div class="guide-modal-overlay" @click.self="$emit('close')">
       <div
         ref="containerRef"
         :class="['guide-modal', `mode-${travelModeClass}`]"
@@ -53,7 +49,6 @@
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
 
   interface Props {
-    visible: boolean;
     guide: GlobalGuide;
   }
 
@@ -69,8 +64,8 @@
 
   const containerRef = ref<HTMLElement | null>(null);
 
-  // ESC 关闭 + 焦点陷阱 + 滚动锁（切走页面时由父级关闭弹窗触发解锁）
-  useModalA11y(() => props.visible, {
+  // 弹窗由父级 v-if 控制挂载：挂载即打开；ESC 关闭 + 焦点陷阱 + 滚动锁
+  useModalA11y(() => true, {
     container: containerRef,
     onClose: () => emit('close'),
   });

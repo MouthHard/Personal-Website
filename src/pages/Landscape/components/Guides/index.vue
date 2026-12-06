@@ -5,11 +5,7 @@
       <!-- 左侧列：搜索框header + 筛选结果 -->
       <div class="left-column">
         <!-- 顶部导航栏 -->
-        <TopNav
-          :initial-keyword="searchKeyword"
-          @update:search-keyword="searchKeyword = $event"
-          @search="handleSearch"
-        />
+        <TopNav v-model:keyword="searchKeyword" @search="handleSearch" />
 
         <!-- 内容展示区 -->
         <main ref="contentAreaRef" class="content-area">
@@ -61,6 +57,7 @@
               :key="guide.id"
               :guide="guide"
               @click="openGuideDetail"
+              @share="shareGuide"
             />
           </div>
 
@@ -101,11 +98,7 @@
 
       <!-- 右侧列：筛选菜单 - 极简卡片式设计 -->
       <FilterSidebar
-        :travel-modes-with-count="travelModesWithCount"
-        :scenery-themes-with-count="sceneryThemesWithCount"
-        :locations-with-count="locationsWithCount"
-        :seasons-with-count="seasonsWithCount"
-        :duration-with-count="durationWithCount"
+        :facets="facets"
         :selected-filters="selectedFilters"
         :active-filter-count="activeFilterCount"
         :active-category="activeCategory"
@@ -119,7 +112,6 @@
     <Teleport to="body">
       <GuideModal
         v-if="selectedGuide"
-        :visible="!!selectedGuide"
         :guide="selectedGuide"
         @close="closeGuideDetail"
         @like="toggleLike"
@@ -135,24 +127,14 @@
 
 <script setup lang="ts">
   defineOptions({ name: 'Guides' });
-  import {
-    ref,
-    computed,
-    onMounted,
-    onActivated,
-    onDeactivated,
-    watch,
-  } from 'vue';
-  import { useRoute } from 'vue-router';
+  import { ref, computed, onDeactivated, watch } from 'vue';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
-  import { useInteractionStore } from '@/stores/landscape';
-  import { useLandscapeDataStore } from '@/stores/landscape';
-  import type { GlobalGuide } from '@/typesOfPages/landscape/data';
   import {
-    useGuidesFilter,
-    guideMatchesKeyword,
-    guideMatchesCategory,
-  } from '@/composables/landscape/guides/useGuidesFilter';
+    useInteractionStore,
+    useLandscapeDataStore,
+  } from '@/stores/landscape';
+  import type { GlobalGuide } from '@/typesOfPages/landscape/data';
+  import { useGuidesSearchState } from '@/composables/landscape/guides/useGuidesSearchState';
   import TopNav from './components/TopNav/index.vue';
   import FilterSidebar from './components/FilterSidebar/index.vue';
   import GuideCard from './components/GuideCard/index.vue';
@@ -167,44 +149,17 @@
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
   import ShareMenu from '../common/ShareMenu/index.vue';
-  import {
-    travelModes,
-    sceneryThemes,
-    locations,
-    seasons,
-    durations,
-    guideSortOptions,
-  } from '@/constants/landscape';
+  import { guideSortOptions } from '@/constants/landscape';
 
   const interactionStore = useInteractionStore();
   const dataStore = useLandscapeDataStore();
-  const route = useRoute();
 
   const guides = computed<GlobalGuide[]>(() => dataStore.getAllGuides());
   type Guide = GlobalGuide;
 
-  const initialQueryKeyword = (() => {
-    const q = route.query.q;
-    return q && typeof q === 'string' ? q : '';
-  })();
-
-  const searchKeyword = ref(initialQueryKeyword);
-
-  // keep-alive 缓存后再次进入时，同步 URL 上的检索词
-  const applyKeywordFromRoute = () => {
-    const q = route.query.q;
-    if (typeof q === 'string' && q.trim()) {
-      searchKeyword.value = q.trim();
-    }
-  };
-
-  watch(
-    () => route.query.q,
-    () => applyKeywordFromRoute(),
-  );
-  onActivated(() => applyKeywordFromRoute());
-
   const {
+    searchKeyword,
+    facets,
     selectedFilters,
     activeCategory,
     expandedSections,
@@ -216,51 +171,9 @@
     clearFilters,
     clearAllFilters,
     changeSort,
-    initializeFromQuery,
-  } = useGuidesFilter(guides, searchKeyword);
+  } = useGuidesSearchState(guides);
 
   const selectedGuide = ref<Guide | null>(null);
-
-  // 动态分面计数（Solr/Amazon 语义）：其他维度的已选条件（含搜索词）全部生效，
-  // 仅把本维度放宽为当前候选选项——数字永远「预言」跨组交集后的真实结果数。
-  // 26 项 × 30 篇全量遍历，性能无压力。
-  const getCountForFilter = (category: string, filterId: string): number => {
-    const keyword = (searchKeyword.value || '').toLowerCase();
-    const otherSelected = Object.entries(selectedFilters.value).filter(
-      ([key]) => key !== category,
-    ) as [string, string[]][];
-
-    return guides.value.filter((guide) => {
-      if (keyword && !guideMatchesKeyword(guide, keyword)) return false;
-      for (const [key, filters] of otherSelected) {
-        if (filters.length && !guideMatchesCategory(guide, key, filters)) {
-          return false;
-        }
-      }
-      return guideMatchesCategory(guide, category, [filterId]);
-    }).length;
-  };
-
-  // 已选项保持可见（供反选），其余零结果项由侧栏置灰禁用（Booking/Airbnb 风格）
-  const withCount = <T,>(items: T[], category: string) =>
-    items.map((item) => ({
-      ...item,
-      count: getCountForFilter(category, (item as { id: string }).id),
-    }));
-
-  const travelModesWithCount = computed(() =>
-    withCount(travelModes, 'travelMode'),
-  );
-
-  const sceneryThemesWithCount = computed(() =>
-    withCount(sceneryThemes, 'sceneryTheme'),
-  );
-
-  const locationsWithCount = computed(() => withCount(locations, 'location'));
-
-  const seasonsWithCount = computed(() => withCount(seasons, 'season'));
-
-  const durationWithCount = computed(() => withCount(durations, 'duration'));
 
   const contentAreaRef = ref<HTMLElement | null>(null);
 
@@ -337,7 +250,7 @@
       description: g.excerpt,
       cover: g.cover,
       author: g.author,
-      date: g.date,
+      date: g.date || g.publishDate,
       location: g.location,
       category: g.typeName || g.category,
       rating: g.rating,
@@ -370,10 +283,6 @@
     },
     { immediate: true },
   );
-
-  onMounted(() => {
-    initializeFromQuery(route.query);
-  });
 </script>
 
 <style scoped lang="scss">

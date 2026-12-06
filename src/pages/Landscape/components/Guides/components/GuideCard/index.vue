@@ -153,8 +153,6 @@
       </div>
     </div>
   </article>
-
-  <ShareMenu v-model:visible="showShareMenu" :work="shareWork" />
 </template>
 
 <script setup lang="ts">
@@ -163,7 +161,6 @@
   import { useInteractionStore } from '@/stores/landscape';
   import { formatNumber } from '@/utils/landscape/format';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
-  import ShareMenu from '../../../common/ShareMenu/index.vue';
   import LandscapeImage from '../../../common/LandscapeImage/index.vue';
   import StarIcon from '@/pages/Landscape/icons/common/StarIcon.vue';
   import CircleIcon from '@/pages/Landscape/icons/components/guides/GuideCard/CircleIcon.vue';
@@ -184,24 +181,11 @@
 
   const emit = defineEmits<{
     (e: 'click', guide: GlobalGuide): void;
+    (e: 'share', guide: GlobalGuide): void;
   }>();
 
-  const showShareMenu = ref(false);
-  const shareWork = computed(() => ({
-    type: 'guide' as const,
-    title: props.guide.title,
-    description: props.guide.excerpt,
-    cover: props.guide.cover,
-    author: props.guide.author,
-    date: props.guide.date || props.guide.publishDate,
-    location: props.guide.location,
-    category: props.guide.typeName || props.guide.category,
-    rating: props.guide.rating,
-    readTime: props.guide.readTime,
-  }));
-
   const handleShare = () => {
-    showShareMenu.value = true;
+    emit('share', props.guide);
   };
 
   const interactionStore = useInteractionStore();

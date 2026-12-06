@@ -1,5 +1,4 @@
 import { ref, computed, type Ref, type ComputedRef } from 'vue';
-import type { LocationQuery } from 'vue-router';
 import type { GlobalGuide } from '@/typesOfPages/landscape';
 import {
   guideModeMap,
@@ -28,7 +27,6 @@ interface UseGuidesFilterReturn {
   clearFilters: () => void;
   clearAllFilters: () => void;
   changeSort: (sort: string) => void;
-  initializeFromQuery: (query: LocationQuery) => void;
 }
 
 const modeMap = guideModeMap;
@@ -222,16 +220,6 @@ export function useGuidesFilter(
     currentSort.value = sort;
   };
 
-  const initializeFromQuery = (query: LocationQuery) => {
-    const { travelMode } = query;
-
-    if (travelMode && typeof travelMode === 'string') {
-      selectedFilters.value.travelMode = [travelMode];
-      expandedSections.value = ['travelMode'];
-      activeCategory.value = 'travelMode';
-    }
-  };
-
   return {
     selectedFilters,
     activeCategory,
@@ -244,7 +232,6 @@ export function useGuidesFilter(
     clearFilters,
     clearAllFilters,
     changeSort,
-    initializeFromQuery,
   };
 }
 

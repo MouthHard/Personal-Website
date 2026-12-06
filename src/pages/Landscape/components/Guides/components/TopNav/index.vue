@@ -183,10 +183,6 @@
   import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
 
-  const props = defineProps<{
-    initialKeyword?: string;
-  }>();
-
   const dataStore = useLandscapeDataStore();
 
   const hotTags = computed(() => {
@@ -207,7 +203,8 @@
 
   const showAllHot = ref(false);
 
-  const searchKeyword = ref((props.initialKeyword || '').trim());
+  // 与父级单一数据源：输入即同步，不再有内部副本
+  const searchKeyword = defineModel<string>('keyword', { default: '' });
   const isSearchFocused = ref(false);
   const searchInput = ref<HTMLInputElement | null>(null);
   const searchContainer = ref<HTMLElement | null>(null);
@@ -230,7 +227,6 @@
   };
 
   const emit = defineEmits<{
-    (e: 'update:searchKeyword', value: string): void;
     (e: 'search'): void;
   }>();
 
@@ -291,19 +287,8 @@
       }
       updateSuggestions(val.trim());
       activeIndex.value = -1;
-      emit('update:searchKeyword', val);
     },
     { immediate: true },
-  );
-
-  // 外部重置（空态「重新规划路线」/ URL 回填）时同步输入框
-  watch(
-    () => props.initialKeyword,
-    (val) => {
-      const next = val || '';
-      if (next === searchKeyword.value) return;
-      searchKeyword.value = next;
-    },
   );
 
   const handleFocus = () => {
@@ -328,7 +313,6 @@
   const submitSearch = () => {
     const value = sanitizeKeyword(searchKeyword.value).trim();
     searchKeyword.value = value;
-    emit('update:searchKeyword', value);
     emit('search');
     if (value) {
       addHistory(value);
@@ -342,7 +326,6 @@
   const clearSearch = () => {
     searchKeyword.value = '';
     updateSuggestions('');
-    emit('update:searchKeyword', '');
     emit('search');
     activeIndex.value = -1;
     searchInput.value?.focus();
@@ -350,7 +333,6 @@
 
   const selectSuggestion = (item: string) => {
     searchKeyword.value = item;
-    emit('update:searchKeyword', item);
     emit('search');
     addHistory(item);
     isSearchFocused.value = true;
@@ -360,7 +342,6 @@
 
   const selectHistoryItem = (item: string) => {
     searchKeyword.value = item;
-    emit('update:searchKeyword', item);
     emit('search');
     addHistory(item);
     isSearchFocused.value = true;

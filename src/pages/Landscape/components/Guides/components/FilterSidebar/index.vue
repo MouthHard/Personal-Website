@@ -177,17 +177,17 @@
 
   interface FilterItem {
     id: string;
-    icon?: string;
     label: string;
     count: number;
   }
 
+  interface FacetGroup {
+    id: string;
+    items: FilterItem[];
+  }
+
   interface Props {
-    travelModesWithCount: FilterItem[];
-    sceneryThemesWithCount: FilterItem[];
-    locationsWithCount: FilterItem[];
-    seasonsWithCount: FilterItem[];
-    durationWithCount: FilterItem[];
+    facets: FacetGroup[];
     selectedFilters: {
       travelMode: string[];
       sceneryTheme: string[];
@@ -203,48 +203,49 @@
   const props = defineProps<Props>();
 
   // 一级统一为护照签证页造型；accent 为主色、deep 为同色系深色，均为 RGB 三元组
-  const groups = computed(() => [
-    {
-      id: 'location',
+  const GROUP_META: Record<
+    string,
+    { label: string; caption: string; accent: string; deep: string }
+  > = {
+    location: {
       label: '目的地',
       caption: 'WHERE TO GO',
       accent: '96, 205, 190',
       deep: '18, 92, 84',
-      items: props.locationsWithCount,
     },
-    {
-      id: 'travelMode',
+    travelMode: {
       label: '出行方式',
       caption: 'HOW TO MOVE',
       accent: '240, 194, 127',
       deep: '124, 79, 24',
-      items: props.travelModesWithCount,
     },
-    {
-      id: 'sceneryTheme',
+    sceneryTheme: {
       label: '风景题材',
       caption: 'WHAT TO SEE',
       accent: '129, 178, 240',
       deep: '32, 76, 138',
-      items: props.sceneryThemesWithCount,
     },
-    {
-      id: 'duration',
+    duration: {
       label: '行程天数',
       caption: 'HOW LONG',
       accent: '180, 150, 240',
       deep: '86, 58, 140',
-      items: props.durationWithCount,
     },
-    {
-      id: 'season',
+    season: {
       label: '最佳季节',
       caption: 'BEST SEASON',
       accent: '244, 152, 170',
       deep: '140, 56, 80',
-      items: props.seasonsWithCount,
     },
-  ]);
+  };
+
+  const groups = computed(() =>
+    props.facets.map((facet) => ({
+      ...GROUP_META[facet.id],
+      id: facet.id,
+      items: facet.items,
+    })),
+  );
 
   const selectedOf = (id: string) =>
     props.selectedFilters[id as keyof Props['selectedFilters']];

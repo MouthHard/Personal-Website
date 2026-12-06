@@ -1,0 +1,216 @@
+import { ref, computed, watch, nextTick, type Ref } from 'vue';
+import { useRoute, useRouter, type LocationQuery } from 'vue-router';
+import type { GlobalGuide } from '@/typesOfPages/landscape';
+import {
+  travelModes,
+  sceneryThemes,
+  locations,
+  seasons,
+  durations,
+  guideSortOptions,
+} from '@/constants/landscape';
+import {
+  useGuidesFilter,
+  guideMatchesKeyword,
+  guideMatchesCategory,
+} from './useGuidesFilter';
+
+export type FilterCategory =
+  'location' | 'travelMode' | 'sceneryTheme' | 'duration' | 'season';
+
+export interface FilterFacetItem {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface FilterFacetGroup {
+  id: FilterCategory;
+  items: FilterFacetItem[];
+}
+
+const FILTER_CATEGORIES: FilterCategory[] = [
+  'location',
+  'travelMode',
+  'sceneryTheme',
+  'duration',
+  'season',
+];
+
+const DEFAULT_SORT = 'latest';
+const SORT_VALUES = new Set(guideSortOptions.map((option) => option.value));
+
+const createEmptyFilters = (): Record<FilterCategory, string[]> => ({
+  location: [],
+  travelMode: [],
+  sceneryTheme: [],
+  duration: [],
+  season: [],
+});
+
+const parseFilters = (raw: unknown): Record<FilterCategory, string[]> => {
+  const filters = createEmptyFilters();
+  if (typeof raw !== 'string' || !raw) return filters;
+
+  for (const pair of raw.split(',')) {
+    const [category, value] = pair.split(':');
+    if (!category || !value) continue;
+    if (!FILTER_CATEGORIES.includes(category as FilterCategory)) continue;
+    const key = category as FilterCategory;
+    if (!filters[key].includes(value)) {
+      filters[key].push(value);
+    }
+  }
+
+  return filters;
+};
+
+const serializeFilters = (filters: Record<FilterCategory, string[]>): string =>
+  FILTER_CATEGORIES.flatMap((key) =>
+    filters[key].map((value) => `${key}:${value}`),
+  ).join(',');
+
+/**
+ * 攻略页搜索状态：q / sort / filters 与 URL 双向同步。
+ * - 首次进入与前进后退：读 URL 恢复状态
+ * - 用户操作：写回 URL（默认值不写入，保持链接干净）
+ * - 用序列化签名比较，避免 router.replace 与 watch 互相触发
+ */
+export function useGuidesSearchState(guides: Ref<GlobalGuide[]>) {
+  const route = useRoute();
+  const router = useRouter();
+
+  const searchKeyword = ref('');
+  const filterState = useGuidesFilter(guides, searchKeyword);
+  const { selectedFilters, currentSort, expandedSections, activeCategory } =
+    filterState;
+
+  let syncing = false;
+
+  // 动态分面计数（Solr/Amazon 语义）：其他维度的已选条件（含搜索词）全部生效，
+  // 仅把本维度放宽为当前候选选项——数字永远「预言」跨组交集后的真实结果数。
+  const getCountForFilter = (category: string, filterId: string): number => {
+    const keyword = searchKeyword.value.trim().toLowerCase();
+    const otherSelected = Object.entries(selectedFilters.value).filter(
+      ([key]) => key !== category,
+    ) as [string, string[]][];
+
+    return guides.value.filter((guide) => {
+      if (keyword && !guideMatchesKeyword(guide, keyword)) return false;
+      for (const [key, filters] of otherSelected) {
+        if (filters.length && !guideMatchesCategory(guide, key, filters)) {
+          return false;
+        }
+      }
+      return guideMatchesCategory(guide, category, [filterId]);
+    }).length;
+  };
+
+  const withCount = <T extends { id: string }>(
+    items: T[],
+    category: FilterCategory,
+  ): FilterFacetItem[] =>
+    items.map((item) => ({
+      id: item.id,
+      label: (item as unknown as { label: string }).label,
+      count: getCountForFilter(category, item.id),
+    }));
+
+  const facets = computed<FilterFacetGroup[]>(() => [
+    { id: 'location', items: withCount(locations, 'location') },
+    { id: 'travelMode', items: withCount(travelModes, 'travelMode') },
+    { id: 'sceneryTheme', items: withCount(sceneryThemes, 'sceneryTheme') },
+    { id: 'duration', items: withCount(durations, 'duration') },
+    { id: 'season', items: withCount(seasons, 'season') },
+  ]);
+
+  const normalizeRouteFilters = (query: LocationQuery): string => {
+    const filters = parseFilters(query.filters);
+    // 兼容旧链接 / 其他页面跳转带来的 ?travelMode=xxx
+    const legacyMode =
+      typeof query.travelMode === 'string' ? query.travelMode : '';
+    if (legacyMode && !filters.travelMode.includes(legacyMode)) {
+      filters.travelMode.push(legacyMode);
+    }
+    return serializeFilters(filters);
+  };
+
+  const routeSignature = (query: LocationQuery): string => {
+    const q = typeof query.q === 'string' ? query.q.trim() : '';
+    const sort =
+      typeof query.sort === 'string' && SORT_VALUES.has(query.sort)
+        ? query.sort
+        : DEFAULT_SORT;
+    return `${q}\u0000${sort}\u0000${normalizeRouteFilters(query)}`;
+  };
+
+  const stateSignature = (): string =>
+    `${searchKeyword.value.trim()}\u0000${currentSort.value}\u0000${serializeFilters(selectedFilters.value)}`;
+
+  const applyRouteQuery = (query: LocationQuery) => {
+    syncing = true;
+
+    const filters = parseFilters(query.filters);
+    const legacyMode =
+      typeof query.travelMode === 'string' ? query.travelMode : '';
+    if (legacyMode && !filters.travelMode.includes(legacyMode)) {
+      filters.travelMode.push(legacyMode);
+    }
+    selectedFilters.value = filters;
+
+    searchKeyword.value = typeof query.q === 'string' ? query.q.trim() : '';
+    currentSort.value =
+      typeof query.sort === 'string' && SORT_VALUES.has(query.sort)
+        ? query.sort
+        : DEFAULT_SORT;
+
+    const firstSelected = FILTER_CATEGORIES.find(
+      (category) => filters[category].length > 0,
+    );
+    expandedSections.value = firstSelected ? [firstSelected] : ['location'];
+    activeCategory.value = firstSelected || 'location';
+
+    void nextTick(() => {
+      syncing = false;
+    });
+  };
+
+  // 前进/后退/首次进入：URL → 状态
+  watch(
+    () => route.query,
+    (query) => {
+      if (syncing) return;
+      if (stateSignature() === routeSignature(query)) return;
+      applyRouteQuery(query);
+    },
+    { immediate: true },
+  );
+
+  // 用户操作：状态 → URL（默认值不写，链接保持干净）
+  watch(
+    [searchKeyword, currentSort, selectedFilters],
+    () => {
+      if (syncing) return;
+      if (stateSignature() === routeSignature(route.query)) return;
+
+      const filters = serializeFilters(selectedFilters.value);
+      void router.replace({
+        query: {
+          ...route.query,
+          q: searchKeyword.value.trim() || undefined,
+          sort:
+            currentSort.value === DEFAULT_SORT ? undefined : currentSort.value,
+          filters: filters || undefined,
+          travelMode: undefined,
+        },
+      });
+    },
+    { deep: true },
+  );
+
+  return {
+    searchKeyword,
+    facets,
+    ...filterState,
+  };
+}
