@@ -5,29 +5,38 @@
       <!-- 左侧列：搜索框header + 筛选结果 -->
       <div class="left-column">
         <!-- 顶部导航栏 -->
-        <TopNav
-          :initial-keyword="searchKeyword"
-          @update:search-keyword="searchKeyword = $event"
-          @search="handleSearch"
-        />
+        <TopNav v-model:keyword="searchKeyword" @search="handleSearch" />
 
         <!-- 内容展示区 -->
         <main ref="contentAreaRef" class="content-area">
           <!-- 排序栏 -->
           <div class="sort-bar">
+            <button
+              class="mobile-filter-btn"
+              type="button"
+              @click="filtersOpen = true"
+            >
+              <FilterIcon class="mobile-filter-icon" :stroke-width="2" />
+              <span>筛选</span>
+              <span v-if="activeFilterCount" class="mobile-filter-count">
+                {{ activeFilterCount }}
+              </span>
+            </button>
             <div class="result-count">
               <SearchIcon class="result-icon" />
               共找到
               <strong :key="filteredGuides.length" class="count-flip">
-                {{ filteredGuides.length }}
+                {{ dataStore.loaded ? filteredGuides.length : '—' }}
               </strong>
               篇攻略
             </div>
+
             <div class="sort-options">
               <button
                 v-for="sort in guideSortOptions"
                 :key="sort.value"
                 :class="['sort-btn', { active: currentSort === sort.value }]"
+                :aria-pressed="currentSort === sort.value"
                 @click="changeSort(sort.value)"
               >
                 <ClockIcon v-if="sort.value === 'latest'" class="sort-icon" />
@@ -53,37 +62,81 @@
             </div>
           </div>
 
+          <!-- 已选条件：单独一行，行李牌样式，逐条可撕下 -->
+          <div v-if="selectedChips.length" class="active-filters">
+            <span class="active-filters-label">
+              <span class="label-diamond" aria-hidden="true"></span>
+              <span class="label-text">当前条件</span>
+            </span>
+            <div class="active-filters-track">
+              <div
+                v-for="chip in selectedChips"
+                :key="chip.key"
+                class="filter-chip"
+                :style="{
+                  '--chip-accent': chip.accent,
+                  '--chip-deep': chip.deep,
+                  '--chip-soft': chip.soft,
+                }"
+              >
+                <span class="chip-medal">
+                  <component :is="chip.icon" class="chip-medal-icon" />
+                </span>
+                <span class="chip-copy">
+                  <span class="chip-group">{{ chip.group }}</span>
+                  <span class="chip-value">{{ chip.label }}</span>
+                </span>
+                <span class="chip-tear" aria-hidden="true"></span>
+                <button
+                  class="chip-close"
+                  type="button"
+                  :aria-label="`移除条件：${chip.group} ${chip.label}`"
+                  :title="`移除条件：${chip.group} ${chip.label}`"
+                  @click="toggleFilter(chip.category, chip.value)"
+                >
+                  <CloseIcon :stroke-width="3" />
+                </button>
+              </div>
+            </div>
+            <button class="filters-clear" type="button" @click="clearFilters">
+              <TrashIcon class="filters-clear-icon" />
+              <span>清空筛选</span>
+            </button>
+          </div>
+
           <!-- 攻略列表 -->
           <div class="guides-container grid">
             <GuideCard
-              v-for="(guide, index) in filteredGuides"
+              v-for="guide in filteredGuides"
               :key="guide.id"
               :guide="guide"
-              :index="index"
               @click="openGuideDetail"
+              @share="shareGuide"
             />
           </div>
 
-          <!-- 加载更多 -->
+          <!-- 数据加载中（含尚未发起请求的首帧） -->
           <div
-            v-if="filteredGuides.length >= 30 && hasMoreGuides"
-            class="load-more"
+            v-if="!dataStore.loaded && !dataStore.error"
+            class="guides-status"
           >
-            <button
-              class="load-more-btn"
-              :disabled="isLoadingMore"
-              @click="loadMoreGuides"
-            >
-              <span v-if="!isLoadingMore">加载更多攻略</span>
-              <span v-else class="loading-spinner"></span>
+            <span class="status-spinner" aria-hidden="true"></span>
+            <p>正在展开地图…</p>
+          </div>
+
+          <!-- 数据加载失败 -->
+          <div
+            v-else-if="!dataStore.loaded && dataStore.error"
+            class="guides-status"
+          >
+            <p>攻略数据没能送达，检查网络后再试一次</p>
+            <button class="status-retry-btn" @click="retryLoad">
+              重新加载
             </button>
           </div>
 
           <!-- 空状态：地图纸 + 走了一半的路线 + 「未收录」邮戳 -->
-          <div
-            v-if="filteredGuides.length === 0 && !isLoadingMore"
-            class="empty-state"
-          >
+          <div v-else-if="filteredGuides.length === 0" class="empty-state">
             <div class="empty-art">
               <EmptyJourneyIcon />
             </div>
@@ -93,31 +146,50 @@
               <CompassIcon class="reset-icon" :stroke-width="2" />
               <span>重新规划路线</span>
             </button>
+
+            <!-- 解法建议：放宽单个条件后能命中多少篇 -->
+            <div v-if="emptySuggestions.length" class="empty-suggestions">
+              <span class="empty-suggestions-title">或先放宽一个条件：</span>
+              <button
+                v-for="suggestion in emptySuggestions"
+                :key="suggestion.key"
+                class="empty-suggestion-btn"
+                type="button"
+                @click="suggestion.remove()"
+              >
+                {{ suggestion.label }}
+                <strong>+{{ suggestion.count }}</strong>
+              </button>
+            </div>
           </div>
         </main>
       </div>
 
+      <!-- 移动端筛选抽屉遮罩 -->
+      <div
+        v-if="filtersOpen"
+        class="filter-backdrop"
+        @click="filtersOpen = false"
+      ></div>
+
       <!-- 右侧列：筛选菜单 - 极简卡片式设计 -->
       <FilterSidebar
-        :travel-modes-with-count="travelModesWithCount"
-        :scenery-themes-with-count="sceneryThemesWithCount"
-        :locations-with-count="locationsWithCount"
-        :seasons-with-count="seasonsWithCount"
-        :duration-with-count="durationWithCount"
+        :class="{ 'mobile-open': filtersOpen }"
+        :facets="facets"
         :selected-filters="selectedFilters"
         :active-filter-count="activeFilterCount"
         :active-category="activeCategory"
         :expanded-sections="expandedSections"
         @toggle-section="toggleSection"
         @toggle-filter="toggleFilter"
-        @clear-all-filters="clearAllFilters"
+        @clear-all-filters="clearFilters"
+        @close-drawer="filtersOpen = false"
       />
     </div>
 
     <Teleport to="body">
       <GuideModal
         v-if="selectedGuide"
-        :visible="!!selectedGuide"
         :guide="selectedGuide"
         @close="closeGuideDetail"
         @like="toggleLike"
@@ -133,22 +205,24 @@
 
 <script setup lang="ts">
   defineOptions({ name: 'Guides' });
-  import { ref, computed, onMounted, onActivated, watch, Teleport } from 'vue';
-  import { useRoute } from 'vue-router';
+  import { ref, computed, onDeactivated, watch } from 'vue';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
-  import { useInteractionStore } from '@/stores/landscape';
-  import { useLandscapeDataStore } from '@/stores/landscape';
+  import {
+    useInteractionStore,
+    useLandscapeDataStore,
+  } from '@/stores/landscape';
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
   import {
-    useGuidesFilter,
-    guideMatchesKeyword,
-    guideMatchesCategory,
-  } from '@/composables/landscape/guides/useGuidesFilter';
+    useGuidesSearchState,
+    FILTER_GROUP_META,
+  } from '@/composables/landscape/guides/useGuidesSearchState';
   import TopNav from './components/TopNav/index.vue';
   import FilterSidebar from './components/FilterSidebar/index.vue';
   import GuideCard from './components/GuideCard/index.vue';
   import GuideModal from './components/GuideModal/index.vue';
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
+  import FilterIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/FilterIcon.vue';
+  import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import CompassIcon from '@/pages/Landscape/icons/common/CompassIcon.vue';
   import EmptyJourneyIcon from '@/pages/Landscape/icons/components/guides/Guides/EmptyJourneyIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
@@ -157,45 +231,25 @@
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
+  import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
+  import GroupLocationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupLocationIcon.vue';
+  import GroupTravelModeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupTravelModeIcon.vue';
+  import GroupSceneryThemeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSceneryThemeIcon.vue';
+  import GroupDurationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupDurationIcon.vue';
+  import GroupSeasonIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSeasonIcon.vue';
   import ShareMenu from '../common/ShareMenu/index.vue';
-  import {
-    travelModes,
-    sceneryThemes,
-    locations,
-    seasons,
-    durations,
-    guideSortOptions,
-  } from '@/constants/landscape';
+  import { guideSortOptions } from '@/constants/landscape';
 
   const interactionStore = useInteractionStore();
   const dataStore = useLandscapeDataStore();
-  const route = useRoute();
 
   const guides = computed<GlobalGuide[]>(() => dataStore.getAllGuides());
   type Guide = GlobalGuide;
 
-  const initialQueryKeyword = (() => {
-    const q = route.query.q;
-    return q && typeof q === 'string' ? q : '';
-  })();
-
-  const searchKeyword = ref(initialQueryKeyword);
-
-  // keep-alive 缓存后再次进入时，同步 URL 上的检索词
-  const applyKeywordFromRoute = () => {
-    const q = route.query.q;
-    if (typeof q === 'string' && q.trim()) {
-      searchKeyword.value = q.trim();
-    }
-  };
-
-  watch(
-    () => route.query.q,
-    () => applyKeywordFromRoute(),
-  );
-  onActivated(() => applyKeywordFromRoute());
-
   const {
+    searchKeyword,
+    facets,
+    emptySuggestions,
     selectedFilters,
     activeCategory,
     expandedSections,
@@ -204,55 +258,55 @@
     filteredGuides,
     toggleSection,
     toggleFilter,
+    clearFilters,
     clearAllFilters,
     changeSort,
-    initializeFromQuery,
-  } = useGuidesFilter(guides, searchKeyword);
+  } = useGuidesSearchState(guides);
 
   const selectedGuide = ref<Guide | null>(null);
-  const isLoadingMore = ref(false);
-  const hasMoreGuides = ref(true);
+  const filtersOpen = ref(false);
 
-  // 动态分面计数（Solr/Amazon 语义）：其他维度的已选条件（含搜索词）全部生效，
-  // 仅把本维度放宽为当前候选选项——数字永远「预言」跨组交集后的真实结果数。
-  // 26 项 × 30 篇全量遍历，性能无压力。
-  const getCountForFilter = (category: string, filterId: string): number => {
-    const keyword = (searchKeyword.value || '').toLowerCase();
-    const otherSelected = Object.entries(selectedFilters.value).filter(
-      ([key]) => key !== category,
-    ) as [string, string[]][];
+  // 已选条件行李牌：分组顺序展开，带分组图标与主题色，支持逐条撕下
+  const FILTER_CATEGORY_ICONS = {
+    location: GroupLocationIcon,
+    travelMode: GroupTravelModeIcon,
+    sceneryTheme: GroupSceneryThemeIcon,
+    duration: GroupDurationIcon,
+    season: GroupSeasonIcon,
+  } as const;
 
-    return guides.value.filter((guide) => {
-      if (keyword && !guideMatchesKeyword(guide, keyword)) return false;
-      for (const [key, filters] of otherSelected) {
-        if (filters.length && !guideMatchesCategory(guide, key, filters)) {
-          return false;
-        }
+  const selectedChips = computed(() => {
+    const chips: Array<{
+      key: string;
+      category: keyof typeof FILTER_CATEGORY_ICONS;
+      value: string;
+      group: string;
+      label: string;
+      accent: string;
+      deep: string;
+      soft: string;
+      icon: (typeof FILTER_CATEGORY_ICONS)[keyof typeof FILTER_CATEGORY_ICONS];
+    }> = [];
+
+    for (const facet of facets.value) {
+      const meta = FILTER_GROUP_META[facet.id];
+      for (const value of selectedFilters.value[facet.id]) {
+        chips.push({
+          key: `${facet.id}:${value}`,
+          category: facet.id,
+          value,
+          group: meta.label,
+          label: facet.items.find((item) => item.id === value)?.label ?? value,
+          accent: meta.accent,
+          deep: meta.deep,
+          soft: meta.soft,
+          icon: FILTER_CATEGORY_ICONS[facet.id],
+        });
       }
-      return guideMatchesCategory(guide, category, [filterId]);
-    }).length;
-  };
+    }
 
-  // 已选项保持可见（供反选），其余零结果项由侧栏置灰禁用（Booking/Airbnb 风格）
-  const withCount = <T,>(items: T[], category: string) =>
-    items.map((item) => ({
-      ...item,
-      count: getCountForFilter(category, (item as { id: string }).id),
-    }));
-
-  const travelModesWithCount = computed(() =>
-    withCount(travelModes, 'travelMode'),
-  );
-
-  const sceneryThemesWithCount = computed(() =>
-    withCount(sceneryThemes, 'sceneryTheme'),
-  );
-
-  const locationsWithCount = computed(() => withCount(locations, 'location'));
-
-  const seasonsWithCount = computed(() => withCount(seasons, 'season'));
-
-  const durationWithCount = computed(() => withCount(durations, 'duration'));
+    return chips;
+  });
 
   const contentAreaRef = ref<HTMLElement | null>(null);
 
@@ -264,26 +318,26 @@
 
   const openGuideDetail = (guide: Guide) => {
     selectedGuide.value = guide;
-    document.body.style.overflow = 'hidden';
   };
 
   const closeGuideDetail = () => {
     selectedGuide.value = null;
-    document.body.style.overflow = '';
   };
 
-  const getGuideId = (id: string) => id;
+  // 带弹窗切走页面时关掉弹窗，让 useModalA11y 正常解锁滚动
+  onDeactivated(() => {
+    selectedGuide.value = null;
+  });
+
+  const retryLoad = () => {
+    void dataStore.loadAll();
+  };
 
   const toggleLike = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isLiked = interactionStore.toggleLike(item);
     if (isLiked) {
       showMessage.like.success(guide.title);
@@ -293,15 +347,10 @@
   };
 
   const toggleLove = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isLoved = interactionStore.toggleLove(item);
     if (isLoved) {
       showMessage.love.success(guide.title, 'guide');
@@ -311,15 +360,10 @@
   };
 
   const toggleBookmark = (guide: Guide) => {
-    const item = createSimpleInteractionItem(
-      getGuideId(guide.id),
-      'guide',
-      guide.title,
-      {
-        image: guide.cover,
-        location: guide.location,
-      },
-    );
+    const item = createSimpleInteractionItem(guide.id, 'guide', guide.title, {
+      image: guide.cover,
+      location: guide.location,
+    });
     const isFavorited = interactionStore.toggleFavorite(item);
     if (isFavorited) {
       showMessage.favorite.success(guide.title, 'guide');
@@ -339,7 +383,7 @@
       description: g.excerpt,
       cover: g.cover,
       author: g.author,
-      date: g.date,
+      date: g.date || g.publishDate,
       location: g.location,
       category: g.typeName || g.category,
       rating: g.rating,
@@ -352,17 +396,13 @@
     showShareMenu.value = true;
   };
 
-  const loadMoreGuides = () => {
-    hasMoreGuides.value = false;
-  };
-
   watch(
     () => guides.value.length,
     (len) => {
       if (len > 0) {
         interactionStore.registerBatch(
           guides.value.map((guide) => ({
-            id: getGuideId(guide.id),
+            id: guide.id,
             counts: {
               likes: guide.likes,
               loves: guide.loves,
@@ -376,10 +416,6 @@
     },
     { immediate: true },
   );
-
-  onMounted(() => {
-    initializeFromQuery(route.query);
-  });
 </script>
 
 <style scoped lang="scss">

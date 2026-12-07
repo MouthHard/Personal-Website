@@ -1,6 +1,7 @@
 .travel-guide {
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   background:
     linear-gradient(180deg, #060a14 0%, #040810 30%, #020408 70%, #000 100%),
     radial-gradient(
@@ -9,7 +10,6 @@
       rgba(10, 22, 40, 0.3) 50%,
       transparent 100%
     );
-  background-blend-mode: normal, normal;
   font-family:
     Inter,
     'PingFang SC',
@@ -176,6 +176,7 @@
     grid-template-columns: 1fr 340px;
     grid-template-rows: 1fr;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 
     @media (max-width: 1024px) {
@@ -183,6 +184,7 @@
       grid-template-rows: auto 1fr;
       height: auto;
       min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .left-column {
@@ -197,6 +199,7 @@
         grid-row: 2;
         height: auto;
         min-height: 100vh;
+        min-height: 100dvh;
       }
 
       .content-area {
@@ -208,7 +211,6 @@
         position: relative;
         z-index: 1;
         scrollbar-width: none;
-        -ms-overflow-style: none;
 
         &::-webkit-scrollbar {
           display: none;
@@ -217,8 +219,10 @@
         /* 排序栏：深空星图导航条（星野 + 星座连线 + 黄铜星等章） */
         .sort-bar {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           justify-content: space-between;
+          row-gap: 0.4rem;
           margin-bottom: 2rem;
           padding: 0.5rem 0.7rem;
           background:
@@ -508,6 +512,427 @@
           }
         }
 
+        /* 已选条件：行李牌挂在黄铜仪表板上 */
+        .active-filters {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 0.8rem;
+          min-width: 0;
+          margin: 0 0 1.9rem;
+          padding: 0.72rem 0.85rem;
+          border: 1px solid rgba(201, 169, 97, 0.34);
+          border-radius: 12px;
+          background:
+            radial-gradient(
+              circle at 11px 11px,
+              #d9b866 0 1.6px,
+              #6b5222 2.2px 3.2px,
+              transparent 3.8px
+            ),
+            radial-gradient(
+              circle at calc(100% - 11px) 11px,
+              #d9b866 0 1.6px,
+              #6b5222 2.2px 3.2px,
+              transparent 3.8px
+            ),
+            radial-gradient(
+              circle at 11px calc(100% - 11px),
+              #d9b866 0 1.6px,
+              #6b5222 2.2px 3.2px,
+              transparent 3.8px
+            ),
+            radial-gradient(
+              circle at calc(100% - 11px) calc(100% - 11px),
+              #d9b866 0 1.6px,
+              #6b5222 2.2px 3.2px,
+              transparent 3.8px
+            ),
+            radial-gradient(
+              140% 160% at 0% 0%,
+              rgba(64, 92, 156, 0.32),
+              transparent 55%
+            ),
+            linear-gradient(180deg, #16233f 0%, #0a1222 72%);
+          box-shadow:
+            0 10px 24px rgba(0, 0, 0, 0.4),
+            0 2px 0 rgba(2, 5, 12, 0.9),
+            inset 0 1px 0 rgba(255, 255, 255, 0.07),
+            inset 0 -8px 18px rgba(0, 0, 0, 0.35);
+
+          /* 缝线内框 */
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px dashed rgba(201, 169, 97, 0.2);
+            border-radius: 8px;
+            pointer-events: none;
+          }
+
+          .active-filters-label {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.36rem 0.7rem 0.36rem 0.5rem;
+            border: 1px solid #7d6028;
+            border-radius: 5px;
+            background:
+              repeating-linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.09) 0 1px,
+                transparent 1px 3px
+              ),
+              linear-gradient(160deg, #f8e7b6 0%, #dcbc6d 42%, #a8813c 100%);
+            box-shadow:
+              0 2px 0 #5f491c,
+              0 5px 10px rgba(0, 0, 0, 0.45),
+              inset 0 1px 0 rgba(255, 255, 255, 0.7),
+              inset 0 -2px 4px rgba(107, 82, 34, 0.5);
+            color: #241a08;
+            white-space: nowrap;
+            transform: perspective(320px) rotateX(5deg);
+
+            .label-diamond {
+              flex-shrink: 0;
+              width: 7px;
+              height: 7px;
+              background: #241a08;
+              transform: rotate(45deg);
+              box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+            }
+
+            .label-text {
+              font-size: 0.88rem;
+              font-weight: 800;
+              letter-spacing: 0.1em;
+              color: #241a08;
+              text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+            }
+          }
+
+          .active-filters-track {
+            display: flex;
+            flex: 1;
+            gap: 0.5rem;
+            min-width: 0;
+            padding: 5px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+              display: none;
+            }
+          }
+
+          .filter-chip {
+            --chip-accent: 201, 169, 97;
+            --chip-deep: 20, 34, 62;
+            --chip-soft: 240, 220, 168;
+
+            position: relative;
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 0.62rem;
+            height: 52px;
+            padding: 0 0.55rem 0 0.72rem;
+            border: 1px solid rgba(var(--chip-accent), 0.6);
+            border-bottom-color: rgba(var(--chip-accent), 0.32);
+            border-radius: 5px 15px 15px 5px;
+            background:
+              repeating-linear-gradient(
+                115deg,
+                rgba(255, 255, 255, 0.028) 0 1px,
+                transparent 1px 6px
+              ),
+              linear-gradient(
+                155deg,
+                rgba(var(--chip-accent), 0.24) 0%,
+                rgba(var(--chip-deep), 0.88) 52%,
+                #060b16 100%
+              );
+            box-shadow:
+              0 5px 0 rgba(2, 4, 12, 0.92),
+              0 11px 20px rgba(0, 0, 0, 0.5),
+              0 2px 4px rgba(0, 0, 0, 0.5),
+              0 0 18px rgba(var(--chip-accent), 0.14),
+              inset 0 1px 0 rgba(255, 255, 255, 0.18),
+              inset 0 -6px 12px rgba(0, 0, 0, 0.32),
+              inset 0 0 24px rgba(var(--chip-accent), 0.18);
+            color: #f6efdc;
+
+            /* 内嵌珐琅槽：让牌面产生厚度差 */
+            &::before {
+              content: '';
+              position: absolute;
+              z-index: 0;
+              inset: 3px;
+              border-radius: 3px 13px 13px 3px;
+              background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.22),
+                rgba(255, 255, 255, 0.04) 55%,
+                rgba(0, 0, 0, 0.16)
+              );
+              box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.5),
+                inset 0 -1px 0 rgba(var(--chip-accent), 0.28);
+              pointer-events: none;
+            }
+
+            > .chip-medal,
+            > .chip-copy,
+            > .chip-tear,
+            > .chip-close {
+              position: relative;
+              z-index: 1;
+            }
+
+            /* 行李牌穿孔：外圈黄铜、内圈打孔 */
+            .chip-medal {
+              position: relative;
+              display: inline-flex;
+              flex-shrink: 0;
+              align-items: center;
+              justify-content: center;
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background:
+                radial-gradient(
+                  circle at 30% 20%,
+                  rgba(255, 255, 255, 0.85),
+                  transparent 46%
+                ),
+                radial-gradient(
+                  circle at 50% 68%,
+                  rgba(var(--chip-accent), 0.98) 30%,
+                  rgba(var(--chip-deep), 0.95) 100%
+                );
+              box-shadow:
+                0 0 0 1px rgba(6, 10, 22, 0.95),
+                0 0 0 2px rgba(var(--chip-accent), 0.85),
+                0 0 0 3px rgba(6, 10, 22, 0.9),
+                0 5px 9px rgba(0, 0, 0, 0.65),
+                inset 0 2px 3px rgba(255, 255, 255, 0.45),
+                inset 0 -4px 7px rgba(0, 0, 0, 0.55);
+              transform: translateY(-1px);
+
+              /* 珐琅内圈压线 */
+              &::after {
+                content: '';
+                position: absolute;
+                inset: 4px;
+                border: 1px solid rgba(255, 255, 255, 0.32);
+                border-radius: 50%;
+                box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4);
+                pointer-events: none;
+              }
+
+              .chip-medal-icon {
+                width: 18px;
+                height: 18px;
+                color: #071018;
+                filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.3));
+              }
+            }
+
+            .chip-copy {
+              display: flex;
+              flex-direction: column;
+              align-items: flex-start;
+              gap: 6px;
+              line-height: 1;
+
+              .chip-group {
+                font-size: 0.8rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                color: rgb(var(--chip-soft));
+                text-shadow:
+                  0 0 9px rgba(var(--chip-accent), 0.5),
+                  0 1px 0 rgba(0, 0, 0, 0.65);
+              }
+
+              .chip-value {
+                font-size: 0.92rem;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                color: #fff;
+                text-shadow:
+                  0 0 10px rgba(var(--chip-accent), 0.35),
+                  0 1px 0 rgba(0, 0, 0, 0.65);
+              }
+            }
+
+            /* 撕线：票根与存根之间的虚线 */
+            .chip-tear {
+              width: 1px;
+              height: 32px;
+              background: repeating-linear-gradient(
+                180deg,
+                rgba(var(--chip-accent), 0.6) 0 3px,
+                transparent 3px 6px
+              );
+            }
+
+            .chip-close {
+              box-sizing: border-box;
+              display: inline-flex;
+              flex-shrink: 0;
+              align-items: center;
+              justify-content: center;
+              width: 24px;
+              height: 24px;
+              padding: 4px;
+              border: 1px solid rgba(var(--chip-soft), 0.55);
+              border-radius: 50%;
+              background: radial-gradient(
+                circle at 34% 26%,
+                rgba(var(--chip-soft), 0.36),
+                rgba(var(--chip-soft), 0.14) 70%
+              );
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.32),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+                0 2px 4px rgba(0, 0, 0, 0.4);
+              color: rgba(255, 255, 255, 0.9);
+              cursor: pointer;
+              transition:
+                color 180ms ease,
+                background 180ms ease,
+                border-color 180ms ease,
+                box-shadow 180ms ease,
+                transform 180ms ease;
+
+              svg {
+                display: block;
+                width: 100%;
+                height: 100%;
+              }
+
+              &:hover {
+                border-color: rgba(var(--chip-soft), 0.95);
+                background: radial-gradient(
+                  circle at 34% 26%,
+                  rgba(var(--chip-soft), 0.6),
+                  rgba(var(--chip-soft), 0.32) 70%
+                );
+                box-shadow:
+                  inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                  0 0 12px rgba(var(--chip-soft), 0.4);
+                color: #fff;
+                transform: rotate(90deg);
+              }
+
+              &:active {
+                transform: rotate(90deg) scale(0.92);
+              }
+            }
+
+            /* 珐琅牌面高光 */
+            &::after {
+              content: '';
+              position: absolute;
+              z-index: 2;
+              inset: 1px;
+              border-radius: inherit;
+              background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.1),
+                transparent 38%
+              );
+              pointer-events: none;
+            }
+
+            &:nth-child(odd) {
+              transform: rotate(-0.7deg);
+            }
+
+            &:nth-child(even) {
+              transform: rotate(0.6deg);
+            }
+          }
+
+          /* 清空筛选：红色火漆印章 */
+          .filters-clear {
+            position: relative;
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 0.4rem;
+            margin-left: auto;
+            padding: 0.5rem 0.85rem;
+            border: 1px solid rgba(255, 150, 120, 0.5);
+            border-radius: 999px;
+            background: radial-gradient(
+              circle at 35% 28%,
+              #a33a2d,
+              #6f1f18 55%,
+              #45100c 100%
+            );
+            box-shadow:
+              0 3px 0 #2a0906,
+              0 8px 16px rgba(0, 0, 0, 0.5),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28),
+              inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+            color: #ffe1d4;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            text-shadow: 0 1px 0 rgba(42, 9, 6, 0.6);
+            cursor: pointer;
+            transition:
+              transform 180ms ease,
+              box-shadow 180ms ease,
+              border-color 180ms ease;
+
+            &::before {
+              content: '';
+              position: absolute;
+              inset: 3px;
+              border: 1px dashed rgba(255, 225, 212, 0.35);
+              border-radius: inherit;
+              pointer-events: none;
+            }
+
+            .filters-clear-icon {
+              width: 15px;
+              height: 15px;
+            }
+
+            &:hover {
+              border-color: rgba(255, 178, 150, 0.8);
+              box-shadow:
+                0 5px 0 #2a0906,
+                0 10px 18px rgba(0, 0, 0, 0.55),
+                0 0 16px rgba(255, 120, 90, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+              transform: translateY(-2px) rotate(-1deg);
+            }
+
+            &:active {
+              box-shadow:
+                0 1px 0 #2a0906,
+                0 3px 8px rgba(0, 0, 0, 0.45),
+                inset 0 2px 6px rgba(0, 0, 0, 0.45);
+              transform: translateY(2px);
+            }
+          }
+
+          @media (max-width: 640px) {
+            gap: 0.45rem;
+            margin: 0 0 1.25rem;
+            padding: 0.5rem 0.55rem;
+
+            .active-filters-label {
+              display: none;
+            }
+          }
+        }
+
         .guides-container {
           padding-bottom: 3rem;
 
@@ -526,57 +951,46 @@
           }
         }
 
-        .load-more {
-          margin-top: 2rem;
-          text-align: center;
+        // 加载中 / 加载失败占位
+        .guides-status {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+          padding: 4rem 1rem;
+          color: #8b9bb0;
+          font-size: 0.95rem;
+          letter-spacing: 0.03em;
 
-          .load-more-btn {
-            padding: 1rem 2.5rem;
-            background: linear-gradient(
-              135deg,
-              rgba(26, 26, 42, 0.8),
-              rgba(15, 18, 28, 0.7)
-            );
-            border: 2px solid rgba(26, 26, 51, 0.6);
-            border-radius: 1rem;
-            font-size: 1rem;
+          .status-spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(240, 194, 127, 0.25);
+            border-top-color: #f0c27f;
+            border-radius: 50%;
+            animation: guidesStatusSpin 0.8s linear infinite;
+          }
+
+          .status-retry-btn {
+            padding: 0.6rem 1.4rem;
+            border: 1px solid rgba(240, 194, 127, 0.5);
+            border-radius: 0.6rem;
+            background: rgba(240, 194, 127, 0.12);
+            font-size: 0.9rem;
             font-weight: 600;
-            color: #e2e8f0;
+            color: #f0c27f;
             cursor: pointer;
-            transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow:
-              0 4px 12px rgba(0, 0, 0, 0.3),
-              inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: background 200ms ease;
 
-            &:hover:not(:disabled) {
-              background: linear-gradient(
-                135deg,
-                rgba(0, 123, 255, 0.6),
-                rgba(26, 115, 232, 0.5)
-              );
-              border-color: rgba(0, 123, 255, 0.7);
-              color: #fff;
-              transform: translateY(-3px);
-              box-shadow:
-                0 8px 25px rgba(0, 123, 255, 0.4),
-                0 0 40px rgba(0, 123, 255, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            &:hover {
+              background: rgba(240, 194, 127, 0.22);
             }
+          }
+        }
 
-            &:disabled {
-              opacity: 0.6;
-              cursor: not-allowed;
-            }
-
-            .loading-spinner {
-              display: inline-block;
-              width: 20px;
-              height: 20px;
-              border: 3px solid rgba(255, 255, 255, 0.3);
-              border-top-color: #fff;
-              border-radius: 50%;
-              animation: spin 0.8s linear infinite;
-            }
+        @keyframes guidesStatusSpin {
+          to {
+            transform: rotate(360deg);
           }
         }
 
@@ -797,6 +1211,94 @@
 
   100% {
     transform: translateY(-2px) scale(1) rotate(0deg);
+  }
+}
+
+/* 移动端筛选入口与遮罩 */
+.mobile-filter-btn {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .mobile-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid rgba(240, 194, 127, 0.35);
+    border-radius: 0.6rem;
+    background: rgba(240, 194, 127, 0.08);
+    color: #f0c27f;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .mobile-filter-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .mobile-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: #f0c27f;
+    color: #1a1206;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .filter-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(2, 5, 12, 0.62);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* 空态：逐条放宽条件的解法建议 */
+.empty-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  max-width: 34rem;
+
+  .empty-suggestions-title {
+    font-size: 0.78rem;
+    color: #8b9bb0;
+  }
+
+  .empty-suggestion-btn {
+    padding: 0.38rem 0.72rem;
+    border: 1px dashed rgba(240, 194, 127, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: #d8c49a;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition:
+      background 180ms ease,
+      border-color 180ms ease;
+
+    strong {
+      margin-left: 0.2rem;
+      color: #f0c27f;
+      font-weight: 700;
+    }
+
+    &:hover {
+      border-style: solid;
+      border-color: rgba(240, 194, 127, 0.7);
+      background: rgba(240, 194, 127, 0.12);
+    }
   }
 }
 

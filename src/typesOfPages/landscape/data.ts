@@ -324,6 +324,9 @@ export interface GlobalGuide {
   season?: string;
   budget?: string;
   rating?: number;
+  isFeatured?: boolean;
+  isNew?: boolean;
+  isHot?: boolean;
   publishDate?: string;
   content?: string;
   highlights?: string[];

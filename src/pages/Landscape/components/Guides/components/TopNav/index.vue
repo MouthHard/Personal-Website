@@ -6,7 +6,7 @@
         <span class="brand-text">旅途志</span>
       </div>
 
-      <div ref="searchContainer" class="nav-search">
+      <div ref="searchContainer" class="nav-search" @focusout="handleFocusOut">
         <div
           class="search-box"
           :class="{ focused: isSearchFocused, 'has-content': !!searchKeyword }"
@@ -26,9 +26,7 @@
             v-model="searchKeyword"
             type="text"
             placeholder="搜索攻略标题、目的地、作者..."
-            @input="handleSearch"
             @focus="handleFocus"
-            @blur="handleBlur"
             @keydown="handleKeyDown"
           />
 
@@ -75,13 +73,48 @@
                     <span class="suggest-icon-wrap">
                       <SearchIcon class="suggest-icon" />
                     </span>
-                    <span
-                      class="suggest-text"
-                      v-html="highlightMatch(s, searchKeyword)"
-                    ></span>
+                    <span class="suggest-text">
+                      <template
+                        v-for="(part, partIndex) in highlightParts(
+                          s,
+                          searchKeyword,
+                        )"
+                        :key="partIndex"
+                      >
+                        <mark v-if="part.match" class="highlight">
+                          {{ part.text }}
+                        </mark>
+                        <template v-else>{{ part.text }}</template>
+                      </template>
+                    </span>
                   </button>
                 </div>
-                <div v-else class="no-suggestions">没有找到相关建议</div>
+                <div v-else class="no-suggestions">
+                  <span class="empty-illustration" aria-hidden="true">
+                    <span class="empty-ring"></span>
+                    <span class="empty-needle"></span>
+                  </span>
+                  <p class="empty-title">
+                    没有找到「
+                    <em>{{ searchKeyword }}</em>
+                    」的相关建议
+                  </p>
+                  <p class="empty-hint">
+                    换个更短的关键词，或从这些热门主题出发
+                  </p>
+                  <div v-if="hotTags.length > 0" class="empty-tags">
+                    <button
+                      v-for="tag in hotTags.slice(0, 3)"
+                      :key="tag.name"
+                      class="empty-tag"
+                      type="button"
+                      @mousedown.prevent="selectSuggestion(tag.name)"
+                    >
+                      <span class="empty-tag-dot" aria-hidden="true"></span>
+                      {{ tag.name }}
+                    </button>
+                  </div>
+                </div>
               </div>
             </template>
 
@@ -164,10 +197,8 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
-  import DOMPurify from 'dompurify';
+  import { ref, onUnmounted, computed, watch } from 'vue';
   import { formatNumber } from '@/utils/landscape/format';
-  import { debounce } from '@/utils/landscape/debounce';
   import { useLandscapeDataStore } from '@/stores/landscape';
   import { useSearchHistory } from '@/composables/landscape/useSearchHistory';
   import { useGuideSearchSuggestions } from '@/composables/landscape/useGuideSearchSuggestions';
@@ -176,10 +207,6 @@
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
   import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
-
-  const props = defineProps<{
-    initialKeyword?: string;
-  }>();
 
   const dataStore = useLandscapeDataStore();
 
@@ -201,13 +228,14 @@
 
   const showAllHot = ref(false);
 
-  const searchKeyword = ref('');
+  // 与父级单一数据源：输入即同步，不再有内部副本
+  const searchKeyword = defineModel<string>('keyword', { default: '' });
   const isSearchFocused = ref(false);
   const searchInput = ref<HTMLInputElement | null>(null);
+  const searchContainer = ref<HTMLElement | null>(null);
   const showAllHistory = ref(false);
   const activeIndex = ref(-1);
   const isStamping = ref(false);
-  let blurTimer: ReturnType<typeof setTimeout> | null = null;
   let stampTimer: ReturnType<typeof setTimeout> | null = null;
 
   // 火漆印章盖印：短暂播放动画后复原，可连续触发
@@ -224,7 +252,6 @@
   };
 
   const emit = defineEmits<{
-    (e: 'update:searchKeyword', value: string): void;
     (e: 'search'): void;
   }>();
 
@@ -265,80 +292,52 @@
     return visibleHistory.value;
   });
 
-  watch(searchKeyword, (val) => {
-    updateSuggestions(val);
-  });
-
-  // 外部重置（如空态「重新规划路线」）时同步清空输入框
-  watch(
-    () => props.initialKeyword,
-    (val) => {
-      const next = val || '';
-      if (next === searchKeyword.value) return;
-      searchKeyword.value = next;
-      updateSuggestions(next);
-      activeIndex.value = -1;
-    },
-  );
-
+  // 输入清洗：去掉标签字符、换行/制表符并压缩空白；不做 trim，避免打断用户输入空格
   const sanitizeKeyword = (keyword: string): string => {
     return keyword
-      .replace(/[<>"'&]/g, '')
-      .replace(/javascript:/gi, '')
-      .replace(/data:/gi, '')
-      .replace(/vbscript:/gi, '')
-      .replace(/on\w+\s*=/gi, '')
-      .replace(/[\s\t\n\r]+/g, ' ')
-      .replace(/[^\u4e00-\u9fa5a-zA-Z0-9\s\-_.,，。！!�?、]/g, '')
-      .trim()
-      .substring(0, 100);
+      .replace(/[<>"'`]/g, '')
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 100);
   };
 
+  // 本地输入即时生效：30 篇本地数据不需要防抖；历史只在提交/选中时写入
+  watch(
+    searchKeyword,
+    (val) => {
+      const sanitized = sanitizeKeyword(val);
+      if (sanitized !== val) {
+        searchKeyword.value = sanitized;
+        return;
+      }
+      updateSuggestions(val.trim());
+      activeIndex.value = -1;
+    },
+    { immediate: true },
+  );
+
   const handleFocus = () => {
-    if (blurTimer) {
-      clearTimeout(blurTimer);
-      blurTimer = null;
-    }
     isSearchFocused.value = true;
     showAllHistory.value = false;
     activeIndex.value = -1;
+    updateSuggestions(searchKeyword.value.trim());
   };
 
-  const handleBlur = () => {
-    blurTimer = setTimeout(() => {
-      isSearchFocused.value = false;
-      activeIndex.value = -1;
-      blurTimer = null;
-    }, 200);
+  // 焦点离开整个搜索区才收起下拉，替代原先 200ms 定时器
+  const handleFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && searchContainer.value?.contains(next)) return;
+    isSearchFocused.value = false;
+    activeIndex.value = -1;
   };
 
   onUnmounted(() => {
-    if (blurTimer) clearTimeout(blurTimer);
     if (stampTimer) clearTimeout(stampTimer);
   });
 
-  const debouncedSearch = debounce((val: unknown) => {
-    const value = val as string;
-    const sanitized = sanitizeKeyword(value);
-    if (sanitized !== value) {
-      searchKeyword.value = sanitized;
-    }
-    emit('update:searchKeyword', sanitized);
-    emit('search');
-    if (sanitized) {
-      addHistory(sanitized);
-    }
-  }, 300);
-
-  const handleSearch = () => {
-    activeIndex.value = -1;
-    debouncedSearch(searchKeyword.value);
-  };
-
   const submitSearch = () => {
-    const value = sanitizeKeyword(searchKeyword.value);
+    const value = sanitizeKeyword(searchKeyword.value).trim();
     searchKeyword.value = value;
-    emit('update:searchKeyword', value);
     emit('search');
     if (value) {
       addHistory(value);
@@ -352,7 +351,6 @@
   const clearSearch = () => {
     searchKeyword.value = '';
     updateSuggestions('');
-    emit('update:searchKeyword', '');
     emit('search');
     activeIndex.value = -1;
     searchInput.value?.focus();
@@ -360,7 +358,6 @@
 
   const selectSuggestion = (item: string) => {
     searchKeyword.value = item;
-    emit('update:searchKeyword', item);
     emit('search');
     addHistory(item);
     isSearchFocused.value = true;
@@ -370,7 +367,6 @@
 
   const selectHistoryItem = (item: string) => {
     searchKeyword.value = item;
-    emit('update:searchKeyword', item);
     emit('search');
     addHistory(item);
     isSearchFocused.value = true;
@@ -422,30 +418,34 @@
     }
   };
 
-  const highlightMatch = (text: string, keyword: string): string => {
-    if (!keyword) return text;
-    const regex = new RegExp(
-      `(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`,
-      'gi',
-    );
-    const parts = text.split(regex);
-    const html = parts
-      .map((part) =>
-        regex.test(part) ? `<mark class="highlight">${part}</mark>` : part,
-      )
-      .join('');
-    return DOMPurify.sanitize(html, {
-      ALLOWED_TAGS: ['mark'],
-    });
-  };
+  // 高亮片段：直接产出文本片段交给模板渲染 <mark>，不再拼 HTML + v-html
+  const highlightParts = (text: string, keyword: string) => {
+    const needle = keyword.trim().toLowerCase();
+    if (!needle) return [{ text, match: false }];
 
-  onMounted(() => {
-    if (props.initialKeyword) {
-      searchKeyword.value = props.initialKeyword;
-      emit('update:searchKeyword', props.initialKeyword);
-      emit('search');
+    const parts: Array<{ text: string; match: boolean }> = [];
+    const lower = text.toLowerCase();
+    let cursor = 0;
+    let index = lower.indexOf(needle, cursor);
+
+    while (index !== -1) {
+      if (index > cursor) {
+        parts.push({ text: text.slice(cursor, index), match: false });
+      }
+      parts.push({
+        text: text.slice(index, index + needle.length),
+        match: true,
+      });
+      cursor = index + needle.length;
+      index = lower.indexOf(needle, cursor);
     }
-  });
+
+    if (cursor < text.length) {
+      parts.push({ text: text.slice(cursor), match: false });
+    }
+
+    return parts;
+  };
 </script>
 
 <style scoped lang="scss">

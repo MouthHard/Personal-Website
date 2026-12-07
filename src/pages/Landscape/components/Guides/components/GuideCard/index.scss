@@ -97,8 +97,11 @@ $survey-red: #ad4034;
   transition:
     transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
     box-shadow 400ms ease;
-  will-change: transform;
   animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+
+  &:hover {
+    will-change: transform;
+  }
 
   &:nth-child(1) {
     animation-delay: 0.08s;
@@ -276,9 +279,9 @@ $survey-red: #ad4034;
     border-bottom: 1px dashed rgba(110, 120, 90, 0.32);
 
     .tag {
-      --tag: #6b7247;
-      --tag-light: #92996a;
-      --tag-dark: #464b2c;
+      --tag: #6f8220;
+      --tag-light: #b7c96a;
+      --tag-dark: #33400c;
       --tag-tilt: -1.5deg;
 
       position: relative;
@@ -364,23 +367,23 @@ $survey-red: #ad4034;
       }
 
       &.mode {
-        --tag: #6b7247;
-        --tag-light: #92996a;
-        --tag-dark: #464b2c;
+        --tag: #6f8220;
+        --tag-light: #b7c96a;
+        --tag-dark: #33400c;
         --tag-tilt: -1.5deg;
       }
 
       &.theme {
-        --tag: #a4513c;
-        --tag-light: #c97a60;
-        --tag-dark: #6e3021;
+        --tag: #ab1a24;
+        --tag-light: #e0674f;
+        --tag-dark: #620a14;
         --tag-tilt: 1.5deg;
       }
 
       &.season {
-        --tag: #3f6673;
-        --tag-light: #6a97a1;
-        --tag-dark: #26424c;
+        --tag: #0f6488;
+        --tag-light: #4ea3c6;
+        --tag-dark: #063448;
         --tag-tilt: -1deg;
       }
     }
@@ -896,17 +899,13 @@ $survey-red: #ad4034;
       position: relative;
       margin: 0 0 4px;
       padding-left: 10px;
+      min-height: 2.9em;
       font-family: 'Noto Serif SC', 'Songti SC', STSong, Georgia, serif;
       font-size: 1.24rem;
       font-weight: 900;
       line-height: 1.45;
       letter-spacing: 0.01em;
       color: #201d10;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      min-height: 2.9em;
       transition: color 0.3s ease;
 
       // 地图标注短竖线：只贴着第一行，不随两行高度拉长
@@ -918,6 +917,34 @@ $survey-red: #ad4034;
         width: 2.5px;
         height: 1.05em;
         background: rgba(173, 64, 52, 0.55);
+      }
+
+      // 标题本身是打开详情的按钮：键盘可达，点击区域覆盖整个标题
+      .card-title-btn {
+        display: -webkit-box;
+        overflow: hidden;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+
+        &:hover {
+          color: #ad4034;
+        }
+
+        &:focus-visible {
+          outline: 2px solid rgba(173, 64, 52, 0.55);
+          outline-offset: 3px;
+          border-radius: 2px;
+        }
       }
     }
 
@@ -1016,9 +1043,9 @@ $survey-red: #ad4034;
       background: transparent;
 
       .stat-item {
-        --pass: #1b4b72;
-        --pass-light: #3a72a0;
-        --pass-dark: #103456;
+        --pass: #17479e;
+        --pass-light: #4b8ed8;
+        --pass-dark: #071f57;
         --tilt: -1.5deg;
 
         position: relative;
@@ -1032,11 +1059,11 @@ $survey-red: #ad4034;
         background-image:
           linear-gradient(
             118deg,
-            rgba(255, 250, 222, 0.62) 0%,
-            rgba(255, 242, 205, 0.16) 46%,
+            rgba(255, 250, 222, 0.4) 0%,
+            rgba(255, 242, 205, 0.1) 46%,
             transparent 72%
           ),
-          linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 60%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 60%),
           linear-gradient(
             160deg,
             var(--pass-light) 0%,
@@ -1250,16 +1277,16 @@ $survey-red: #ad4034;
 
       // 五张航司票根：深蓝 / 朱红 / 琥珀金 / 墨绿 / 紫罗兰
       .stat-item:nth-child(1) {
-        --pass: #1b4b72;
-        --pass-light: #3a72a0;
-        --pass-dark: #103456;
+        --pass: #17479e;
+        --pass-light: #4b8ed8;
+        --pass-dark: #071f57;
         --tilt: -1.5deg;
       }
 
       .stat-item:nth-child(2) {
-        --pass: #b23a2e;
-        --pass-light: #d05c48;
-        --pass-dark: #7d241b;
+        --pass: #a8172a;
+        --pass-light: #e25a4a;
+        --pass-dark: #5c0715;
         --tilt: 1deg;
 
         // 点赞：图标点一下头
@@ -1269,9 +1296,9 @@ $survey-red: #ad4034;
       }
 
       .stat-item:nth-child(3) {
-        --pass: #b8862b;
-        --pass-light: #dca948;
-        --pass-dark: #7d5a14;
+        --pass: #bd7908;
+        --pass-light: #f2b845;
+        --pass-dark: #6b3b04;
         --tilt: -1deg;
 
         // 爱心：跳两下
@@ -1281,9 +1308,9 @@ $survey-red: #ad4034;
       }
 
       .stat-item:nth-child(4) {
-        --pass: #2e6b52;
-        --pass-light: #4a9173;
-        --pass-dark: #194734;
+        --pass: #0a7a4a;
+        --pass-light: #3fb47e;
+        --pass-dark: #043f28;
         --tilt: 1.5deg;
 
         // 收藏：书签被风吹一下
@@ -1293,9 +1320,9 @@ $survey-red: #ad4034;
       }
 
       .stat-item:nth-child(5) {
-        --pass: #6b4a8c;
-        --pass-light: #8d68ae;
-        --pass-dark: #472e64;
+        --pass: #6b2cb8;
+        --pass-light: #ab7ce6;
+        --pass-dark: #351060;
         --tilt: -1deg;
 
         // 分享：顺手往前一送
@@ -1304,23 +1331,6 @@ $survey-red: #ad4034;
         }
       }
     }
-  }
-}
-
-@keyframes approvalStamp {
-  0% {
-    transform: rotate(-38deg) scale(2.1);
-    opacity: 0;
-  }
-
-  60% {
-    transform: rotate(-14deg) scale(0.92);
-    opacity: 1;
-  }
-
-  100% {
-    transform: rotate(-20deg) scale(1);
-    opacity: 0.94;
   }
 }
 
@@ -1406,21 +1416,6 @@ $survey-red: #ad4034;
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-// active：轻微弹起
-@keyframes ticketPop {
-  0% {
-    transform: translateY(0) scale(0.98);
-  }
-
-  60% {
-    transform: translateY(-3px) scale(1.03);
-  }
-
-  100% {
-    transform: translateY(-2px) scale(1);
   }
 }
 
