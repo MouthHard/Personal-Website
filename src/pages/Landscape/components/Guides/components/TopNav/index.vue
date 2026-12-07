@@ -89,7 +89,32 @@
                     </span>
                   </button>
                 </div>
-                <div v-else class="no-suggestions">没有找到相关建议</div>
+                <div v-else class="no-suggestions">
+                  <span class="empty-illustration" aria-hidden="true">
+                    <span class="empty-ring"></span>
+                    <span class="empty-needle"></span>
+                  </span>
+                  <p class="empty-title">
+                    没有找到「
+                    <em>{{ searchKeyword }}</em>
+                    」的相关建议
+                  </p>
+                  <p class="empty-hint">
+                    换个更短的关键词，或从这些热门主题出发
+                  </p>
+                  <div v-if="hotTags.length > 0" class="empty-tags">
+                    <button
+                      v-for="tag in hotTags.slice(0, 3)"
+                      :key="tag.name"
+                      class="empty-tag"
+                      type="button"
+                      @mousedown.prevent="selectSuggestion(tag.name)"
+                    >
+                      <span class="empty-tag-dot" aria-hidden="true"></span>
+                      {{ tag.name }}
+                    </button>
+                  </div>
+                </div>
               </div>
             </template>
 

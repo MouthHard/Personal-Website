@@ -30,6 +30,7 @@
               </strong>
               篇攻略
             </div>
+
             <div class="sort-options">
               <button
                 v-for="sort in guideSortOptions"
@@ -61,22 +62,45 @@
             </div>
           </div>
 
-          <!-- 已选条件：可逐条移除，避免收起组后忘记选了什么 -->
+          <!-- 已选条件：单独一行，行李牌样式，逐条可撕下 -->
           <div v-if="selectedChips.length" class="active-filters">
-            <span class="active-filters-label">当前条件</span>
-            <button
-              v-for="chip in selectedChips"
-              :key="chip.key"
-              class="filter-chip"
-              type="button"
-              @click="toggleFilter(chip.category, chip.value)"
-            >
-              <span class="chip-group">{{ chip.group }}</span>
-              <span class="chip-value">{{ chip.label }}</span>
-              <CloseIcon class="chip-close" />
-            </button>
+            <span class="active-filters-label">
+              <span class="label-diamond" aria-hidden="true"></span>
+              <span class="label-text">当前条件</span>
+            </span>
+            <div class="active-filters-track">
+              <div
+                v-for="chip in selectedChips"
+                :key="chip.key"
+                class="filter-chip"
+                :style="{
+                  '--chip-accent': chip.accent,
+                  '--chip-deep': chip.deep,
+                  '--chip-soft': chip.soft,
+                }"
+              >
+                <span class="chip-medal">
+                  <component :is="chip.icon" class="chip-medal-icon" />
+                </span>
+                <span class="chip-copy">
+                  <span class="chip-group">{{ chip.group }}</span>
+                  <span class="chip-value">{{ chip.label }}</span>
+                </span>
+                <span class="chip-tear" aria-hidden="true"></span>
+                <button
+                  class="chip-close"
+                  type="button"
+                  :aria-label="`移除条件：${chip.group} ${chip.label}`"
+                  :title="`移除条件：${chip.group} ${chip.label}`"
+                  @click="toggleFilter(chip.category, chip.value)"
+                >
+                  <CloseIcon :stroke-width="3" />
+                </button>
+              </div>
+            </div>
             <button class="filters-clear" type="button" @click="clearFilters">
-              清空筛选
+              <TrashIcon class="filters-clear-icon" />
+              <span>清空筛选</span>
             </button>
           </div>
 
@@ -190,7 +214,7 @@
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
   import {
     useGuidesSearchState,
-    FILTER_GROUP_LABELS,
+    FILTER_GROUP_META,
   } from '@/composables/landscape/guides/useGuidesSearchState';
   import TopNav from './components/TopNav/index.vue';
   import FilterSidebar from './components/FilterSidebar/index.vue';
@@ -207,6 +231,12 @@
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
+  import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
+  import GroupLocationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupLocationIcon.vue';
+  import GroupTravelModeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupTravelModeIcon.vue';
+  import GroupSceneryThemeIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSceneryThemeIcon.vue';
+  import GroupDurationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupDurationIcon.vue';
+  import GroupSeasonIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSeasonIcon.vue';
   import ShareMenu from '../common/ShareMenu/index.vue';
   import { guideSortOptions } from '@/constants/landscape';
 
@@ -236,24 +266,41 @@
   const selectedGuide = ref<Guide | null>(null);
   const filtersOpen = ref(false);
 
-  // 已选条件票根：按分组顺序展开，支持逐条移除
+  // 已选条件行李牌：分组顺序展开，带分组图标与主题色，支持逐条撕下
+  const FILTER_CATEGORY_ICONS = {
+    location: GroupLocationIcon,
+    travelMode: GroupTravelModeIcon,
+    sceneryTheme: GroupSceneryThemeIcon,
+    duration: GroupDurationIcon,
+    season: GroupSeasonIcon,
+  } as const;
+
   const selectedChips = computed(() => {
     const chips: Array<{
       key: string;
-      category: string;
+      category: keyof typeof FILTER_CATEGORY_ICONS;
       value: string;
       group: string;
       label: string;
+      accent: string;
+      deep: string;
+      soft: string;
+      icon: (typeof FILTER_CATEGORY_ICONS)[keyof typeof FILTER_CATEGORY_ICONS];
     }> = [];
 
     for (const facet of facets.value) {
+      const meta = FILTER_GROUP_META[facet.id];
       for (const value of selectedFilters.value[facet.id]) {
         chips.push({
           key: `${facet.id}:${value}`,
           category: facet.id,
           value,
-          group: FILTER_GROUP_LABELS[facet.id],
+          group: meta.label,
           label: facet.items.find((item) => item.id === value)?.label ?? value,
+          accent: meta.accent,
+          deep: meta.deep,
+          soft: meta.soft,
+          icon: FILTER_CATEGORY_ICONS[facet.id],
         });
       }
     }

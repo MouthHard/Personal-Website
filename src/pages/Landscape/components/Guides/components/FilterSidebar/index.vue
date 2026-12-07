@@ -173,7 +173,7 @@
   import GroupDurationIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupDurationIcon.vue';
   import GroupSeasonIcon from '@/pages/Landscape/icons/components/guides/FilterSidebar/GroupSeasonIcon.vue';
   import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
-  import { FILTER_GROUP_LABELS } from '@/composables/landscape/guides/useGuidesSearchState';
+  import { FILTER_GROUP_META } from '@/composables/landscape/guides/useGuidesSearchState';
 
   // 一级分组徽章图标：按 group.id 取用
   const groupIconMap: Record<string, Component> = {
@@ -211,46 +211,9 @@
 
   const props = defineProps<Props>();
 
-  // 一级统一为护照签证页造型；accent 为主色、deep 为同色系深色，均为 RGB 三元组
-  const GROUP_META: Record<
-    string,
-    { label: string; caption: string; accent: string; deep: string }
-  > = {
-    location: {
-      label: FILTER_GROUP_LABELS.location,
-      caption: 'WHERE TO GO',
-      accent: '96, 205, 190',
-      deep: '18, 92, 84',
-    },
-    travelMode: {
-      label: FILTER_GROUP_LABELS.travelMode,
-      caption: 'HOW TO MOVE',
-      accent: '240, 194, 127',
-      deep: '124, 79, 24',
-    },
-    sceneryTheme: {
-      label: FILTER_GROUP_LABELS.sceneryTheme,
-      caption: 'WHAT TO SEE',
-      accent: '129, 178, 240',
-      deep: '32, 76, 138',
-    },
-    duration: {
-      label: FILTER_GROUP_LABELS.duration,
-      caption: 'HOW LONG',
-      accent: '180, 150, 240',
-      deep: '86, 58, 140',
-    },
-    season: {
-      label: FILTER_GROUP_LABELS.season,
-      caption: 'BEST SEASON',
-      accent: '244, 152, 170',
-      deep: '140, 56, 80',
-    },
-  };
-
   const groups = computed(() =>
     props.facets.map((facet) => ({
-      ...GROUP_META[facet.id],
+      ...FILTER_GROUP_META[facet.id as keyof typeof FILTER_GROUP_META],
       id: facet.id,
       items: facet.items,
     })),

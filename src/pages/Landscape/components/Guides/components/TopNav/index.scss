@@ -1722,10 +1722,190 @@ $star-ink: #141e3c;
           }
 
           .no-suggestions {
-            padding: 1.2rem 1.5rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 1.8rem 1.5rem 1.6rem;
+            overflow: hidden;
             text-align: center;
-            font-size: 0.9375rem;
-            color: rgba(242, 236, 217, 0.62);
+
+            /* 深色海图上的淡淡星屑与光晕 */
+            &::before {
+              content: '';
+              position: absolute;
+              inset: 0;
+              background:
+                radial-gradient(
+                  circle at 16% 28%,
+                  rgba(255, 215, 110, 0.5) 0 1px,
+                  transparent 2.2px
+                ),
+                radial-gradient(
+                  circle at 82% 20%,
+                  rgba(255, 215, 110, 0.38) 0 1px,
+                  transparent 2.2px
+                ),
+                radial-gradient(
+                  circle at 68% 76%,
+                  rgba(143, 208, 255, 0.35) 0 1px,
+                  transparent 2.2px
+                ),
+                radial-gradient(
+                  circle at 28% 82%,
+                  rgba(255, 215, 110, 0.3) 0 1px,
+                  transparent 2.2px
+                ),
+                radial-gradient(
+                  ellipse at 50% 34%,
+                  rgba(64, 102, 176, 0.22),
+                  transparent 68%
+                );
+              pointer-events: none;
+            }
+
+            > * {
+              position: relative;
+              z-index: 1;
+            }
+
+            .empty-illustration {
+              position: relative;
+              display: grid;
+              place-items: center;
+              width: 66px;
+              height: 66px;
+              margin-bottom: 0.4rem;
+
+              .empty-ring {
+                position: absolute;
+                inset: 0;
+                border: 1px dashed rgba(201, 169, 97, 0.45);
+                border-radius: 50%;
+                box-shadow: inset 0 0 16px rgba(255, 215, 110, 0.08);
+                animation: emptyRingSpin 16s linear infinite;
+              }
+
+              /* 失灵的罗盘盘面 */
+              &::before {
+                content: '';
+                width: 44px;
+                height: 44px;
+                border: 1px solid rgba(201, 169, 97, 0.5);
+                border-radius: 50%;
+                background: radial-gradient(
+                  circle at 36% 30%,
+                  #33477a,
+                  #131f3d 62%,
+                  #081020 100%
+                );
+                box-shadow:
+                  inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                  inset 0 -4px 8px rgba(0, 0, 0, 0.5),
+                  0 4px 12px rgba(0, 0, 0, 0.5);
+              }
+
+              /* 停在无方向的指针 */
+              .empty-needle {
+                position: absolute;
+                width: 3px;
+                height: 28px;
+                border-radius: 3px;
+                background: linear-gradient(
+                  180deg,
+                  #f6e3ae 0 48%,
+                  #d96a4f 48% 100%
+                );
+                box-shadow: 0 0 10px rgba(255, 215, 110, 0.45);
+                transform: rotate(38deg);
+              }
+
+              /* 中心轴承 */
+              &::after {
+                content: '';
+                position: absolute;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: radial-gradient(
+                  circle at 35% 30%,
+                  #fff4d0,
+                  #b98f3e 60%,
+                  #6b5222
+                );
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+              }
+            }
+
+            .empty-title {
+              margin: 0;
+              font-size: 0.95rem;
+              font-weight: 600;
+              color: rgba(242, 236, 217, 0.9);
+
+              em {
+                font-style: normal;
+                color: #ffd76e;
+              }
+            }
+
+            .empty-hint {
+              margin: 0;
+              font-size: 0.78rem;
+              color: rgba(242, 236, 217, 0.55);
+            }
+
+            .empty-tags {
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: center;
+              gap: 0.45rem;
+              margin-top: 0.5rem;
+            }
+
+            .empty-tag {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.36rem;
+              padding: 0.34rem 0.65rem;
+              border: 1px solid rgba(201, 169, 97, 0.4);
+              border-radius: 999px;
+              background: linear-gradient(
+                180deg,
+                rgba(40, 62, 110, 0.8),
+                rgba(10, 18, 36, 0.9)
+              );
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 2px 6px rgba(0, 0, 0, 0.35);
+              color: #e9e2cd;
+              font-size: 0.78rem;
+              cursor: pointer;
+              transition:
+                transform 180ms ease,
+                color 180ms ease,
+                border-color 180ms ease,
+                box-shadow 180ms ease;
+
+              .empty-tag-dot {
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: #d9b866;
+                box-shadow: 0 0 6px rgba(255, 215, 110, 0.7);
+              }
+
+              &:hover {
+                border-color: rgba(255, 215, 110, 0.8);
+                box-shadow:
+                  inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                  0 5px 12px rgba(0, 0, 0, 0.45),
+                  0 0 12px rgba(255, 215, 110, 0.15);
+                color: #fff;
+                transform: translateY(-2px);
+              }
+            }
           }
         }
       }
@@ -1735,6 +1915,13 @@ $star-ink: #141e3c;
 
 /* 黄铜刻度环常转 */
 @keyframes compassSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 空搜索时缓慢转动的罗盘刻度 */
+@keyframes emptyRingSpin {
   to {
     transform: rotate(360deg);
   }

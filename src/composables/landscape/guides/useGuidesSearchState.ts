@@ -40,13 +40,47 @@ const FILTER_CATEGORIES: FilterCategory[] = [
 const DEFAULT_SORT = 'latest';
 const SORT_VALUES = new Set(guideSortOptions.map((option) => option.value));
 
-// 分组展示名（侧栏与已选条件 chips 共用，避免两处各写一份）
-export const FILTER_GROUP_LABELS: Record<FilterCategory, string> = {
-  location: '目的地',
-  travelMode: '出行方式',
-  sceneryTheme: '风景题材',
-  duration: '行程天数',
-  season: '最佳季节',
+// 分组展示元信息（侧栏分组与已选条件 chips 共用，避免多处各写一份）
+// accent / deep 为 RGB 三元组，供 rgba() 拼接主色与深色
+export const FILTER_GROUP_META: Record<
+  FilterCategory,
+  { label: string; caption: string; accent: string; deep: string; soft: string }
+> = {
+  location: {
+    label: '目的地',
+    caption: 'WHERE TO GO',
+    accent: '96, 205, 190',
+    deep: '18, 92, 84',
+    soft: '170, 236, 224',
+  },
+  travelMode: {
+    label: '出行方式',
+    caption: 'HOW TO MOVE',
+    accent: '240, 194, 127',
+    deep: '124, 79, 24',
+    soft: '250, 222, 174',
+  },
+  sceneryTheme: {
+    label: '风景题材',
+    caption: 'WHAT TO SEE',
+    accent: '129, 178, 240',
+    deep: '32, 76, 138',
+    soft: '184, 214, 250',
+  },
+  duration: {
+    label: '行程天数',
+    caption: 'HOW LONG',
+    accent: '180, 150, 240',
+    deep: '86, 58, 140',
+    soft: '216, 200, 250',
+  },
+  season: {
+    label: '最佳季节',
+    caption: 'BEST SEASON',
+    accent: '244, 152, 170',
+    deep: '140, 56, 80',
+    soft: '250, 196, 208',
+  },
 };
 
 const createEmptyFilters = (): Record<FilterCategory, string[]> => ({
