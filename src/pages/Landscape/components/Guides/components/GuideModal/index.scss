@@ -1,308 +1,567 @@
+// 航海日志 · 深海船舱外壳
+// 硬规则：深容器内的文字/icon 一律用 --ink-on-dark，浅容器一律用 --ink-on-light。
 .guide-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 15, 0.92);
-  backdrop-filter: blur(16px);
+  z-index: 2100;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2100;
-  padding: 2rem;
+  padding: 1rem 0.75rem;
+  overflow: hidden;
+  background: rgba(6, 22, 32, 0.9);
+  backdrop-filter: blur(8px);
+}
 
-  @media (width <= 768px) {
-    padding: 1rem;
+.guide-modal {
+  --navy: #10394b;
+  --navy-deep: #0a2634;
+  --navy-soft: #1a4d63;
+  --brass: #c9a24b;
+  --brass-light: #f0d18a;
+  --brass-deep: #8a6a2b;
+  --seal: #b23a2e;
+
+  // 纸张设为偏亮的黄页，深字压在纸上才够醒目
+  --parchment: #f7eed7;
+  --parchment-deep: #eedfbc;
+  --ink: #221b0e;
+
+  // 文字硬规则：纸面上不用灰调，全部压到深褐；深底上一律接近白
+  --ink-soft: #4a3c1f;
+  --ink-on-dark: #fdf9ee;
+  --ink-on-dark-soft: #dee8e3;
+  --ink-on-light: #221b0e;
+  --ink-on-light-soft: #4a3c1f;
+  --fs-body: 1.05rem;
+  --fs-heading: 1.26rem;
+  --fs-stat: 1.44rem;
+  --fs-label: 1rem;
+  --lh-body: 1.86;
+  --lh-tight: 1.62;
+  --sea-accent: #c9a24b;
+
+  // 子部件色板：只用于小面积（图标牌 / 编号牌 / 标签 / 票根），纸底始终是黄页
+  --tone-teal: #2c6b62;
+  --tone-teal-deep: #17453e;
+  --tone-rust: #a4502a;
+  --tone-rust-deep: #713016;
+  --tone-indigo: #3a5d8b;
+  --tone-indigo-deep: #23405f;
+  --tone-plum: #7a4568;
+  --tone-plum-deep: #512b44;
+  --tone-olive: #6a6220;
+  --tone-olive-deep: #453f0f;
+
+  // 统一高度差令牌：右上光源，顶部高光 + 右下纸边厚度 + 左下环境投影
+  --lift-1:
+    inset 0 1px 0 rgba(255, 253, 244, 0.95), 1px 2px 0 #d3bc8b,
+    0 10px 20px -10px rgba(42, 36, 24, 0.6);
+  --lift-2:
+    inset 0 1px 0 rgba(255, 253, 244, 0.95), 2px 3px 0 #cdb37e,
+    0 16px 28px -14px rgba(42, 36, 24, 0.68);
+  --lift-3:
+    inset 0 1px 0 rgba(240, 209, 138, 0.3), 0 2px 0 #6d521f,
+    0 12px 26px -14px rgba(0, 0, 0, 0.68);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(1260px, 100%);
+  height: min(95vh, 960px);
+  overflow: hidden;
+  border: 2px solid var(--brass);
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(240, 209, 138, 0.1) 0%,
+      transparent 42%
+    ),
+    linear-gradient(
+      155deg,
+      var(--navy-soft) 0%,
+      var(--navy) 46%,
+      var(--navy-deep) 100%
+    );
+
+  // 舱壁三层结构：内衬铜边 → 深色木框 → 外层旧木边，逐层加厚
+  box-shadow:
+    inset 0 3px 0 rgba(240, 209, 138, 0.44),
+    inset 3px 0 6px -4px rgba(240, 209, 138, 0.2),
+    inset -3px 0 7px -5px rgba(0, 0, 0, 0.55),
+    inset 0 -6px 16px rgba(0, 0, 0, 0.68),
+    0 0 0 3px var(--navy-deep),
+    0 0 0 5px rgba(201, 162, 75, 0.72),
+    0 0 0 7px rgba(6, 26, 36, 0.92),
+    0 0 0 8px rgba(201, 162, 75, 0.22),
+    0 7px 0 -2px rgba(0, 0, 0, 0.45),
+    0 50px 110px -12px rgba(0, 0, 0, 0.78);
+  color: var(--ink-on-light);
+
+  &:focus {
+    outline: none;
   }
 
-  .guide-modal {
-    background: linear-gradient(
-      160deg,
-      rgba(6, 12, 22, 0.97) 0%,
-      rgba(4, 8, 16, 0.95) 50%,
-      rgba(2, 4, 10, 0.97) 100%
-    );
-    backdrop-filter: blur(40px) saturate(200%);
-    border-radius: 2rem;
-    max-width: 1200px;
-    width: 100%;
-    max-height: 85vh;
-    height: 85vh;
-    overflow: hidden;
-    border: 1px solid rgba(6, 182, 212, 0.2);
-    box-shadow:
-      0 40px 80px -20px rgba(0, 0, 0, 0.85),
-      0 0 100px rgba(6, 182, 212, 0.12),
-      0 0 200px rgba(6, 182, 212, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.3);
-    position: relative;
-    display: flex;
-    flex-direction: column;
+  &.mode-group-tour {
+    --sea-accent: #d98a3c;
+  }
+
+  &.mode-guided {
+    --sea-accent: #5a8fc4;
+  }
+
+  &.mode-hiking {
+    --sea-accent: #9a7ec2;
+  }
+}
+
+// 船舱甲板木纹层：竖向拼接的旧木板，每块有独立明暗与细木纹
+.hull-planks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.62;
+  background-image:
+    // 板缝：深色凹槽 + 上边缘受光
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.34) 0 1px,
+      rgba(240, 209, 138, 0.1) 1px 2px,
+      transparent 2px 118px
+    ),
+    // 板面细木纹
+    repeating-linear-gradient(
+        90deg,
+        transparent 0 6px,
+        rgba(255, 255, 255, 0.016) 6px 7px,
+        transparent 7px 13px
+      ),
+    // 横向板节
+    repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.2) 0 1px,
+        transparent 1px 54px
+      ),
+    // 每块板中间的鼓形明暗
+    repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.16) 0 3px,
+        transparent 26px 84px,
+        rgba(0, 0, 0, 0.16) 114px 118px
+      );
+}
+
+// 黄铜护角：镂空 L 形折边铜片，只占角落边缘，中间透明不压内容
+.brass-corner {
+  position: absolute;
+  z-index: 6;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+
+  // 折边主体：受光的两条边更亮，形成铜片斜切面
+  &::before {
+    position: absolute;
+    inset: 0;
+    border: 5px solid var(--brass);
+    border-color: var(--brass-light) transparent transparent #e6cb92;
+    border-top-left-radius: 12px;
+    content: '';
+  }
+
+  // 内层折边高光：贴着铜片内侧的二次反光
+  &::after {
+    position: absolute;
+    inset: 5px;
+    border: 2px solid rgba(255, 245, 210, 0.5);
+    border-top-color: rgba(255, 248, 224, 0.86);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-top-left-radius: 8px;
+    content: '';
+  }
+
+  &.corner-tl {
+    top: 2px;
+    left: 2px;
+  }
+
+  &.corner-tr {
+    top: 2px;
+    right: 2px;
+    transform: rotate(90deg);
+  }
+
+  &.corner-bl {
+    bottom: 2px;
+    left: 2px;
+    transform: rotate(-90deg);
+  }
+
+  &.corner-br {
+    right: 2px;
+    bottom: 2px;
+    transform: rotate(180deg);
+  }
+
+  @media (width <= 768px) {
+    width: 32px;
+    height: 32px;
 
     &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(6, 182, 212, 0.7) 15%,
-        rgba(6, 182, 212, 0.8) 35%,
-        rgba(34, 197, 94, 0.6) 55%,
-        rgba(6, 182, 212, 0.7) 75%,
-        transparent 100%
-      );
-      background-size: 200% 100%;
-      animation: modalAurora 5s linear infinite;
-      z-index: 1;
-    }
-
-    @media (width <= 900px) {
-      max-width: 880px;
-      height: auto;
-      max-height: 85vh;
-    }
-
-    @media (width <= 768px) {
-      max-height: 92vh;
-      height: auto;
-      border-radius: 1.25rem;
-    }
-
-    &.mode-self-drive {
-      border-color: rgba(37, 99, 235, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(37, 99, 235, 0.15),
-        0 0 200px rgba(37, 99, 235, 0.06);
-    }
-
-    &.mode-free-travel {
-      border-color: rgba(34, 197, 94, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(34, 197, 94, 0.15),
-        0 0 200px rgba(34, 197, 94, 0.06);
-    }
-
-    &.mode-group-travel {
-      border-color: rgba(239, 68, 68, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(239, 68, 68, 0.15),
-        0 0 200px rgba(239, 68, 68, 0.06);
-    }
-
-    &.mode-photo-travel {
-      border-color: rgba(6, 182, 212, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(6, 182, 212, 0.15),
-        0 0 200px rgba(6, 182, 212, 0.06);
-    }
-
-    &.mode-hiking {
-      border-color: rgba(146, 64, 14, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(146, 64, 14, 0.15),
-        0 0 200px rgba(146, 64, 14, 0.06);
-    }
-
-    &.mode-camping {
-      border-color: rgba(21, 128, 61, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(21, 128, 61, 0.15),
-        0 0 200px rgba(21, 128, 61, 0.06);
-    }
-
-    &.mode-cruise {
-      border-color: rgba(3, 105, 161, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(3, 105, 161, 0.15),
-        0 0 200px rgba(3, 105, 161, 0.06);
-    }
-
-    &.mode-cycling {
-      border-color: rgba(234, 88, 12, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(234, 88, 12, 0.15),
-        0 0 200px rgba(234, 88, 12, 0.06);
-    }
-
-    &.mode-rv-travel {
-      border-color: rgba(120, 53, 15, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(120, 53, 15, 0.15),
-        0 0 200px rgba(120, 53, 15, 0.06);
-    }
-
-    &.mode-backpacking {
-      border-color: rgba(51, 65, 85, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(51, 65, 85, 0.15),
-        0 0 200px rgba(51, 65, 85, 0.06);
-    }
-
-    &.mode-family-travel {
-      border-color: rgba(236, 72, 153, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(236, 72, 153, 0.15),
-        0 0 200px rgba(236, 72, 153, 0.06);
-    }
-
-    &.mode-honeymoon {
-      border-color: rgba(244, 114, 182, 0.3);
-      box-shadow:
-        0 40px 80px -20px rgba(0, 0, 0, 0.85),
-        0 0 100px rgba(244, 114, 182, 0.15),
-        0 0 200px rgba(244, 114, 182, 0.06);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 1.25rem;
-      right: 1.25rem;
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(
-        145deg,
-        rgba(6, 12, 22, 0.95),
-        rgba(4, 8, 16, 0.9)
-      );
-      border: 1.5px solid rgba(6, 182, 212, 0.25);
-      border-radius: 50%;
-      font-size: 1.75rem;
-      color: rgba(255, 255, 255, 0.85);
-      cursor: pointer;
-      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 10;
-      box-shadow:
-        inset 0 3px 6px rgba(0, 0, 0, 0.5),
-        inset 0 -2px 4px rgba(6, 182, 212, 0.08),
-        0 4px 15px rgba(0, 0, 0, 0.5);
-
-      &:hover {
-        background: linear-gradient(
-          145deg,
-          rgba(239, 68, 68, 0.8),
-          rgba(220, 38, 38, 0.7)
-        );
-        border-color: rgba(239, 68, 68, 0.5);
-        transform: rotate(90deg) scale(1.1);
-        box-shadow:
-          0 8px 25px rgba(239, 68, 68, 0.4),
-          0 0 40px rgba(239, 68, 68, 0.2),
-          inset 0 2px 4px rgba(255, 255, 255, 0.15);
-        color: #fff;
-      }
-
-      &:active {
-        transform: rotate(90deg) scale(0.95);
-      }
-    }
-
-    .modal-layout {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-      gap: 0;
-
-      @media (width <= 900px) {
-        flex-direction: column;
-      }
-    }
-
-    .modal-left {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      background: rgba(4, 8, 16, 0.3);
-      border-right: 1px solid rgba(6, 182, 212, 0.08);
-
-      @media (width <= 900px) {
-        border-right: none;
-        border-bottom: 1px solid rgba(6, 182, 212, 0.08);
-        flex: none;
-        max-height: 50vh;
-      }
-    }
-
-    .modal-left-content {
-      flex: 1;
-      padding: 2rem 2.5rem;
-      overflow-y: auto;
-      min-height: 0;
-
-      @media (width <= 768px) {
-        padding: 1.5rem;
-      }
-
-      &::-webkit-scrollbar {
-        width: 0;
-        height: 0;
-      }
-
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-
-    .modal-right {
-      width: 420px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-
-      @media (width <= 900px) {
-        width: 100%;
-        flex: 1;
-      }
+      border-width: 4px;
     }
   }
 }
 
+// 缆绳压边：两股反向捻合的麻绳，外层暗股在外、内层亮股在内
+.rope-edge {
+  position: absolute;
+  inset: 9px;
+  z-index: 5;
+  border: 3px dashed rgba(240, 209, 138, 0.42);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+
+  // 第二股绳：错位半个眼距，形成绞合感
+  &::before {
+    position: absolute;
+    inset: -4px;
+    border: 2px dashed rgba(138, 106, 43, 0.5);
+    border-radius: 13px;
+    content: '';
+  }
+}
+
+// 舷窗铆钉：半球铜钉，嵌在木框凹槽里，下缘有反光
+.hull-rivet {
+  position: absolute;
+  z-index: 6;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fff8dc 0 8%,
+    var(--brass-light) 26%,
+    var(--brass) 58%,
+    var(--brass-deep) 100%
+  );
+  box-shadow:
+    inset 0 -1px 1px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    0 0 0 1.5px rgba(6, 22, 32, 0.85),
+    0 1px 0 rgba(240, 209, 138, 0.28),
+    0 3px 5px rgba(0, 0, 0, 0.6);
+
+  &.rivet-tl {
+    top: 13px;
+    left: 13px;
+  }
+
+  &.rivet-tr {
+    top: 13px;
+    right: 13px;
+  }
+
+  &.rivet-bl {
+    bottom: 13px;
+    left: 13px;
+  }
+
+  &.rivet-br {
+    right: 13px;
+    bottom: 13px;
+  }
+
+  @media (width <= 768px) {
+    width: 7px;
+    height: 7px;
+
+    &.rivet-tl,
+    &.rivet-tr {
+      top: 9px;
+    }
+
+    &.rivet-bl,
+    &.rivet-br {
+      bottom: 9px;
+    }
+
+    &.rivet-tl,
+    &.rivet-bl {
+      left: 9px;
+    }
+
+    &.rivet-tr,
+    &.rivet-br {
+      right: 9px;
+    }
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  z-index: 12;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid var(--brass-deep);
+  border-radius: 50%;
+
+  // 黄铜阀门手轮：外圈齿环 + 深蓝凹盘 + 十字铜辐条 + 中心铜螺栓
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      #fffaea 0 2.6px,
+      var(--brass-light) 2.6px 4.2px,
+      var(--brass-deep) 4.2px 5.2px,
+      transparent 5.2px
+    ),
+    linear-gradient(
+      90deg,
+      transparent 48%,
+      rgba(201, 162, 75, 0.62) 48% 52%,
+      transparent 52%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 48%,
+      rgba(201, 162, 75, 0.62) 48% 52%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      #05141d 0 13.5px,
+      #030c12 13.5px 14.6px,
+      transparent 14.6px
+    ),
+    repeating-conic-gradient(
+      from 0deg,
+      #a5813a 0deg 15deg,
+      var(--brass-light) 15deg 30deg
+    );
+  box-shadow:
+    inset 0 0 0 2px rgba(240, 209, 138, 0.45),
+    inset 0 3px 6px rgba(0, 0, 0, 0.78),
+    inset 0 -2px 3px rgba(240, 209, 138, 0.22),
+    0 3px 0 #6d521f,
+    0 11px 22px rgba(0, 0, 0, 0.58);
+  color: #fffaf0;
+  cursor: pointer;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+
+  :deep(svg) {
+    position: relative;
+    z-index: 1;
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.7;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95))
+      drop-shadow(0 0 5px rgba(255, 248, 224, 0.3));
+  }
+
+  // hover：手轮被拧起半圈并抬离舱壁，底座厚度增加
+  &:hover {
+    border-color: var(--brass);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 245, 210, 0.62),
+      inset 0 3px 6px rgba(0, 0, 0, 0.72),
+      inset 0 -2px 4px rgba(255, 240, 200, 0.3),
+      0 5px 0 var(--brass-deep),
+      0 16px 26px rgba(0, 0, 0, 0.6);
+    transform: translateY(-2px) rotate(180deg);
+  }
+
+  // active：拧到底，手轮压进底座，投影收拢
+  &:active {
+    box-shadow:
+      inset 0 0 0 2px rgba(240, 209, 138, 0.4),
+      inset 0 4px 9px rgba(0, 0, 0, 0.85),
+      0 1px 0 #6d521f,
+      0 4px 8px rgba(0, 0, 0, 0.5);
+    transform: translateY(2px) rotate(180deg) scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brass-light);
+    outline-offset: 3px;
+  }
+
+  @media (width <= 768px) {
+    top: 12px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+
+    :deep(svg) {
+      width: 17px;
+      height: 17px;
+    }
+  }
+}
+
+.modal-layout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-left {
+  box-sizing: border-box;
+  flex: 1 1 58%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 29px,
+      rgba(42, 36, 24, 0.035) 29px 30px
+    ),
+    var(--parchment);
+  box-shadow: inset -18px 0 26px -22px rgba(42, 36, 24, 0.55);
+}
+
+.modal-left-content {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1.7rem 1.9rem 2.2rem;
+  overflow: hidden auto;
+  scrollbar-color: rgba(42, 36, 24, 0.28) transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: rgba(42, 36, 24, 0.28);
+    background-clip: padding-box;
+  }
+
+  @media (width <= 768px) {
+    padding: 1.5rem 1.05rem 2.4rem;
+  }
+}
+
+.modal-right {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 42%;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.15rem 1.35rem 1.1rem;
+  overflow: hidden auto;
+  border-left: 2px solid rgba(201, 162, 75, 0.48);
+  box-shadow:
+    inset 16px 0 26px -22px rgba(42, 36, 24, 0.55),
+    inset 0 1px 0 rgba(255, 253, 244, 0.5);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 29px,
+      rgba(42, 36, 24, 0.045) 29px 30px
+    ),
+    var(--parchment-deep);
+  scrollbar-color: rgba(42, 36, 24, 0.28) transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: rgba(42, 36, 24, 0.28);
+    background-clip: padding-box;
+  }
+
+  @media (width <= 900px) {
+    order: -1;
+    flex: none;
+    width: 100%;
+    padding: 1.5rem 1.05rem 1.8rem;
+    overflow: visible;
+  }
+}
+
+// 船舱门开启式转场
 .modal-enter-active,
 .modal-leave-active {
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal-enter-from,
 .modal-leave-to {
   opacity: 0;
-
-  .guide-modal {
-    transform: scale(0.9) translateY(20px);
-  }
+  transform: perspective(1400px) rotateY(-14deg) scale(0.92) translateY(10px);
+  transform-origin: left center;
 }
 
 .modal-enter-to,
 .modal-leave-from {
   opacity: 1;
-
-  .guide-modal {
-    transform: scale(1) translateY(0);
-  }
+  transform: perspective(1400px) rotateY(0) scale(1) translateY(0);
 }
 
-@keyframes modalAurora {
-  0% {
-    background-position: 200% 0;
+@media (width <= 900px) {
+  .guide-modal-overlay {
+    padding: 0;
   }
 
-  100% {
-    background-position: -200% 0;
+  .guide-modal {
+    width: 100%;
+    height: 100%;
+    max-height: 94vh;
+    border-radius: 0;
+  }
+
+  .rope-edge {
+    inset: 6px;
+  }
+
+  .modal-layout {
+    flex-direction: column;
+    overflow: hidden auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .modal-left {
+    flex: none;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .modal-left-content {
+    height: auto;
+    overflow: visible;
   }
 }

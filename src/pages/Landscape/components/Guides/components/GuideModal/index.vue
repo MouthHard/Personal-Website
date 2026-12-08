@@ -10,7 +10,26 @@
         tabindex="-1"
         @click.stop
       >
-        <button class="modal-close" @click="$emit('close')">×</button>
+        <!-- 深海船舱外壳：黄铜包角 + 舷窗铆钉 + 缆绳压边 + 航海罗盘 -->
+        <span class="hull-planks" aria-hidden="true"></span>
+        <span class="brass-corner corner-tl" aria-hidden="true"></span>
+        <span class="brass-corner corner-tr" aria-hidden="true"></span>
+        <span class="brass-corner corner-bl" aria-hidden="true"></span>
+        <span class="brass-corner corner-br" aria-hidden="true"></span>
+        <span class="rope-edge" aria-hidden="true"></span>
+        <span class="hull-rivet rivet-tl" aria-hidden="true"></span>
+        <span class="hull-rivet rivet-tr" aria-hidden="true"></span>
+        <span class="hull-rivet rivet-bl" aria-hidden="true"></span>
+        <span class="hull-rivet rivet-br" aria-hidden="true"></span>
+
+        <button
+          class="modal-close"
+          type="button"
+          aria-label="关闭攻略详情"
+          @click="$emit('close')"
+        >
+          <CloseIcon :stroke-width="2.2" />
+        </button>
 
         <div class="modal-layout">
           <div class="modal-left">
@@ -42,8 +61,9 @@
   import { computed, ref } from 'vue';
   import ModalHeader from './components/ModalHeader/index.vue';
   import ModalContent from './components/ModalContent/index.vue';
+  import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
-  import { travelModeMap } from '@/constants/landscape';
+  import { travelModeMap, resolveTravelModeKey } from '@/constants/landscape';
   import { useInteractionStore } from '@/stores/landscape';
   import { useModalA11y } from '@/composables/landscape/useModalA11y';
   import type { GlobalGuide } from '@/typesOfPages/landscape/data';
@@ -73,8 +93,10 @@
   const interactionStore = useInteractionStore();
 
   const travelModeClass = computed(() => {
-    const mode = props.guide.travelMode || 'self-drive';
-    return travelModeMap[mode]?.class || 'default';
+    return (
+      travelModeMap[resolveTravelModeKey(props.guide.travelMode)]?.class ||
+      'default'
+    );
   });
 
   const getCount = () => interactionStore.getCount(props.guide.id);

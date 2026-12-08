@@ -144,6 +144,23 @@ export const travelModeMap: Record<
   },
 };
 
+/**
+ * 把出行方式统一解析成 travelModeMap 的 key。
+ * 后端 travelMode 字段既可能是 'self' 这类 key，也可能是「自驾房车」这类中文标签，
+ * 直接拿中文去查表会查不到、导致模板落回通用文案，这里做一次归一。
+ */
+export const resolveTravelModeKey = (raw?: string): string => {
+  if (!raw) return 'self';
+  if (travelModeMap[raw]) return raw;
+  if (raw.includes('徒步') || raw.includes('登山') || raw.includes('骑行')) {
+    return 'hiking';
+  }
+  if (raw.includes('团')) return 'group';
+  if (raw.includes('向导')) return 'guide';
+  if (raw.includes('自驾')) return 'self';
+  return '';
+};
+
 export const workTypes = [
   'photo',
   'video',
