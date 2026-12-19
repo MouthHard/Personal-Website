@@ -23,11 +23,11 @@ export const contentTabs = [
 ];
 
 export const sortOptions = [
-  { value: 'default', label: '默认排序' },
-  { value: 'works', label: '作品数最多' },
-  { value: 'likes', label: '点赞数最多' },
-  { value: 'followers', label: '粉丝数最多' },
-  { value: 'active', label: '最近活跃' },
+  { value: 'default', label: '综合推荐' },
+  { value: 'followers', label: '最多关注' },
+  { value: 'works', label: '最多作品' },
+  { value: 'likes', label: '最多点赞' },
+  { value: 'views', label: '最多浏览' },
 ];
 
 export const guideSortOptions = [

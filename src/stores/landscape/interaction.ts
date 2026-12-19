@@ -314,7 +314,17 @@ export const useInteractionStore = defineStore('interaction', () => {
   };
 
   const registerCount = (id: string, initial: Partial<ItemCounts>) => {
-    if (counts.has(id)) return;
+    const existing = counts.get(id);
+    if (existing) {
+      // 自愈：已有记录中为 0 的字段用新注册值回填（不覆盖已有非零值，保留用户互动结果）
+      (Object.keys(initial) as Array<keyof ItemCounts>).forEach((key) => {
+        const val = initial[key];
+        if (val != null && existing[key] === 0 && val !== 0) {
+          existing[key] = val;
+        }
+      });
+      return;
+    }
     counts.set(id, {
       likes: initial.likes ?? 0,
       views: initial.views ?? 0,

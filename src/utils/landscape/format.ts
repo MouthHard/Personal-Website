@@ -1,9 +1,11 @@
 export function formatNumber(num: number | string): string {
   // 兜底：误传 "45.6k"/"1.3w" 等字符串时先解析，避免 NaN 比较落到 toString 原样输出
   if (typeof num === 'string') return formatNumber(parseCount(num));
-  if (num >= 100000000) return (num / 100000000).toFixed(1) + '亿';
-  if (num >= 10000) return (num / 10000).toFixed(1) + 'w';
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
+  // Math.round 先归整到 0.1 精度，避免 5399 → "5.3k" 的浮点截断
+  if (num >= 100000000)
+    return (Math.round(num / 1000000) / 10).toFixed(1) + '亿';
+  if (num >= 10000) return (Math.round(num / 1000) / 10).toFixed(1) + 'w';
+  if (num >= 1000) return (Math.round(num / 100) / 10).toFixed(1) + 'k';
   return num.toString();
 }
 

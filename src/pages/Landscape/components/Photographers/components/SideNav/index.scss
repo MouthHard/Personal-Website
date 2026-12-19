@@ -1,0 +1,726 @@
+// ======= 左侧边缘触发热区 =======
+.side-nav-trigger {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 100vh;
+  z-index: 890;
+  pointer-events: auto;
+}
+
+// ======= 主导航条：黄铜仪表面板 + 登山杖导轨 =======
+.photographer-side-nav {
+  position: fixed;
+  top: 50%;
+  left: 16px; // ★ 从右改为左
+  transform: translateY(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  // ===== 收起态宽度 =====
+  width: 66px;
+  padding: 14px 12px 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 8, 6, 0.96) 0%,
+    rgba(18, 14, 10, 0.96) 50%,
+    rgba(12, 10, 8, 0.96) 100%
+  );
+  border-radius: 30px;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.6),
+    0 6px 10px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(180, 140, 80, 0.18),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(232, 200, 135, 0.3),
+    0 0 0 1px rgba(200, 160, 100, 0.25),
+    0 0 0 2px rgba(0, 0, 0, 0.6);
+  transition:
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease,
+    left 320ms ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 230, 180, 0.55),
+      transparent
+    );
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(0.3px);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(0, 0, 0, 0.6),
+      transparent
+    );
+    pointer-events: none;
+    border-radius: 50%;
+  }
+
+  // ===== 顶底黄铜铆钉 =====
+  .sdeco {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 40% 40%,
+      #f5e2a8 0%,
+      #d4a852 30%,
+      #7a5a28 65%,
+      #2a1e10 100%
+    );
+    box-shadow:
+      0 0 0 1px rgba(10, 8, 6, 0.8),
+      0 0 0 2px rgba(200, 160, 100, 0.2),
+      inset 0 1px 0 rgba(255, 240, 200, 0.5),
+      inset 0 -2px 3px rgba(40, 20, 0, 0.6),
+      0 2px 3px rgba(0, 0, 0, 0.5);
+    z-index: 6;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background:
+        linear-gradient(
+          180deg,
+          transparent 46%,
+          rgba(20, 14, 8, 0.5) 46% 54%,
+          transparent 54%
+        ),
+        linear-gradient(
+          90deg,
+          transparent 46%,
+          rgba(20, 14, 8, 0.5) 46% 54%,
+          transparent 54%
+        );
+    }
+
+    &.top {
+      margin-bottom: 14px;
+    }
+
+    &.bottom {
+      margin-top: 14px;
+    }
+  }
+
+  // ===== 进度指示：紧贴面板右内壁，远离左侧选项 =====
+  .progress-rail {
+    position: absolute;
+    right: 3px; // 非常靠内壁
+    top: 42px;
+    bottom: 44px;
+    width: 4px;
+    border-radius: 2px;
+
+    // 独立金属凹槽
+    background: linear-gradient(90deg, #1a1410, #3a2e22 50%, #1a1410);
+    box-shadow:
+      inset 0 0 0 1px rgba(10, 8, 6, 0.9),
+      inset 0 1px 0 rgba(200, 160, 100, 0.2),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+
+    // 红色卡扣 thumb（在轨道上滑动）
+    .progress-thumb {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: linear-gradient(
+        145deg,
+        #d44535 0%,
+        #8a2a20 55%,
+        #5a1a12 100%
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 200, 180, 0.5),
+        inset 0 -2px 3px rgba(60, 10, 5, 0.7),
+        0 0 0 1px rgba(10, 8, 6, 0.7),
+        0 0 6px rgba(220, 80, 60, 0.5),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+      transition: top 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 2px;
+        border-radius: 50%;
+        background: rgba(255, 230, 210, 0.7);
+      }
+    }
+
+    .progress-fill {
+      display: none; // 已移到右侧槽位，不再显示填充
+    }
+  }
+
+  // ===== 列表 =====
+  .nav-list {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 18px; // 加大间距
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // ===== 每项容器：薄黄铜卡片 + 轻微挤出 =====
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    // 按钮 + 标签的距离
+    gap: 10px;
+
+    // 容器背景：深色金属凹陷底板
+    background: linear-gradient(
+      180deg,
+      rgba(30, 22, 14, 0.9) 0%,
+      rgba(20, 14, 10, 0.92) 50%,
+      rgba(28, 20, 12, 0.9) 100%
+    );
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow:
+      inset 0 0 0 1px rgba(200, 160, 100, 0.18),
+      inset 0 1px 0 rgba(255, 220, 160, 0.06),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 1px 0 rgba(0, 0, 0, 0.6);
+    transition:
+      box-shadow 220ms ease,
+      background 220ms ease;
+
+    // 收起态水平居中按钮
+    justify-content: center;
+
+    // hover 容器轻微提升
+    &:hover {
+      box-shadow:
+        inset 0 0 0 1px rgba(232, 200, 135, 0.35),
+        inset 0 1px 0 rgba(255, 230, 180, 0.12),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.4),
+        0 2px 0 rgba(0, 0, 0, 0.5),
+        0 4px 8px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(
+        180deg,
+        rgba(40, 30, 18, 0.95),
+        rgba(28, 20, 12, 0.95),
+        rgba(38, 28, 16, 0.95)
+      );
+    }
+
+    // active 容器：金色凸起面板
+    &.active {
+      background: linear-gradient(
+        180deg,
+        rgba(60, 45, 22, 0.96),
+        rgba(40, 28, 12, 0.98),
+        rgba(50, 36, 16, 0.96)
+      );
+      box-shadow:
+        inset 0 0 0 1px rgba(232, 200, 135, 0.55),
+        inset 0 1px 0 rgba(255, 240, 200, 0.18),
+        inset 0 -2px 3px rgba(30, 15, 0, 0.55),
+        0 2px 0 rgba(0, 0, 0, 0.55),
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        0 0 14px rgba(232, 200, 135, 0.2);
+    }
+  }
+
+  // ===== 按钮：滚花黄铜旋钮 =====
+  .nav-btn {
+    position: relative;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      conic-gradient(
+        from 0deg,
+        #8a6a2e 0deg 6deg,
+        #b48c3e 6deg 12deg,
+        #8a6a2e 12deg 18deg,
+        #b48c3e 18deg 24deg,
+        #8a6a2e 24deg 30deg,
+        #b48c3e 30deg 36deg,
+        #8a6a2e 36deg 42deg,
+        #b48c3e 42deg 48deg,
+        #8a6a2e 48deg 54deg,
+        #b48c3e 54deg 60deg,
+        #8a6a2e 60deg 66deg,
+        #b48c3e 66deg 72deg,
+        #8a6a2e 72deg 78deg,
+        #b48c3e 78deg 84deg,
+        #8a6a2e 84deg 90deg,
+        #b48c3e 90deg 96deg,
+        #8a6a2e 96deg 102deg,
+        #b48c3e 102deg 108deg,
+        #8a6a2e 108deg 114deg,
+        #b48c3e 114deg 120deg,
+        #8a6a2e 120deg 126deg,
+        #b48c3e 126deg 132deg,
+        #8a6a2e 132deg 138deg,
+        #b48c3e 138deg 144deg,
+        #8a6a2e 144deg 150deg,
+        #b48c3e 150deg 156deg,
+        #8a6a2e 156deg 162deg,
+        #b48c3e 162deg 168deg,
+        #8a6a2e 168deg 174deg,
+        #b48c3e 174deg 180deg,
+        #8a6a2e 180deg 186deg,
+        #b48c3e 186deg 192deg,
+        #8a6a2e 192deg 198deg,
+        #b48c3e 198deg 204deg,
+        #8a6a2e 204deg 210deg,
+        #b48c3e 210deg 216deg,
+        #8a6a2e 216deg 222deg,
+        #b48c3e 222deg 228deg,
+        #8a6a2e 228deg 234deg,
+        #b48c3e 234deg 240deg,
+        #8a6a2e 240deg 246deg,
+        #b48c3e 246deg 252deg,
+        #8a6a2e 252deg 258deg,
+        #b48c3e 258deg 264deg,
+        #8a6a2e 264deg 270deg,
+        #b48c3e 270deg 276deg,
+        #8a6a2e 276deg 282deg,
+        #b48c3e 282deg 288deg,
+        #8a6a2e 288deg 294deg,
+        #b48c3e 294deg 300deg,
+        #8a6a2e 300deg 306deg,
+        #b48c3e 306deg 312deg,
+        #8a6a2e 312deg 318deg,
+        #b48c3e 318deg 324deg,
+        #8a6a2e 324deg 330deg,
+        #b48c3e 330deg 336deg,
+        #8a6a2e 336deg 342deg,
+        #b48c3e 342deg 348deg,
+        #8a6a2e 348deg 354deg,
+        #b48c3e 354deg 360deg
+      ),
+      radial-gradient(
+        circle at 38% 35%,
+        rgba(255, 235, 180, 0.3) 0%,
+        rgba(120, 90, 40, 0.4) 40%,
+        rgba(30, 20, 10, 0.9) 100%
+      );
+    background-blend-mode: multiply, normal;
+    box-shadow:
+      0 2px 0 rgba(0, 0, 0, 0.7),
+      0 4px 6px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 230, 180, 0.5),
+      inset 0 -2px 4px rgba(40, 20, 0, 0.7),
+      0 0 0 1px rgba(10, 8, 6, 0.9),
+      0 0 0 2px rgba(200, 160, 100, 0.2);
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease;
+
+    // 中心凹槽
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 40% 35%,
+        rgba(30, 20, 12, 0.95) 0%,
+        rgba(10, 6, 4, 0.98) 70%
+      );
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.8),
+        inset 0 -1px 0 rgba(255, 220, 160, 0.08);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .btn-halo {
+      display: none;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      color: rgba(232, 200, 135, 0.85);
+      transition: color 200ms ease;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 1px 0 rgba(255, 230, 180, 0.15))
+        drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.8));
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.6),
+        0 6px 10px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 240, 200, 0.55),
+        inset 0 -2px 4px rgba(40, 20, 0, 0.6),
+        0 0 0 1px rgba(10, 8, 6, 0.9),
+        0 0 0 2px rgba(232, 200, 135, 0.35),
+        0 0 10px rgba(232, 200, 135, 0.25);
+
+      .nav-icon {
+        color: #f0d89a;
+        filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.25))
+          drop-shadow(0 0 6px rgba(232, 200, 135, 0.4));
+      }
+    }
+  }
+
+  // ===== active 状态：按钮亮滚花 + 顶部红指示 =====
+  .nav-item.active .nav-btn {
+    background:
+      conic-gradient(
+        from 0deg,
+        #d4a852 0deg 6deg,
+        #f0c870 6deg 12deg,
+        #d4a852 12deg 18deg,
+        #f0c870 18deg 24deg,
+        #d4a852 24deg 30deg,
+        #f0c870 30deg 36deg,
+        #d4a852 36deg 42deg,
+        #f0c870 42deg 48deg,
+        #d4a852 48deg 54deg,
+        #f0c870 54deg 60deg,
+        #d4a852 60deg 66deg,
+        #f0c870 66deg 72deg,
+        #d4a852 72deg 78deg,
+        #f0c870 78deg 84deg,
+        #d4a852 84deg 90deg,
+        #f0c870 90deg 96deg,
+        #d4a852 96deg 102deg,
+        #f0c870 102deg 108deg,
+        #d4a852 108deg 114deg,
+        #f0c870 114deg 120deg,
+        #d4a852 120deg 126deg,
+        #f0c870 126deg 132deg,
+        #d4a852 132deg 138deg,
+        #f0c870 138deg 144deg,
+        #d4a852 144deg 150deg,
+        #f0c870 150deg 156deg,
+        #d4a852 156deg 162deg,
+        #f0c870 162deg 168deg,
+        #d4a852 168deg 174deg,
+        #f0c870 174deg 180deg,
+        #d4a852 180deg 186deg,
+        #f0c870 186deg 192deg,
+        #d4a852 192deg 198deg,
+        #f0c870 198deg 204deg,
+        #d4a852 204deg 210deg,
+        #f0c870 210deg 216deg,
+        #d4a852 216deg 222deg,
+        #f0c870 222deg 228deg,
+        #d4a852 228deg 234deg,
+        #f0c870 234deg 240deg,
+        #d4a852 240deg 246deg,
+        #f0c870 246deg 252deg,
+        #d4a852 252deg 258deg,
+        #f0c870 258deg 264deg,
+        #d4a852 264deg 270deg,
+        #f0c870 270deg 276deg,
+        #d4a852 276deg 282deg,
+        #f0c870 282deg 288deg,
+        #d4a852 288deg 294deg,
+        #f0c870 294deg 300deg,
+        #d4a852 300deg 306deg,
+        #f0c870 306deg 312deg,
+        #d4a852 312deg 318deg,
+        #f0c870 318deg 324deg,
+        #d4a852 324deg 330deg,
+        #f0c870 330deg 336deg,
+        #d4a852 336deg 342deg,
+        #f0c870 342deg 348deg,
+        #d4a852 348deg 354deg,
+        #f0c870 354deg 360deg
+      ),
+      radial-gradient(
+        circle at 38% 35%,
+        rgba(255, 245, 210, 0.45) 0%,
+        rgba(160, 120, 50, 0.3) 40%,
+        rgba(50, 30, 10, 0.8) 100%
+      );
+    background-blend-mode: multiply, normal;
+    box-shadow:
+      0 3px 0 rgba(0, 0, 0, 0.6),
+      0 6px 12px rgba(232, 200, 135, 0.35),
+      0 0 14px rgba(232, 200, 135, 0.5),
+      inset 0 1px 0 rgba(255, 245, 210, 0.7),
+      inset 0 -2px 3px rgba(60, 30, 0, 0.5),
+      0 0 0 1px rgba(220, 80, 60, 0.8),
+      0 0 0 2px rgba(10, 8, 6, 0.9),
+      0 0 0 3px rgba(220, 80, 60, 0.35);
+
+    // 红色指示点（顶部）
+    &::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #e0524a 0%, #8a2a20 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 200, 180, 0.5),
+        0 0 6px rgba(220, 80, 60, 0.7),
+        0 0 0 1px rgba(10, 8, 6, 0.8);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    // active icon 保持亮金色，不变暗
+    .nav-icon {
+      color: #ffe28a;
+      filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.5))
+        drop-shadow(0 0 4px rgba(232, 200, 135, 0.5))
+        drop-shadow(0 -1px 0 rgba(60, 30, 0, 0.3));
+    }
+  }
+
+  // ===== 标签 =====
+  .nav-label {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(6px);
+    pointer-events: none;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease 60ms,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .label-cn {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 1px;
+      color: #f0d89a;
+      white-space: nowrap;
+      text-shadow:
+        0 1px 0 rgba(255, 245, 210, 0.2),
+        0 -1px 0 rgba(0, 0, 0, 0.7),
+        0 2px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .label-en {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 1.8px;
+      color: rgba(232, 200, 135, 0.55);
+      margin-top: 4px;
+      white-space: nowrap;
+      font-family: 'Courier New', Courier, monospace;
+      text-shadow:
+        0 -1px 0 rgba(0, 0, 0, 0.7),
+        0 1px 0 rgba(255, 230, 180, 0.08);
+    }
+  }
+
+  // ===== 展开态 =====
+  &.expanded {
+    width: 192px;
+    padding: 14px 18px 16px 14px;
+
+    .nav-item {
+      gap: 14px;
+      justify-content: flex-start;
+      padding: 8px 12px 8px 10px;
+
+      &.active {
+        padding: 8px 12px 8px 10px;
+      }
+    }
+
+    .nav-list {
+      gap: 18px;
+    }
+
+    .nav-label {
+      max-width: 140px;
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    // 展开时进度条也紧贴面板右壁
+    .progress-rail {
+      right: 4px;
+    }
+  }
+}
+
+// ============================================================
+// ★ active 特效：按钮外包裹左半圆光环 ★
+// 关键：left: calc(21px + 50%)  →  item 左边缘 21px（按钮中心）
+// ============================================================
+.nav-item.active {
+  // 内层光环（金色实线）
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+
+    // 按钮中心 = item 左内边距(10px) + 按钮宽度一半(21px) = 31px
+    // 展开时 = 10 + 21 = 31 也是一样（按钮始终在 item 左边缘）
+    left: 31px;
+    transform: translate(-50%, -50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    border-left-color: #f5dfa0;
+    border-top-color: rgba(232, 200, 135, 0.92);
+    border-bottom-color: rgba(232, 200, 135, 0.92);
+    box-shadow:
+      -6px 0 12px -2px rgba(232, 200, 135, 0.55),
+      -10px 0 22px -4px rgba(232, 200, 135, 0.28),
+      inset -4px 0 0 rgba(220, 80, 60, 0.5),
+      0 0 0 1px rgba(10, 8, 6, 0.4);
+    filter: drop-shadow(-2px 0 3px rgba(232, 200, 135, 0.45));
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  // 外层光环（淡金色呼吸）
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 31px;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-left-color: rgba(232, 200, 135, 0.4);
+    border-top-color: rgba(232, 200, 135, 0.3);
+    border-bottom-color: rgba(232, 200, 135, 0.3);
+    pointer-events: none;
+    z-index: 5;
+    animation: haloBreath 2.8s ease-in-out infinite;
+  }
+}
+
+@keyframes haloBreath {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+// ===== 平板适配 =====
+@media (max-width: 1200px) {
+  .photographer-side-nav {
+    left: 10px;
+    width: 60px;
+    padding: 12px 10px 14px;
+
+    .nav-list {
+      gap: 16px;
+    }
+
+    .nav-btn {
+      width: 38px;
+      height: 38px;
+
+      .nav-icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    // 光环位置：item padding 8px + 按钮半宽 19px = 27px
+    .nav-item.active::before {
+      left: 27px;
+      width: 46px;
+      height: 46px;
+    }
+
+    .nav-item.active::after {
+      left: 27px;
+      width: 56px;
+      height: 56px;
+    }
+
+    &.expanded {
+      width: 176px;
+      padding: 12px 16px 14px 12px;
+    }
+  }
+
+  .side-nav-trigger {
+    width: 30px;
+  }
+}
+
+// ===== 手机：隐藏 =====
+@media (max-width: 768px) {
+  .photographer-side-nav,
+  .side-nav-trigger {
+    display: none;
+  }
+}

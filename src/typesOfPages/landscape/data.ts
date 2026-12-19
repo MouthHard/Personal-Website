@@ -54,6 +54,42 @@ export interface GlobalPhotographerWork {
   favorites?: number;
   views?: number;
   shares?: number;
+  /** 视频作品播放地址（仅视频/延时作品有，图片作品为空） */
+  videoUrl?: string;
+  /** 视频时长，如 "5:32" */
+  duration?: string;
+  /** 投递局邮编（来自后端，随拍摄地/寄出地而不同，位数各国有别） */
+  postalCode?: string;
+}
+
+/**
+ * 摄影师榜单周期数据 — 嵌套在 GlobalPhotographer.ranking 中
+ *
+ * 【字段来源】后端榜单统计表（前端静态示例数据同结构）
+ * - works/followers/likes/views: 该统计周期内的作品数 / 新增粉丝 / 获赞 / 浏览
+ * - trend: 相较上一期榜单的名次变化（正数为上升，负数为下降，0 为持平）
+ */
+export interface PhotographerRankingPeriod {
+  works?: string;
+  followers?: string;
+  likes?: string;
+  views?: string;
+  trend?: {
+    works?: number;
+    followers?: number;
+    likes?: number;
+    views?: number;
+  };
+}
+
+/**
+ * 摄影师榜单数据 — weekly 本周 / monthly 本月 / all 总榜
+ * all 周期只保存名次变化，数值沿用摄影师总的统计字段
+ */
+export interface PhotographerRanking {
+  weekly?: PhotographerRankingPeriod;
+  monthly?: PhotographerRankingPeriod;
+  all?: PhotographerRankingPeriod;
 }
 
 /**
@@ -111,6 +147,8 @@ export interface GlobalPhotographer {
   category?: string;
   workTypes: string[];
   worksPreview: GlobalPhotographerWork[];
+  /** 榜单周期数据（周榜 / 月榜 / 总榜名次变化） */
+  ranking?: PhotographerRanking;
   joinDate?: string;
   lastActive?: string;
   socials?: SocialLink[];
@@ -163,6 +201,8 @@ export interface GlobalImage {
   date?: string;
   randomHeight?: number;
   categoryTags?: CategoryTag[];
+  /** 投递局邮编（来自后端，如中国 6 位、冰岛 3 位、阿根廷 CPA） */
+  postalCode?: string;
 }
 
 /**
@@ -210,6 +250,8 @@ export interface GlobalVideo {
   tags?: string[];
   date?: string;
   categoryTags?: CategoryTag[];
+  /** 投递局邮编（来自后端，随拍摄地不同，位数各国有别） */
+  postalCode?: string;
 }
 
 /**
@@ -312,6 +354,8 @@ export interface GlobalGuide {
   authorVerified?: boolean;
   category: string;
   location: string;
+  /** 投递局邮编（来自后端，随目的地区域不同，位数各国有别） */
+  postalCode?: string;
   tags: string[];
   views: number;
   likes: number;

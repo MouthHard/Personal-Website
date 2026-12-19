@@ -1,709 +1,1991 @@
-// ============================================
-// 空状态样式
-// ============================================
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6rem 2rem;
-  min-height: 400px;
-  background: linear-gradient(
-    135deg,
-    rgba(251, 191, 36, 0.03),
-    rgba(245, 158, 11, 0.05)
-  );
-  border-radius: 16px;
-  border: 1px solid rgba(251, 191, 36, 0.1);
-
-  .empty-icon {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 2rem;
-    color: rgba(251, 191, 36, 0.3);
-
-    svg {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .empty-text {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #94a3b8;
-    margin: 0 0 0.5rem;
-  }
-
-  .empty-hint {
-    font-size: 0.875rem;
-    color: #64748b;
-  }
-}
+// ============================================================
+// 摄影师排行榜 · 旅程里程表（Odometer Console）
+// 取材自旅行车的机械仪表台：拉丝金属外壳 + 黄铜铭牌 +
+// 换挡按键 + 转鼓计数窗 + 圆形表窗 + 内凹读数槽
+// ============================================================
 
 .ranking-section {
   position: relative;
   z-index: 1;
   padding: 80px 40px 100px;
-  max-width: 1400px;
+  max-width: 1680px;
   margin: 0 auto;
+}
 
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 50px;
-    animation: fadeInDown 0.8s ease-out;
+// ---------- 器材箱外壳 ----------
+.ranking-console {
+  position: relative;
+  padding: 18px;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      120% 170% at 16% -24%,
+      rgba(255, 232, 190, 0.16),
+      transparent 48%
+    ),
+    linear-gradient(180deg, #3d3327 0%, #282017 34%, #171310 100%);
+  border: 1px solid rgba(255, 232, 194, 0.18);
+  box-shadow:
+    0 44px 84px -34px rgba(0, 0, 0, 0.95),
+    0 2px 0 rgba(255, 240, 210, 0.05),
+    inset 0 2px 0 rgba(255, 244, 214, 0.18),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(0, 0, 0, 0.7);
+  animation: consoleIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
-    .section-title {
-      font-size: 46px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 0%, rgba(255, 200, 120, 1) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin: 0 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      letter-spacing: -0.5px;
+  // 外壳内嵌一圈浅凹线，强化金属框的厚度
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 238, 204, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, 0.1),
+      0 1px 0 rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+  }
+}
 
-      .title-icon {
-        width: 42px;
-        height: 42px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #ffd700;
-        filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
-        animation: iconBounce 2s ease-in-out infinite;
+// 内腔：比外壳低一层，形成真实凹陷
+.console-inner {
+  position: relative;
+  z-index: 1;
+  padding: 24px 22px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #120e0a 0%, #17120d 42%, #0c0906 100%);
+  border: 1px solid rgba(0, 0, 0, 0.9);
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.92),
+    inset 0 -2px 0 rgba(255, 220, 170, 0.06),
+    0 1px 0 rgba(255, 244, 214, 0.12);
+}
 
-        svg {
-          width: 100%;
-          height: 100%;
-        }
-      }
-    }
+// 四角护角：L 形黄铜件
+.case-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 11px 11px,
+      #f5dfae 0 1.6px,
+      #75532a 2.2px 3px,
+      transparent 3.4px
+    ),
+    radial-gradient(
+      circle at 33px 11px,
+      #f5dfae 0 1.6px,
+      #75532a 2.2px 3px,
+      transparent 3.4px
+    ),
+    radial-gradient(
+      circle at 11px 33px,
+      #f5dfae 0 1.6px,
+      #75532a 2.2px 3px,
+      transparent 3.4px
+    ),
+    linear-gradient(155deg, #e2c088 0%, #a97f45 46%, #5d411d 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 21%, 21% 21%, 21% 100%, 0 100%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
 
-    .section-desc {
-      font-size: 20px;
-      color: rgba(255, 255, 255, 0.65);
-      margin: 0;
-      font-weight: 500;
-    }
+  &.tl {
+    top: 6px;
+    left: 6px;
   }
 
-  .ranking-tabs {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 40px;
-    animation: fadeInUp 0.8s ease-out 0.2s backwards;
+  &.tr {
+    top: 6px;
+    right: 6px;
+    transform: rotate(90deg);
+  }
 
-    .ranking-tab {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 24px;
-      background: linear-gradient(
-        180deg,
-        rgba(30, 18, 12, 0.7) 0%,
-        rgba(20, 12, 8, 0.6) 100%
+  &.br {
+    right: 6px;
+    bottom: 6px;
+    transform: rotate(180deg);
+  }
+
+  &.bl {
+    bottom: 6px;
+    left: 6px;
+    transform: rotate(270deg);
+  }
+}
+
+// 右侧两只合页
+.case-hinge {
+  position: absolute;
+  right: 3px;
+  z-index: 4;
+  width: 15px;
+  height: 64px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7c5d31 0%, #d6b177 42%, #6b4c26 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.4),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+
+  // 合页轴
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      rgba(40, 24, 8, 0.9),
+      rgba(255, 238, 200, 0.25)
+    );
+  }
+
+  &.upper {
+    top: 18%;
+  }
+
+  &.lower {
+    bottom: 18%;
+  }
+}
+
+// 玻璃罩反光（纯光照，不做纹理）
+.case-glass {
+  position: absolute;
+  inset: 18px;
+  z-index: 6;
+  border-radius: 12px;
+  pointer-events: none;
+  background: linear-gradient(
+    156deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 18%,
+    transparent 36%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+// ---------- 表头铭牌 ----------
+.console-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 12px 22px;
+  border-bottom: 1px solid rgba(212, 148, 58, 0.16);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(255, 220, 160, 0.03);
+}
+
+.head-emblem {
+  flex: none;
+  width: 66px;
+  height: 66px;
+
+  .emblem-coin {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    color: rgba(46, 28, 9, 0.86);
+    background:
+      radial-gradient(
+        circle at 32% 26%,
+        rgba(255, 255, 255, 0.55) 0%,
+        transparent 46%
+      ),
+      linear-gradient(160deg, #f7d287 0%, #dda63f 44%, #a06c1d 100%);
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.55),
+      0 0 0 2px rgba(70, 42, 10, 0.4),
+      inset 0 2px 2px rgba(255, 248, 220, 0.5),
+      inset 0 -3px 6px rgba(90, 52, 8, 0.55);
+    position: relative;
+
+    // 外圈滚花：硬币侧边的齿纹
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 232, 190, 0.4) 0deg 2deg,
+        rgba(0, 0, 0, 0.38) 2deg 4deg
       );
-      border: 1px solid rgba(212, 148, 58, 0.25);
-      border-top-color: rgba(255, 183, 77, 0.25);
-      border-bottom-color: rgba(180, 100, 30, 0.15);
-      border-radius: 3px;
-      color: rgba(255, 255, 255, 0.75);
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(212, 148, 58, 0.1),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-
-      .tab-icon {
-        font-size: 20px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        svg {
-          width: 18px;
-          height: 18px;
-        }
-      }
-
-      &:hover {
-        background: linear-gradient(
-          180deg,
-          rgba(40, 24, 16, 0.8) 0%,
-          rgba(30, 16, 10, 0.7) 100%
-        );
-        border-color: rgba(212, 148, 58, 0.4);
-        border-top-color: rgba(255, 183, 77, 0.4);
-        transform: translateY(-2px);
-        box-shadow:
-          0 4px 10px rgba(0, 0, 0, 0.25),
-          0 0 8px rgba(212, 148, 58, 0.1),
-          inset 0 1px 0 rgba(212, 148, 58, 0.15),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-      }
-
-      &.active {
-        background: linear-gradient(
-          180deg,
-          rgba(212, 148, 58, 0.35) 0%,
-          rgba(180, 100, 30, 0.25) 100%
-        );
-        border-color: rgba(212, 148, 58, 0.6);
-        border-top-color: rgba(255, 183, 77, 0.5);
-        color: #fff;
-        box-shadow:
-          0 6px 20px rgba(212, 148, 58, 0.25),
-          inset 0 1px 0 rgba(255, 183, 77, 0.2),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-        &:nth-child(1) {
-          background: linear-gradient(
-            180deg,
-            rgba(245, 158, 11, 0.3) 0%,
-            rgba(217, 119, 6, 0.2) 100%
-          );
-          border-color: rgba(245, 158, 11, 0.55);
-          border-top-color: rgba(251, 191, 36, 0.45);
-          box-shadow:
-            0 6px 20px rgba(245, 158, 11, 0.2),
-            inset 0 1px 0 rgba(251, 191, 36, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-          .tab-label {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-          }
-        }
-
-        &:nth-child(2) {
-          background: linear-gradient(
-            180deg,
-            rgba(6, 182, 212, 0.3) 0%,
-            rgba(8, 145, 178, 0.2) 100%
-          );
-          border-color: rgba(6, 182, 212, 0.55);
-          border-top-color: rgba(34, 211, 238, 0.45);
-          box-shadow:
-            0 6px 20px rgba(6, 182, 212, 0.2),
-            inset 0 1px 0 rgba(34, 211, 238, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-          .tab-label {
-            background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-          }
-        }
-
-        &:nth-child(3) {
-          background: linear-gradient(
-            180deg,
-            rgba(244, 63, 94, 0.3) 0%,
-            rgba(225, 29, 72, 0.2) 100%
-          );
-          border-color: rgba(244, 63, 94, 0.55);
-          border-top-color: rgba(251, 113, 133, 0.45);
-          box-shadow:
-            0 6px 20px rgba(244, 63, 94, 0.2),
-            inset 0 1px 0 rgba(251, 113, 133, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-          .tab-label {
-            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-          }
-        }
-
-        &:nth-child(4) {
-          background: linear-gradient(
-            180deg,
-            rgba(16, 185, 129, 0.3) 0%,
-            rgba(5, 150, 105, 0.2) 100%
-          );
-          border-color: rgba(16, 185, 129, 0.55);
-          border-top-color: rgba(52, 211, 153, 0.45);
-          box-shadow:
-            0 6px 20px rgba(16, 185, 129, 0.2),
-            inset 0 1px 0 rgba(52, 211, 153, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-          .tab-label {
-            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-          }
-        }
-
-        .tab-label {
-          background: linear-gradient(
-            135deg,
-            #fff 0%,
-            rgba(255, 200, 120, 1) 100%
-          );
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-      }
+      -webkit-mask: radial-gradient(circle, transparent 0 92%, #000 92% 100%);
+      mask: radial-gradient(circle, transparent 0 92%, #000 92% 100%);
+      pointer-events: none;
     }
-  }
 
-  .ranking-list {
-    .ranking-item {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 22px;
-      background: rgba(18, 10, 6, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 3px;
-      margin-bottom: 14px;
-      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: slideInRight 0.6s ease-out backwards;
-      animation-delay: calc(var(--index, 0) * 0.1s);
+    // 内侧压印圈
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(90, 52, 8, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.35);
+    }
+
+    svg {
+      width: 60%;
+      height: 60%;
       position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+.head-copy {
+  min-width: 0;
+
+  .head-kicker {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.6px;
+    color: rgba(255, 196, 116, 0.7);
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.06;
+    color: #fff6e4;
+    text-shadow:
+      0 2px 0 rgba(0, 0, 0, 0.55),
+      0 0 26px rgba(255, 178, 82, 0.18);
+  }
+}
+
+// 右侧读数：收录人数
+.head-meter {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 10px 18px 11px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #0a0705 0%, #191309 100%);
+  border: 1px solid rgba(212, 148, 58, 0.24);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 200, 120, 0.08),
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 220, 160, 0.06);
+
+  // 面板两端的小铆钉
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(
+      circle at 35% 30%,
+      #d9bb85 0%,
+      #8f6a34 55%,
+      #4a3011 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 210, 0.45),
+      0 1px 1px rgba(0, 0, 0, 0.6);
+  }
+
+  &::before {
+    left: 6px;
+  }
+
+  &::after {
+    right: 6px;
+  }
+
+  .meter-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: rgba(255, 220, 175, 0.5);
+  }
+
+  .meter-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    line-height: 1;
+
+    strong {
+      font-size: 27px;
+      font-weight: 800;
+      color: #ffd08a;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 16px rgba(255, 176, 84, 0.4);
+    }
+
+    em {
+      font-style: normal;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 214, 160, 0.6);
+    }
+  }
+}
+
+// ---------- 换挡开关排 ----------
+.shift-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #090705 0%, #16100a 100%);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 200, 120, 0.06),
+    0 1px 0 rgba(255, 220, 160, 0.05);
+}
+
+// ---------- 统计周期：调音台推子 ----------
+.period-console {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 2px;
+}
+
+.period-caption {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: rgba(255, 214, 160, 0.56);
+  white-space: nowrap;
+}
+
+.period-fader {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 246px;
+}
+
+.fader-track {
+  position: relative;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #070503 0%, #14100b 100%);
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.92),
+    inset 0 -1px 0 rgba(255, 200, 120, 0.07),
+    0 1px 0 rgba(255, 232, 194, 0.08);
+}
+
+.fader-tick {
+  position: absolute;
+  bottom: 3px;
+  width: 1px;
+  height: 6px;
+  background: rgba(255, 214, 160, 0.22);
+
+  &.t1 {
+    left: 16.666%;
+  }
+
+  &.t2 {
+    left: 50%;
+  }
+
+  &.t3 {
+    left: 83.333%;
+  }
+}
+
+// 推子：黄铜滑块，随档位沿槽移动
+.fader-cap {
+  position: absolute;
+  top: -5px;
+  left: calc((var(--pos, 2) + 0.5) * 33.3333% - 15px);
+  width: 30px;
+  height: 38px;
+  border-radius: 5px;
+  border: 1px solid rgba(62, 38, 10, 0.6);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      transparent 24%,
+      transparent 76%,
+      rgba(0, 0, 0, 0.22) 100%
+    ),
+    linear-gradient(180deg, #f4d594 0%, #d3a24a 46%, #9a6a22 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.6),
+    inset 0 -3px 5px rgba(80, 46, 8, 0.5),
+    0 4px 8px rgba(0, 0, 0, 0.6);
+  transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .cap-grip {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    right: 5px;
+    height: 12px;
+    border-radius: 3px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(60, 36, 8, 0.55) 0 1px,
+      transparent 1px 3px
+    );
+    opacity: 0.5;
+  }
+}
+
+.period-stops {
+  display: flex;
+}
+
+.period-stop {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  border: none;
+  background: none;
+  color: rgba(224, 202, 170, 0.5);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+
+  &:hover {
+    color: #ffefd4;
+  }
+
+  &.active {
+    color: #ffe3b2;
+    text-shadow: 0 0 12px rgba(255, 178, 88, 0.5);
+  }
+}
+
+.rail-sep {
+  flex: none;
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(212, 148, 58, 0.28) 22%,
+    rgba(212, 148, 58, 0.28) 78%,
+    transparent
+  );
+}
+
+.metric-keys {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+// 排序维度：四只机械拨杆开关
+.shift-key {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 150px;
+  height: 64px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 206, 140, 0.24);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 42%
+    ),
+    linear-gradient(180deg, #33281d 0%, #211811 52%, #17100b 100%);
+  color: #e2cdac;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.12s ease;
+  box-shadow:
+    0 4px 0 #0c0805,
+    0 6px 0 #050403,
+    0 9px 16px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 232, 194, 0.26),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+
+  // 面板顶部受光斜面
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent);
+    pointer-events: none;
+  }
+
+  // 悬停独立叠加层：只在开关面板内部亮起
+  .key-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 96% at 50% 118%,
+      rgba(255, 186, 96, 0.42),
+      rgba(255, 186, 96, 0.08) 52%,
+      transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+
+  // 指示灯：嵌在面板右上角
+  .key-lamp {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6a563a, #221810 72%);
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(0, 0, 0, 0.7),
+      0 0 0 2px rgba(255, 228, 190, 0.1);
+    transition:
+      background 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  // 拨杆槽
+  .switch-slot {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 44px;
+    border-radius: 17px;
+    border: 1px solid rgba(0, 0, 0, 0.7);
+    background: linear-gradient(180deg, #050403 0%, #16100a 100%);
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, 0.95),
+      inset 0 -1px 0 rgba(255, 210, 150, 0.08),
+      0 1px 0 rgba(255, 232, 194, 0.1);
+  }
+
+  // 拨杆本体
+  .switch-lever {
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 9px;
+    height: 30px;
+    border-radius: 4px;
+    transform: translateX(-50%) rotate(-26deg);
+    transform-origin: 50% 100%;
+    background: linear-gradient(90deg, #7d6038 0%, #e0bd84 42%, #8d6c3c 100%);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 244, 210, 0.4);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .lever-ball {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        circle at 34% 28%,
+        #fff2c8 0%,
+        #d9a94f 46%,
+        #8a5c1d 100%
+      );
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+  }
+
+  .switch-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .key-icon {
+    display: inline-flex;
+    flex: none;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      color: rgba(255, 198, 122, 0.78);
+      transition: color 0.3s ease;
+    }
+  }
+
+  .key-label {
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  &:hover {
+    color: #fff4df;
+    border-color: rgba(255, 183, 77, 0.45);
+
+    .key-glow {
+      opacity: 0.5;
+    }
+
+    .key-icon svg {
+      color: #ffcf8b;
+    }
+  }
+
+  &.active {
+    color: #fff2d4;
+    border-color: rgba(255, 208, 130, 0.7);
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0) 42%
+      ),
+      linear-gradient(180deg, #4b3922 0%, #2d2013 56%, #1b120a 100%);
+    transform: translateY(2px);
+    box-shadow:
+      0 2px 0 #0c0805,
+      0 3px 0 #050403,
+      0 7px 12px rgba(0, 0, 0, 0.55),
+      inset 0 2px 6px rgba(0, 0, 0, 0.55),
+      inset 0 -1px 0 rgba(255, 220, 160, 0.3),
+      inset 0 0 20px rgba(255, 164, 56, 0.16);
+
+    .switch-lever {
+      transform: translateX(-50%) rotate(26deg);
+    }
+
+    .key-label {
+      text-shadow: 0 0 12px rgba(255, 178, 88, 0.5);
+    }
+
+    .key-glow {
+      opacity: 1;
+    }
+
+    .key-lamp {
+      background: radial-gradient(
+        circle at 36% 30%,
+        #fff0c4,
+        #ffb347 52%,
+        #b4680f
+      );
+      box-shadow:
+        0 0 9px rgba(255, 176, 72, 0.85),
+        0 0 16px rgba(255, 160, 60, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .key-icon svg {
+      color: #ffd28c;
+    }
+  }
+}
+
+.rail-hint {
+  margin-left: auto;
+  padding-right: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255, 214, 160, 0.42);
+  white-space: nowrap;
+}
+
+// ---------- 榜单 ----------
+.ranking-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ranking-row {
+  --wood-light: #6e4b2c;
+  --wood-mid: #5c3e25;
+  --wood-deep: #4b301c;
+  --wood-dark: #382315;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px 68px minmax(0, 1fr) 214px 512px;
+  grid-template-areas: 'rank dial identity work readouts';
+  align-items: center;
+  gap: 16px;
+  padding: 15px 20px 18px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(
+      93deg,
+      rgba(34, 18, 6, 0.22) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      87deg,
+      rgba(255, 218, 166, 0.05) 0 1px,
+      transparent 1px 7px
+    ),
+    radial-gradient(
+      120% 240% at 10% -30%,
+      rgba(255, 216, 160, 0.18),
+      transparent 56%
+    ),
+    radial-gradient(90% 180% at 86% 130%, rgba(0, 0, 0, 0.32), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--wood-light) 0%,
+      var(--wood-mid) 32%,
+      var(--wood-deep) 70%,
+      var(--wood-dark) 100%
+    );
+  border: 1px solid rgba(255, 222, 176, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 210, 0.3),
+    inset 0 -4px 0 rgba(26, 14, 6, 0.55),
+    inset 0 -5px 0 rgba(255, 208, 150, 0.09),
+    inset 2px 0 0 rgba(255, 232, 192, 0.12),
+    0 14px 24px -14px rgba(0, 0, 0, 0.95),
+    0 2px 0 rgba(0, 0, 0, 0.4);
+  overflow: visible;
+  animation: rowRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--index, 0) * 0.08s + 0.1s);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+
+  // 左端黄铜包边
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    border-radius: 7px 0 0 7px;
+    background: linear-gradient(
+      90deg,
+      #7c5b30 0%,
+      #d9b475 26%,
+      #a17b43 62%,
+      #6a4c27 100%
+    );
+    box-shadow:
+      inset -1px 0 0 rgba(0, 0, 0, 0.55),
+      inset 1px 0 0 rgba(255, 240, 205, 0.4),
+      2px 0 6px rgba(0, 0, 0, 0.35);
+    opacity: 0.9;
+  }
+
+  // 悬停叠加层：暖光从左侧扫入，不替换木纹底色
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 214, 160, 0.18) 0%,
+      rgba(255, 214, 160, 0.05) 38%,
+      transparent 66%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  // 行内内容统一压在叠加层之上
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:hover {
+    border-color: rgba(255, 214, 150, 0.4);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 242, 210, 0.36),
+      inset 0 -4px 0 rgba(26, 14, 6, 0.55),
+      inset 0 -5px 0 rgba(255, 208, 150, 0.11),
+      inset 2px 0 0 rgba(255, 232, 192, 0.14),
+      0 18px 28px -14px rgba(0, 0, 0, 0.95),
+      0 2px 0 rgba(0, 0, 0, 0.4);
+
+    &::after {
+      opacity: 1;
+    }
+
+    .dial-glass {
+      opacity: 0.9;
+    }
+  }
+}
+
+// 木纹层：细直纹 + 年轮暗带 + 两处木结
+.row-grain {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      120px 22px at 16% 68%,
+      rgba(0, 0, 0, 0.18),
+      transparent 72%
+    ),
+    radial-gradient(
+      160px 30px at 74% 24%,
+      rgba(0, 0, 0, 0.12),
+      transparent 75%
+    ),
+    radial-gradient(
+      90px 18px at 46% 88%,
+      rgba(255, 226, 180, 0.05),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      178deg,
+      rgba(0, 0, 0, 0.085) 0 2px,
+      transparent 2px 9px
+    ),
+    repeating-linear-gradient(
+      182deg,
+      rgba(255, 220, 170, 0.04) 0 1px,
+      transparent 1px 14px
+    );
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+// 木牌四周的雕刻凹线
+.sign-border {
+  position: absolute;
+  inset: 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(38, 20, 8, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.1),
+    0 1px 0 rgba(255, 236, 200, 0.07);
+  pointer-events: none;
+}
+
+// 顶部受光棱线
+.sign-top {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 236, 200, 0.3) 14%,
+    rgba(255, 236, 200, 0.12) 86%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+// 木板底部厚度：落在两行之间的缝隙里
+.sign-thickness {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: -6px;
+  z-index: 0;
+  height: 6px;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(180deg, #2f1d10 0%, #1c1007 100%);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+// 每块木牌的用材略有深浅差异
+.ranking-row:nth-child(4n + 2) {
+  --wood-light: #74502f;
+  --wood-mid: #63432a;
+  --wood-deep: #4f331d;
+  --wood-dark: #3a2415;
+}
+
+.ranking-row:nth-child(4n + 3) {
+  --wood-light: #684526;
+  --wood-mid: #57391f;
+  --wood-deep: #462c17;
+  --wood-dark: #34200f;
+}
+
+.ranking-row:nth-child(4n + 4) {
+  --wood-light: #735233;
+  --wood-mid: #60442a;
+  --wood-deep: #4d341f;
+  --wood-dark: #392616;
+}
+
+// 木牌四角的黄铜木螺丝
+.plank-screw {
+  position: absolute;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #f0d7a4 0%,
+    #b58a4c 38%,
+    #6c4a22 74%,
+    #301f0d 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 246, 214, 0.6),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.7),
+    0 1px 2px rgba(0, 0, 0, 0.65);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    right: 2px;
+    height: 1px;
+    background: rgba(42, 24, 8, 0.75);
+    box-shadow: 0 1px 0 rgba(255, 240, 200, 0.3);
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+
+  &.tl {
+    top: 9px;
+    left: 14px;
+  }
+
+  &.tr {
+    top: 9px;
+    right: 12px;
+  }
+
+  &.bl {
+    bottom: 9px;
+    left: 14px;
+  }
+
+  &.br {
+    bottom: 9px;
+    right: 12px;
+  }
+}
+
+// ---------- 名次铜牌 ----------
+.rank-plate {
+  position: relative;
+  grid-area: rank;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 80px;
+  height: 68px;
+  border-radius: 5px;
+  border: 1px solid rgba(70, 42, 10, 0.6);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.05) 34%,
+      transparent 46%
+    ),
+    linear-gradient(160deg, #f6d68f 0%, #dcab48 44%, #a5711f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.7),
+    inset 0 0 0 3px rgba(90, 52, 8, 0.12),
+    inset 0 0 0 4px rgba(255, 246, 214, 0.12),
+    inset 0 -2px 3px rgba(90, 52, 8, 0.55),
+    0 3px 0 rgba(0, 0, 0, 0.28),
+    0 5px 10px rgba(0, 0, 0, 0.45);
+}
+
+.plate-screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff4d0 0%,
+    #a97c3c 60%,
+    #5a3a12 100%
+  );
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+
+  &.tl {
+    top: 4px;
+    left: 4px;
+  }
+
+  &.br {
+    right: 4px;
+    bottom: 4px;
+  }
+}
+
+.plate-number {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #382308;
+  text-shadow:
+    0 1px 0 rgba(255, 246, 214, 0.55),
+    0 -1px 0 rgba(0, 0, 0, 0.28);
+}
+
+// 前三名：黄铜 / 白镍 / 古铜牌面
+.tier-1 {
+  border-color: rgba(255, 214, 140, 0.3);
+}
+
+.tier-2 {
+  .rank-plate {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.06) 34%,
+        transparent 46%
+      ),
+      linear-gradient(160deg, #f3f6f9 0%, #c3ccd5 44%, #7e8a94 100%);
+  }
+
+  .plate-number {
+    color: #1f2932;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7),
+      0 -1px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+.tier-3 {
+  .rank-plate {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.05) 34%,
+        transparent 46%
+      ),
+      linear-gradient(160deg, #f1c496 0%, #cd8a4d 44%, #94551f 100%);
+  }
+
+  .plate-number {
+    color: #3a220c;
+  }
+}
+
+// ---------- 头像表窗 ----------
+.portrait-dial {
+  grid-area: dial;
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(170deg, #6a5639 0%, #342718 52%, #1a120b 100%);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 234, 194, 0.3);
+}
+
+// 外圈滚花
+.dial-knurl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 226, 182, 0.24) 0deg 2deg,
+    rgba(0, 0, 0, 0.38) 2deg 4deg
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.dial-bezel {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0a0806;
+  box-shadow:
+    inset 0 0 0 2px #241a12,
+    inset 0 0 10px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 210, 150, 0.28);
+
+  :deep(.landscape-image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :deep(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(1.04);
+  }
+}
+
+// 表窗玻璃高光
+.dial-glass {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    120% 100% at 28% 18%,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    transparent 62%
+  );
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+// ---------- 身份铭牌 ----------
+.identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.name-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rank-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  color: #fff7e9;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// 认证铜章
+.seal-verified {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #3a2208;
+  background: linear-gradient(180deg, #ffe0a0 0%, #e7ab3f 54%, #b4781f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// PRO 小铭牌
+.seal-pro {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  line-height: 1;
+  color: #ffe4b6;
+  background: linear-gradient(180deg, #3b2a17 0%, #1c130c 100%);
+  border: 1px solid rgba(212, 148, 58, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 222, 164, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.rank-title {
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: rgba(255, 192, 122, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 236, 212, 0.62);
+  }
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 190, 120, 0.72);
+  }
+
+  .star {
+    color: #ffc85e;
+  }
+}
+
+.meta-gear span {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// 荣誉：奖项名 + 折叠数量，整行用 title 兜住完整列表
+.meta-honor {
+  .honor-name {
+    max-width: 172px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .honor-more {
+    flex: none;
+    margin-left: 1px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: rgba(255, 226, 178, 0.85);
+    background: rgba(212, 148, 58, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 196, 108, 0.22);
+  }
+}
+
+// ---------- 代表作品：钉在木牌上的三张照片 ----------
+.work-photos {
+  grid-area: work;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.photo-pin {
+  position: relative;
+  flex: 0 0 auto;
+  width: 62px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transform: rotate(var(--rot, 0deg));
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.35s ease;
+
+  // 白边相纸 + 底部手写标题，像一张刚钉上去的旅行照
+  .photo-paper {
+    position: relative;
+    display: block;
+    padding: 3px;
+    border-radius: 1.5px;
+    background: linear-gradient(180deg, #fbf5e6 0%, #e6dbc4 100%);
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.55),
+      0 1px 2px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.35s ease;
+
+    :deep(.landscape-image) {
+      display: block;
+      width: 100%;
+      height: 44px;
       overflow: hidden;
+      background: #17100a;
+    }
 
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: linear-gradient(
-          180deg,
-          rgba(212, 148, 58, 0.8) 0%,
-          rgba(255, 183, 77, 0.6) 50%,
-          rgba(212, 148, 58, 0.8) 100%
-        );
-        box-shadow: 0 0 12px rgba(212, 148, 58, 0.4);
-        opacity: 0;
-        transition: opacity 0.4s ease;
-      }
+    :deep(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.04) saturate(1.04);
+    }
+  }
 
-      &:hover {
-        background: rgba(24, 14, 8, 0.95);
-        border-color: rgba(212, 148, 58, 0.25);
-        border-top-color: rgba(212, 148, 58, 0.3);
-        transform: translateX(8px);
-        box-shadow:
-          0 10px 30px rgba(0, 0, 0, 0.4),
-          0 0 20px rgba(212, 148, 58, 0.12),
-          inset 0 1px 0 rgba(212, 148, 58, 0.08),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  .photo-title {
+    display: block;
+    max-width: 100%;
+    margin: 3px 1px 1px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+    text-align: center;
+    color: rgba(74, 52, 24, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-        &::before {
-          opacity: 1;
-        }
-      }
+  // 视频作品：相纸右上角的播放时长标
+  .photo-motion {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 4px 1px 3px;
+    border-radius: 7px;
+    background: rgba(12, 8, 5, 0.84);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 220, 170, 0.3),
+      0 1px 2px rgba(0, 0, 0, 0.6);
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+    font-variant-numeric: tabular-nums;
+    color: #ffdca4;
 
-      .rank-number {
-        width: 60px;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(
-          180deg,
-          rgba(30, 18, 12, 0.7) 0%,
-          rgba(20, 12, 8, 0.6) 100%
-        );
-        border-radius: 4px;
-        font-size: 28px;
-        font-weight: 800;
-        color: rgba(255, 255, 255, 0.6);
-        border: 1px solid rgba(212, 148, 58, 0.2);
-        border-top-color: rgba(212, 148, 58, 0.3);
-        border-bottom-color: rgba(180, 100, 30, 0.12);
-        transition: all 0.4s ease;
-        flex-shrink: 0;
-        font-family: Georgia, serif;
-        box-shadow:
-          0 3px 8px rgba(0, 0, 0, 0.25),
-          inset 0 1px 0 rgba(212, 148, 58, 0.12),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    :deep(svg) {
+      width: 8px;
+      height: 8px;
+    }
+  }
 
-        &.rank-1 {
-          background: linear-gradient(
-            180deg,
-            #ffd700 0%,
-            #ffa500 40%,
-            #ff8c00 100%
-          );
-          border-color: rgba(255, 215, 0, 0.6);
-          border-top-color: rgba(255, 235, 100, 0.7);
-          border-bottom-color: rgba(200, 120, 0, 0.4);
-          box-shadow:
-            0 6px 20px rgba(255, 215, 0, 0.4),
-            0 2px 4px rgba(0, 0, 0, 0.2),
-            inset 0 1px 0 rgba(255, 255, 255, 0.3),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-          color: rgba(0, 0, 0, 0.7);
-          animation: goldShine 2s ease-in-out infinite;
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
-        }
+  // 黄铜图钉
+  .pin-tack {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      circle at 34% 28%,
+      #ffeec2 0%,
+      #c99a4d 42%,
+      #7a5322 78%,
+      #35200a 100%
+    );
+    box-shadow:
+      0 2px 3px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(255, 250, 224, 0.7);
+  }
 
-        &.rank-2 {
-          background: linear-gradient(
-            180deg,
-            #e8e8e8 0%,
-            #c0c0c0 40%,
-            #a8a8a8 100%
-          );
-          border-color: rgba(192, 192, 192, 0.6);
-          border-top-color: rgba(230, 230, 230, 0.7);
-          border-bottom-color: rgba(150, 150, 150, 0.4);
-          box-shadow:
-            0 6px 20px rgba(192, 192, 192, 0.3),
-            0 2px 4px rgba(0, 0, 0, 0.2),
-            inset 0 1px 0 rgba(255, 255, 255, 0.3),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-          color: rgba(0, 0, 0, 0.6);
-          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
-        }
+  // 悬停：照片被扶正并微微抬起，钉子保持不动
+  &:hover {
+    transform: rotate(0deg) translateY(-4px);
+    filter: brightness(1.06);
 
-        &.rank-3 {
-          background: linear-gradient(
-            180deg,
-            #cd7f32 0%,
-            #b87333 40%,
-            #a0522d 100%
-          );
-          border-color: rgba(205, 127, 50, 0.6);
-          border-top-color: rgba(220, 150, 70, 0.6);
-          border-bottom-color: rgba(140, 70, 30, 0.4);
-          box-shadow:
-            0 6px 20px rgba(205, 127, 50, 0.3),
-            0 2px 4px rgba(0, 0, 0, 0.2),
-            inset 0 1px 0 rgba(255, 255, 255, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-          color: rgba(255, 255, 255, 0.9);
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-      }
+    .photo-paper {
+      box-shadow:
+        0 9px 16px rgba(0, 0, 0, 0.6),
+        0 2px 3px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+  }
 
-      .rank-avatar {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 2px solid rgba(212, 148, 58, 0.4);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-        transition: all 0.4s ease;
-        flex-shrink: 0;
-        position: relative;
+  &:focus-visible {
+    outline: 2px solid rgba(255, 205, 130, 0.9);
+    outline-offset: 4px;
+  }
+}
 
-        &::after {
-          content: '';
-          position: absolute;
-          inset: -3px;
-          border: 1px solid rgba(212, 148, 58, 0.2);
-          border-radius: 50%;
-          animation: ringRotate 15s linear infinite;
-        }
+// ---------- 里程读数槽 ----------
+.readouts {
+  grid-area: readouts;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
 
-        // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
-        :deep(img) {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: transform 0.4s ease;
-          filter: contrast(1.05);
-        }
+.readout {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 5px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 226, 178, 0.1) 0%,
+      rgba(255, 226, 178, 0) 34%
+    ),
+    linear-gradient(180deg, #0a0705 0%, #1a130b 100%);
+  border: 1px solid rgba(255, 200, 130, 0.26);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 200, 120, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 0 2px rgba(24, 14, 6, 0.3);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 
-        &:hover {
-          border-color: rgba(212, 148, 58, 0.7);
-          transform: scale(1.06);
+  // 面板四角铆钉（只留对角两颗，避免过密）
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #e9cd96 0%,
+      #a37c40 55%,
+      #5a3a12 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 210, 0.5),
+      0 1px 1px rgba(0, 0, 0, 0.55);
+  }
 
-          :deep(img) {
-            transform: scale(1.08);
-          }
-        }
-      }
+  &::before {
+    top: 3px;
+    left: 3px;
+  }
 
-      .rank-info {
-        flex: 1;
+  &::after {
+    right: 3px;
+    bottom: 3px;
+  }
+}
 
-        .rank-name {
-          font-size: 18px;
-          font-weight: 700;
-          background: linear-gradient(
-            135deg,
-            #fff 0%,
-            rgba(255, 200, 120, 1) 100%
-          );
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          margin: 0 0 6px;
-          letter-spacing: -0.2px;
-        }
+.readout-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: rgba(255, 226, 192, 0.55);
 
-        .rank-title {
-          font-size: 15px;
-          color: rgba(255, 183, 77, 0.75);
-          margin: 0;
-          font-weight: 600;
-          letter-spacing: 0.3px;
-        }
-      }
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: rgba(255, 190, 120, 0.6);
+  }
+}
 
-      .rank-stats {
-        display: flex;
-        gap: 12px;
+.odometer {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
 
-        .rank-stat {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 14px;
-          background: linear-gradient(
-            180deg,
-            rgba(30, 16, 10, 0.5) 0%,
-            rgba(24, 14, 8, 0.4) 100%
-          );
-          border-radius: 3px;
-          border: 1px solid rgba(212, 148, 58, 0.15);
-          border-top-color: rgba(212, 148, 58, 0.22);
-          border-bottom-color: rgba(180, 100, 30, 0.1);
-          transition: all 0.3s ease;
-          box-shadow:
-            0 2px 5px rgba(0, 0, 0, 0.2),
-            inset 0 1px 0 rgba(212, 148, 58, 0.08),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+// 单格转鼓
+.odo-cell {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: 19px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0 1px;
+  border-radius: 2px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #f4e2c6;
+  background: linear-gradient(
+    180deg,
+    #2b2118 0%,
+    #17100b 46%,
+    #090604 54%,
+    #211810 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 190, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 1px #000;
 
-          &:hover {
-            background: linear-gradient(
-              180deg,
-              rgba(30, 18, 12, 0.6) 0%,
-              rgba(20, 12, 8, 0.5) 100%
-            );
-            border-color: rgba(212, 148, 58, 0.3);
-            border-top-color: rgba(255, 183, 77, 0.3);
-            transform: translateY(-2px);
-            box-shadow:
-              0 4px 10px rgba(0, 0, 0, 0.25),
-              0 0 6px rgba(212, 148, 58, 0.08),
-              inset 0 1px 0 rgba(212, 148, 58, 0.12),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-          }
+  // 单位后缀（k / w）不占转鼓，只做小字
+  &.unit {
+    flex: 0 0 auto;
+    min-width: 13px;
+    font-size: 16px;
+    background: none;
+    box-shadow: none;
+    color: rgba(255, 202, 138, 0.82);
+    text-shadow: 0 1px 1px #000;
+  }
+}
 
-          &.highlight {
-            background: linear-gradient(
-              180deg,
-              rgba(212, 148, 58, 0.2) 0%,
-              rgba(180, 100, 30, 0.12) 100%
-            );
-            border-color: rgba(212, 148, 58, 0.35);
-            border-top-color: rgba(255, 183, 77, 0.35);
-            border-bottom-color: rgba(180, 100, 30, 0.18);
-            box-shadow:
-              0 2px 8px rgba(212, 148, 58, 0.12),
-              inset 0 1px 0 rgba(255, 183, 77, 0.12),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+// 当前排序维度：读数槽通电点亮
+.readout.lit {
+  border-color: rgba(255, 183, 77, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(58, 38, 18, 0.96),
+    rgba(26, 17, 10, 0.96)
+  );
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.75),
+    inset 0 -1px 0 rgba(255, 200, 120, 0.14),
+    0 0 18px rgba(212, 148, 58, 0.14);
 
-            &:nth-child(1) {
-              background: linear-gradient(
-                180deg,
-                rgba(245, 158, 11, 0.18) 0%,
-                rgba(217, 119, 6, 0.1) 100%
-              );
-              border-color: rgba(245, 158, 11, 0.3);
-              border-top-color: rgba(251, 191, 36, 0.3);
-              box-shadow:
-                0 2px 8px rgba(245, 158, 11, 0.1),
-                inset 0 1px 0 rgba(251, 191, 36, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  .readout-label {
+    color: rgba(255, 216, 162, 0.92);
 
-              svg {
-                color: rgba(245, 158, 11, 0.7);
-              }
+    svg {
+      color: #ffc66d;
+    }
+  }
 
-              .rank-stat-value {
-                background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
+  .odo-cell {
+    color: #ffe4b7;
+    background: linear-gradient(
+      180deg,
+      #4c3519 0%,
+      #2a1c0e 46%,
+      #170f07 54%,
+      #3a2814 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 190, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+    text-shadow: 0 0 12px rgba(255, 178, 88, 0.5);
+  }
 
-            &:nth-child(2) {
-              background: linear-gradient(
-                180deg,
-                rgba(6, 182, 212, 0.18) 0%,
-                rgba(8, 145, 178, 0.1) 100%
-              );
-              border-color: rgba(6, 182, 212, 0.3);
-              border-top-color: rgba(34, 211, 238, 0.3);
-              box-shadow:
-                0 2px 8px rgba(6, 182, 212, 0.1),
-                inset 0 1px 0 rgba(34, 211, 238, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  .odo-cell.unit {
+    background: none;
+    box-shadow: none;
+    color: #ffcf8d;
+  }
+}
 
-              svg {
-                color: rgba(6, 182, 212, 0.7);
-              }
+// ---------- 空状态：未通电的表盘 ----------
+.empty-state {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 58px 24px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0b0806 0%, #16100a 100%);
+  border: 1px dashed rgba(212, 148, 58, 0.22);
+  box-shadow: inset 0 2px 9px rgba(0, 0, 0, 0.8);
 
-              .rank-stat-value {
-                background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
+  .empty-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 24px;
+    border-radius: 50%;
+    color: rgba(255, 190, 120, 0.4);
+    background: radial-gradient(circle at 50% 38%, #1c1610 0%, #080605 72%);
+    border: 2px solid rgba(212, 148, 58, 0.22);
+    box-shadow:
+      inset 0 0 22px #000,
+      0 6px 18px rgba(0, 0, 0, 0.6);
 
-            &:nth-child(3) {
-              background: linear-gradient(
-                180deg,
-                rgba(244, 63, 94, 0.18) 0%,
-                rgba(225, 29, 72, 0.1) 100%
-              );
-              border-color: rgba(244, 63, 94, 0.3);
-              border-top-color: rgba(251, 113, 133, 0.3);
-              box-shadow:
-                0 2px 8px rgba(244, 63, 94, 0.1),
-                inset 0 1px 0 rgba(251, 113, 133, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+    // 表盘刻度
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 196, 108, 0.4) 0deg 1deg,
+        transparent 1deg 30deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 78%, #000 78% 100%);
+      mask: radial-gradient(circle, transparent 0 78%, #000 78% 100%);
+      pointer-events: none;
+    }
 
-              svg {
-                color: rgba(244, 63, 94, 0.7);
-              }
+    svg {
+      width: 40%;
+      height: 40%;
+    }
+  }
 
-              .rank-stat-value {
-                background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
+  .empty-text {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #cbb79b;
+  }
 
-            &:nth-child(4) {
-              background: linear-gradient(
-                180deg,
-                rgba(16, 185, 129, 0.18) 0%,
-                rgba(5, 150, 105, 0.1) 100%
-              );
-              border-color: rgba(16, 185, 129, 0.3);
-              border-top-color: rgba(52, 211, 153, 0.3);
-              box-shadow:
-                0 2px 8px rgba(16, 185, 129, 0.1),
-                inset 0 1px 0 rgba(52, 211, 153, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  .empty-hint {
+    font-size: 14px;
+    color: rgba(255, 226, 192, 0.42);
+  }
+}
 
-              svg {
-                color: rgba(16, 185, 129, 0.7);
-              }
+// ---------- 展开拉杆 ----------
+.expand-bay {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 4px;
+}
 
-              .rank-stat-value {
-                background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
-          }
+// 旋转锁扣：旋开即展开，旋回即收起
+.expand-handle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 20px 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 148, 58, 0.28);
+  background: linear-gradient(180deg, #2d2217 0%, #171009 100%);
+  color: #ffe4b8;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 5px 0 #060403,
+    0 9px 20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 228, 184, 0.18);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.12s ease;
 
-          svg {
-            width: 18px;
-            height: 18px;
-            color: rgba(255, 183, 77, 0.6);
-            flex-shrink: 0;
-          }
+  // 悬停独立叠加层：只在提手内部亮起
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 100% at 50% 120%,
+      rgba(255, 186, 96, 0.22),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
 
-          .stat-content {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-          }
+  &:hover {
+    border-color: rgba(255, 183, 77, 0.48);
 
-          .rank-stat-value {
-            display: block;
-            font-size: 20px;
-            font-weight: 800;
-            background: linear-gradient(
-              135deg,
-              #fff 0%,
-              rgba(255, 200, 120, 1) 100%
-            );
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 2px;
-            line-height: 1;
-          }
+    &::after {
+      opacity: 1;
+    }
 
-          .rank-stat-label {
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.5);
-            font-weight: 600;
-            line-height: 1;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-          }
-        }
-      }
+    .lock-knob {
+      filter: brightness(1.07);
+    }
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  // 旋转锁扣底座
+  .lock-dial {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.82);
+    background: radial-gradient(circle at 42% 34%, #2a2118 0%, #0d0906 72%);
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.95),
+      inset 0 -1px 0 rgba(255, 210, 150, 0.12),
+      0 2px 5px rgba(0, 0, 0, 0.6);
+
+    // 底座两颗固定螺丝
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 30%,
+        #e2c391 0%,
+        #6e4f26 64%,
+        #2a1a08 100%
+      );
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+    }
+
+    &::before {
+      top: 3px;
+      left: 9px;
+    }
+
+    &::after {
+      right: 9px;
+      bottom: 3px;
+    }
+  }
+
+  // 旋钮：黄铜圆盘，外圈滚花
+  .lock-knob {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle at 34% 26%,
+        rgba(255, 255, 255, 0.5) 0%,
+        transparent 42%
+      ),
+      linear-gradient(160deg, #f2d192 0%, #cc9c4a 50%, #8a5c1e 100%);
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 250, 224, 0.65),
+      inset 0 -2px 4px rgba(80, 46, 8, 0.55);
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.3s ease;
+
+    // 滚花外圈
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(70, 42, 10, 0.4) 0deg 3deg,
+        rgba(255, 240, 200, 0.28) 3deg 6deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 78%, #000 78% 100%);
+      mask: radial-gradient(circle, transparent 0 78%, #000 78% 100%);
+      pointer-events: none;
+    }
+  }
+
+  // 旋钮上的横向锁舌槽
+  // 旋钮上的 T 形锁舌：黄铜凸起，带防滑沟
+  .lock-bar {
+    position: relative;
+    z-index: 1;
+    width: 30px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #f6da9e 0%, #d5a750 52%, #9a6822 100%);
+    box-shadow:
+      0 2px 0 #4a2f0d,
+      0 3px 4px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 250, 224, 0.65);
+
+    // 锁舌上的防滑沟
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 2px 7px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(70, 42, 10, 0.42) 0 1px,
+        transparent 1px 4px
+      );
+    }
+  }
+
+  // 状态指示灯：嵌在锁扣右侧
+  .lock-window {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    transform: translateY(-50%);
+    background: #0b0806;
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(0, 0, 0, 0.4);
+    transition:
+      background 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .lever-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+
+    strong {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffe6bd;
+    }
+
+    small {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: rgba(255, 214, 160, 0.46);
+    }
+  }
+
+  .handle-chevron {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: rgba(255, 214, 160, 0.7);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &.open {
+    transform: translateY(1px);
+
+    .lock-knob {
+      transform: rotate(90deg);
+    }
+
+    .lock-window {
+      background: #ffc46e;
+      box-shadow:
+        0 0 8px rgba(255, 180, 90, 0.75),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .handle-chevron {
+      transform: rotate(180deg);
     }
   }
 }
 
-@keyframes iconBounce {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
+// ---------- 底部铭文 ----------
+.console-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 10px 6px;
+
+  .foot-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(212, 148, 58, 0.22) 22%,
+      rgba(212, 148, 58, 0.22) 78%,
+      transparent
+    );
   }
 
-  50% {
-    transform: translateY(-10px) scale(1.1);
+  .foot-text {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: rgba(255, 214, 160, 0.38);
+    white-space: nowrap;
   }
 }
 
-@keyframes goldShine {
-  0%,
-  100% {
-    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
-  }
-
-  50% {
-    box-shadow: 0 6px 30px rgba(255, 215, 0, 0.6);
-  }
-}
-
-@keyframes slideInRight {
+// ---------- 动画 ----------
+@keyframes consoleIn {
   from {
     opacity: 0;
-    transform: translateX(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
+    transform: translateY(18px);
   }
 
   to {
@@ -712,10 +1994,10 @@
   }
 }
 
-@keyframes fadeInUp {
+@keyframes rowRise {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(14px);
   }
 
   to {
@@ -724,52 +2006,291 @@
   }
 }
 
-@keyframes ringRotate {
-  from {
-    transform: rotate(0deg);
+// ---------- 响应式 ----------
+@media (max-width: 1460px) {
+  .ranking-row {
+    grid-template-columns: 84px 68px minmax(0, 1fr) 108px 492px;
+    grid-template-areas: 'rank dial identity work readouts';
   }
 
-  to {
-    transform: rotate(360deg);
+  // 窄屏保留两张代表作，仍然可以点开查看
+  .work-photos {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .photo-pin {
+    width: 50px;
+
+    &:nth-child(n + 3) {
+      display: none;
+    }
+
+    .photo-paper :deep(.landscape-image) {
+      height: 36px;
+    }
+
+    .photo-title {
+      display: none;
+    }
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1340px) {
+  .rail-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .ranking-row {
+    grid-template-columns: 80px 64px minmax(0, 1fr) 108px;
+    grid-template-areas:
+      'rank dial identity work'
+      'readouts readouts readouts readouts';
+    row-gap: 14px;
+  }
+
+  .readouts {
+    gap: 10px;
+  }
+
+  .rail-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .shift-rail {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .period-console {
+    width: 100%;
+  }
+
+  .period-fader {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .rail-sep {
+    display: none;
+  }
+
+  .metric-keys {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .shift-key {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
   .ranking-section {
-    padding: 40px 20px 60px;
+    padding: 56px 22px 70px;
+  }
 
-    .ranking-tabs {
-      flex-wrap: wrap;
-      gap: 8px;
+  .ranking-console {
+    padding: 12px;
+  }
 
-      .ranking-tab {
-        padding: 8px 14px;
-        font-size: 12px;
-      }
+  .console-inner {
+    padding: 18px 14px 8px;
+  }
+
+  .case-hinge {
+    display: none;
+  }
+
+  .console-head {
+    gap: 14px;
+    padding: 4px 6px 18px;
+  }
+
+  .head-emblem {
+    width: 54px;
+    height: 54px;
+  }
+
+  .head-copy .section-title {
+    font-size: 36px;
+  }
+
+  .head-meter {
+    padding: 8px 12px 9px;
+
+    .meter-readout strong {
+      font-size: 22px;
     }
+  }
 
-    .ranking-list .ranking-item {
-      padding: 16px;
-      gap: 14px;
+  .shift-rail {
+    margin-top: 18px;
+  }
 
-      .rank-number {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
-      }
+  .metric-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 
-      .rank-avatar {
-        width: 48px;
-        height: 48px;
-      }
+  .meta-strip {
+    gap: 4px 12px;
 
-      .rank-stats {
-        gap: 8px;
-
-        .rank-stat .rank-stat-value {
-          font-size: 14px;
-        }
-      }
+    .meta-gear {
+      display: none;
     }
+  }
+}
+
+@media (max-width: 640px) {
+  .ranking-section {
+    padding: 44px 14px 60px;
+  }
+
+  .ranking-console {
+    padding: 9px;
+    border-radius: 16px;
+  }
+
+  .console-inner {
+    padding: 14px 10px 8px;
+    border-radius: 10px;
+  }
+
+  .case-corner {
+    display: none;
+  }
+
+  .console-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .head-emblem {
+    width: 46px;
+    height: 46px;
+  }
+
+  .head-kicker {
+    font-size: 10px !important;
+    letter-spacing: 1.6px !important;
+  }
+
+  .head-copy .section-title {
+    font-size: 28px;
+  }
+
+  .head-meter {
+    order: 3;
+    margin-left: 0;
+    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 7px 12px 8px;
+  }
+
+  .period-console {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: 6px;
+  }
+
+  .period-fader {
+    width: 100%;
+    max-width: none;
+  }
+
+  .ranking-row {
+    grid-template-columns: 64px 52px minmax(0, 1fr);
+    grid-template-areas:
+      'rank dial identity'
+      'readouts readouts readouts';
+    gap: 12px;
+    padding: 13px 14px 16px;
+  }
+
+  .work-photos {
+    display: none;
+  }
+
+  .rank-plate {
+    width: 62px;
+    height: 60px;
+  }
+
+  .plate-number {
+    font-size: 24px;
+  }
+
+  .plank-screw {
+    width: 9px;
+    height: 9px;
+  }
+
+  .plank-screw.tl,
+  .plank-screw.bl {
+    left: 17px;
+  }
+
+  .plank-screw.tr,
+  .plank-screw.br {
+    right: 9px;
+  }
+
+  .portrait-dial {
+    width: 52px;
+    height: 52px;
+  }
+
+  .rank-name {
+    font-size: 20px;
+  }
+
+  .rank-title {
+    font-size: 14px;
+  }
+
+  .meta-strip li {
+    font-size: 13px;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .odometer {
+    gap: 1px;
+  }
+
+  .odo-cell {
+    height: 27px;
+    font-size: 17px;
+  }
+
+  .odo-cell.unit {
+    font-size: 14px;
+  }
+
+  .console-foot .foot-text {
+    font-size: 10px;
+    letter-spacing: 1px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranking-console,
+  .ranking-row {
+    animation: none;
   }
 }
