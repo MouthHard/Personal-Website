@@ -1,0 +1,176 @@
+<template>
+  <section class="profile-hero">
+    <!-- 旅行明信片：米色卡纸 + 航空边 + 邮票头像 -->
+    <div class="postcard">
+      <span class="airmail-band"></span>
+
+      <div class="postcard-inner">
+        <div class="stamp-card">
+          <div class="stamp-photo">
+            <LandscapeImage
+              v-if="user.avatar"
+              loading="lazy"
+              :src="user.avatar"
+              :alt="user.name"
+              class="avatar-image"
+              variant="avatar"
+            />
+            <div v-else class="avatar-placeholder">
+              <UserIcon />
+            </div>
+          </div>
+
+          <span v-if="user.verified" class="postmark" title="认证摄影师">
+            <CheckCircleIcon />
+            <span class="postmark-bars"></span>
+          </span>
+
+          <span class="stamp-perf" aria-hidden="true"></span>
+        </div>
+
+        <div class="identity">
+          <h1 class="user-name">{{ user.name }}</h1>
+          <p class="user-bio">{{ user.bio }}</p>
+
+          <div class="meta-row">
+            <span v-if="user.location" class="meta-item">
+              <LocationIcon />
+              <span>{{ user.location }}</span>
+            </span>
+            <span
+              v-if="primaryGear"
+              class="meta-item meta-gear"
+              :title="gearTitle"
+            >
+              <CameraIcon />
+              <span>{{ primaryGear }}</span>
+            </span>
+
+            <span v-if="user.tags && user.tags.length" class="meta-tags">
+              <span v-for="tag in user.tags" :key="tag" class="tag-chip">
+                {{ tag }}
+              </span>
+            </span>
+
+            <span class="meta-links">
+              <a
+                v-if="user.website"
+                class="meta-link"
+                :href="user.website"
+                target="_blank"
+                rel="noreferrer"
+                title="个人网站"
+              >
+                <GlobeIcon />
+              </a>
+              <a
+                v-for="social in visibleSocials"
+                :key="social.platform"
+                class="meta-link"
+                :href="social.url || '#'"
+                target="_blank"
+                rel="noreferrer"
+                :title="social.platform"
+              >
+                <component :is="socialIconMap[social.platform]" />
+              </a>
+            </span>
+          </div>
+        </div>
+
+        <div class="instrument">
+          <div class="stamp-stats">
+            <div
+              v-for="(stat, index) in stats"
+              :key="stat.key"
+              class="stat-stamp"
+              :class="`tilt-${index}`"
+            >
+              <span class="stat-value">{{ stat.value }}</span>
+              <span class="stat-label">{{ stat.label }}</span>
+              <span class="stamp-perf" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <button class="stub-btn" @click="showEditModal = true">
+            <span class="stub-notch"></span>
+            <EditIcon />
+            <span>编辑资料</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑资料弹窗 -->
+    <Teleport to="body">
+      <EditProfileModal
+        v-model:visible="showEditModal"
+        :user="user"
+        @save="handleSaveProfile"
+      />
+    </Teleport>
+  </section>
+</template>
+
+<script setup lang="ts">
+  import { computed, ref, type Component } from 'vue';
+  import EditProfileModal from './components/EditProfileModal/index.vue';
+  import type { ProfileStat, User } from '@/typesOfPages/landscape';
+  import UserIcon from '@/pages/Landscape/icons/common/UserIcon.vue';
+  import LandscapeImage from '../../../common/LandscapeImage/index.vue';
+  import CheckCircleIcon from '@/pages/Landscape/icons/components/profile/ProfileHeader/CheckCircleIcon.vue';
+  import LocationIcon from '@/pages/Landscape/icons/common/LocationIcon.vue';
+  import CameraIcon from '@/pages/Landscape/icons/common/CameraIcon.vue';
+  import GlobeIcon from '@/pages/Landscape/icons/common/GlobeIcon.vue';
+  import WeiboIcon from '@/pages/Landscape/icons/common/WeiboIcon.vue';
+  import InstagramFilledIcon from '@/pages/Landscape/icons/common/InstagramFilledIcon.vue';
+  import XiaohongshuIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/XiaohongshuIcon.vue';
+  import EditIcon from '@/pages/Landscape/icons/common/EditIcon.vue';
+
+  const props = defineProps<{
+    user: User;
+    stats: ProfileStat[];
+  }>();
+
+  const emit = defineEmits<{
+    'update:user': [value: User];
+  }>();
+
+  const showEditModal = ref(false);
+
+  // 头部只放得下主机身和常用镜头，完整器材清单放在 title 里
+  const primaryGear = computed(() => {
+    const equipment = props.user.equipment || [];
+    return equipment.slice(0, 2).join(' · ');
+  });
+
+  const gearTitle = computed(() => (props.user.equipment || []).join(' / '));
+
+  const socialIconMap: Record<string, Component> = {
+    weibo: WeiboIcon,
+    xiaohongshu: XiaohongshuIcon,
+    instagram: InstagramFilledIcon,
+  };
+
+  const visibleSocials = computed(() =>
+    (props.user.socials || [])
+      .filter((social) => socialIconMap[social.platform])
+      .slice(0, 2),
+  );
+
+  const handleSaveProfile = (data: Partial<User>) => {
+    emit('update:user', {
+      ...props.user,
+      name: data.name || props.user.name,
+      title: data.title || props.user.title,
+      bio: data.bio || props.user.bio,
+      location: data.location || props.user.location,
+      tags: data.tags || props.user.tags,
+      avatar: data.avatar || props.user.avatar,
+    });
+  };
+</script>
+
+<style scoped lang="scss">
+  @use './index.scss';
+</style>

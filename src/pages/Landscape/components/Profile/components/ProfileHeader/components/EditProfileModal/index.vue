@@ -1,18 +1,22 @@
 <template>
   <div v-if="visible" class="modal-overlay" @click.self="handleClose">
     <div class="edit-profile-modal">
-      <div class="modal-header">
-        <h2 class="modal-title">编辑资料</h2>
+      <header class="modal-header">
+        <div class="title-block">
+          <span class="title-mark"></span>
+          <h2 class="modal-title">编辑资料</h2>
+        </div>
         <button class="close-btn" @click="handleClose">
           <CloseIcon />
         </button>
-      </div>
+      </header>
 
       <div class="modal-body">
-        <div class="form-section basic-info-section">
-          <div class="basic-info-grid">
+        <div class="form-grid">
+          <!-- 身份：头像、昵称、头衔、简介 -->
+          <section class="form-section identity-section">
             <div class="avatar-column">
-              <div class="avatar-preview">
+              <div class="avatar-frame">
                 <img
                   v-if="formData.avatar"
                   :src="formData.avatar"
@@ -27,53 +31,69 @@
                 <span>更换头像</span>
               </button>
             </div>
-            <div class="info-column">
-              <div class="form-field">
-                <label class="field-label">用户名</label>
-                <input
-                  v-model="formData.name"
-                  type="text"
-                  class="field-input"
-                  placeholder="输入用户名"
-                  maxlength="30"
-                />
+
+            <div class="identity-fields">
+              <div class="field-row two">
+                <div class="form-field">
+                  <label class="field-label">昵称</label>
+                  <input
+                    v-model="formData.name"
+                    type="text"
+                    class="field-input"
+                    placeholder="输入昵称"
+                    maxlength="30"
+                  />
+                </div>
+                <div class="form-field">
+                  <label class="field-label">头衔</label>
+                  <input
+                    v-model="formData.title"
+                    type="text"
+                    class="field-input"
+                    placeholder="例如：风光 / 星空摄影师"
+                    maxlength="40"
+                  />
+                </div>
               </div>
+
               <div class="form-field">
-                <label class="field-label">副标题</label>
-                <input
-                  v-model="formData.title"
-                  type="text"
-                  class="field-input"
-                  placeholder="一句话介绍自己"
-                  maxlength="50"
-                />
+                <label class="field-label">
+                  简介
+                  <span class="char-count">
+                    {{ formData.bio?.length || 0 }}/120
+                  </span>
+                </label>
+                <textarea
+                  v-model="formData.bio"
+                  class="field-textarea"
+                  placeholder="一句话讲清你拍什么、怎么拍"
+                  maxlength="120"
+                  rows="2"
+                ></textarea>
               </div>
             </div>
-          </div>
-          <div class="bio-section">
-            <label class="field-label">个人简介</label>
-            <textarea
-              v-model="formData.bio"
-              class="field-textarea"
-              placeholder="分享你的摄影故事、兴趣爱好或创作理念..."
-              maxlength="200"
-              rows="3"
-            ></textarea>
-            <div class="char-count">{{ formData.bio?.length || 0 }}/200</div>
-          </div>
-          <div class="location-website-section">
-            <div class="form-row">
+          </section>
+
+          <!-- 公开信息：所在地、网站 -->
+          <section class="form-section public-section">
+            <div class="section-head">
+              <h3 class="section-title">公开信息</h3>
+              <span class="section-hint">展示在主页票据抬头</span>
+            </div>
+
+            <div class="field-row two">
               <div class="form-field">
-                <label class="field-label">所在位置</label>
+                <label class="field-label">所在地</label>
                 <RegionCascader
                   v-model="locationValue"
                   :options="chinaRegions"
                   placeholder="选择省/市/区"
-                  class="field-input location-cascader"
+                  class="location-cascader"
                   clearable
                   @change="handleLocationChange"
                 />
               </div>
+
               <div class="form-field">
                 <label class="field-label">个人网站</label>
                 <div class="input-with-icon">
@@ -87,234 +107,159 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        <div class="form-section photography-section">
-          <label class="section-label photography-label">摄影信息</label>
-          <div class="photography-grid">
-            <div class="form-field">
-              <label class="field-label">相机型号</label>
-              <input
-                v-model="formData.photography.camera"
-                type="text"
-                class="field-input photography-input"
-                placeholder="例如：Sony A7R4"
-              />
+          <!-- 题材标签 -->
+          <section class="form-section tags-section">
+            <div class="section-head">
+              <h3 class="section-title">题材标签</h3>
+              <span class="section-hint">最多 5 个</span>
             </div>
-            <div class="form-field">
-              <label class="field-label">常用镜头</label>
-              <input
-                v-model="formData.photography.lens"
-                type="text"
-                class="field-input photography-input"
-                placeholder="例如：24-70mm f/2.8"
-              />
-            </div>
-          </div>
-          <div class="specialty-section">
-            <label class="field-label">擅长领域</label>
-            <div class="specialty-tags">
-              <label
-                v-for="specialty in specialtyOptions"
-                :key="specialty"
-                class="specialty-tag"
-                :class="{
-                  active: formData.photography.specialties.includes(specialty),
-                }"
-              >
+
+            <div class="tag-editor">
+              <div class="tags-container">
+                <span
+                  v-for="(tag, index) in formData.tags"
+                  :key="index"
+                  class="tag-item"
+                >
+                  {{ tag }}
+                  <button class="tag-remove" @click="removeTag(index)">
+                    ×
+                  </button>
+                </span>
                 <input
-                  type="checkbox"
-                  :checked="
-                    formData.photography.specialties.includes(specialty)
-                  "
-                  class="specialty-checkbox"
-                  @change="toggleSpecialty(specialty)"
+                  v-model="tagInput"
+                  type="text"
+                  class="tag-input"
+                  placeholder="输入后回车添加"
+                  @keydown.enter="addTag"
                 />
-                <span>{{ specialty }}</span>
+              </div>
+
+              <div class="tag-suggestions">
+                <button
+                  v-for="tag in availableSuggestedTags"
+                  :key="tag"
+                  class="suggestion-btn"
+                  @click="addSuggestedTag(tag)"
+                >
+                  + {{ tag }}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 器材 -->
+          <section class="form-section gear-section">
+            <div class="section-head">
+              <h3 class="section-title">常用器材</h3>
+              <span class="section-hint">选填</span>
+            </div>
+
+            <div class="field-row two">
+              <div class="form-field">
+                <label class="field-label">机身</label>
+                <input
+                  v-model="formData.photography.camera"
+                  type="text"
+                  class="field-input"
+                  placeholder="例如：Sony A7R4"
+                />
+              </div>
+              <div class="form-field">
+                <label class="field-label">镜头</label>
+                <input
+                  v-model="formData.photography.lens"
+                  type="text"
+                  class="field-input"
+                  placeholder="例如：24-70mm f/2.8"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- 主要社交 -->
+          <section class="form-section social-section">
+            <div class="section-head">
+              <h3 class="section-title">主要社交</h3>
+              <span class="section-hint">仅填写最常用的三个</span>
+            </div>
+
+            <div class="social-edit-grid">
+              <div class="social-item">
+                <div class="social-badge">
+                  <WeiboIcon />
+                </div>
+                <input
+                  v-model="formData.social.weibo"
+                  type="text"
+                  class="field-input"
+                  placeholder="微博用户名"
+                />
+              </div>
+              <div class="social-item">
+                <div class="social-badge">
+                  <XiaohongshuIcon />
+                </div>
+                <input
+                  v-model="formData.social.xiaohongshu"
+                  type="text"
+                  class="field-input"
+                  placeholder="小红书 ID"
+                />
+              </div>
+              <div class="social-item">
+                <div class="social-badge">
+                  <InstagramFilledIcon />
+                </div>
+                <input
+                  v-model="formData.social.instagram"
+                  type="text"
+                  class="field-input"
+                  placeholder="Instagram 账号"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- 公开范围 -->
+          <section class="form-section privacy-section">
+            <div class="section-head">
+              <h3 class="section-title">公开范围</h3>
+            </div>
+
+            <div class="privacy-row">
+              <label class="privacy-chip">
+                <input
+                  v-model="formData.privacy.showLocation"
+                  type="checkbox"
+                />
+                <span class="chip-track"><span class="chip-dot"></span></span>
+                <span>公开位置</span>
+              </label>
+              <label class="privacy-chip">
+                <input
+                  v-model="formData.privacy.showSocialLinks"
+                  type="checkbox"
+                />
+                <span class="chip-track"><span class="chip-dot"></span></span>
+                <span>公开社交</span>
+              </label>
+              <label class="privacy-chip">
+                <input
+                  v-model="formData.privacy.allowMessages"
+                  type="checkbox"
+                />
+                <span class="chip-track"><span class="chip-dot"></span></span>
+                <span>允许私信</span>
               </label>
             </div>
-          </div>
-        </div>
-
-        <div class="form-section tags-section">
-          <label class="section-label tags-label">兴趣标签</label>
-          <div class="tags-input">
-            <div class="tags-container">
-              <span
-                v-for="(tag, index) in formData.tags"
-                :key="index"
-                class="tag-item"
-              >
-                {{ tag }}
-                <button class="tag-remove" @click="removeTag(index)">×</button>
-              </span>
-            </div>
-            <input
-              v-model="tagInput"
-              type="text"
-              class="tag-input"
-              placeholder="输入标签后按回车添加"
-              @keydown.enter="addTag"
-            />
-          </div>
-          <div class="tag-suggestions">
-            <span class="suggestion-label">推荐标签：</span>
-            <button
-              v-for="tag in availableSuggestedTags"
-              :key="tag"
-              class="suggestion-btn"
-              @click="addSuggestedTag(tag)"
-            >
-              {{ tag }}
-            </button>
-          </div>
-        </div>
-
-        <div class="form-section contact-section">
-          <label class="section-label contact-label">联系方式</label>
-          <div class="contact-grid">
-            <div class="form-field">
-              <label class="field-label">电子邮箱</label>
-              <div class="input-with-icon email-icon">
-                <MailIcon />
-                <input
-                  v-model="formData.contact.email"
-                  type="email"
-                  class="field-input contact-input"
-                  placeholder="your@email.com"
-                />
-              </div>
-            </div>
-            <div class="form-field">
-              <label class="field-label">联系电话</label>
-              <div class="input-with-icon phone-icon">
-                <PhoneIcon />
-                <input
-                  v-model="formData.contact.phone"
-                  type="tel"
-                  class="field-input contact-input"
-                  placeholder="选填"
-                />
-              </div>
-            </div>
-          </div>
-          <div class="social-links">
-            <div class="social-item">
-              <div class="social-icon weibo">
-                <WeiboIcon />
-              </div>
-              <input
-                v-model="formData.social.weibo"
-                type="text"
-                class="social-input"
-                placeholder="微博用户名"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon wechat">
-                <WechatIcon />
-              </div>
-              <input
-                v-model="formData.social.wechat"
-                type="text"
-                class="social-input"
-                placeholder="微信号"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon bilibili">
-                <BilibiliIcon />
-              </div>
-              <input
-                v-model="formData.social.bilibili"
-                type="text"
-                class="social-input"
-                placeholder="B站用户名"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon xiaohongshu">
-                <XiaohongshuIcon />
-              </div>
-              <input
-                v-model="formData.social.xiaohongshu"
-                type="text"
-                class="social-input"
-                placeholder="小红书ID"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon mafengwo">
-                <MafengwoIcon />
-              </div>
-              <input
-                v-model="formData.social.mafengwo"
-                type="text"
-                class="social-input"
-                placeholder="马蜂窝账号"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon tuchong">
-                <TuchongIcon />
-              </div>
-              <input
-                v-model="formData.social.tuchong"
-                type="text"
-                class="social-input"
-                placeholder="图虫账号"
-              />
-            </div>
-            <div class="social-item">
-              <div class="social-icon instagram">
-                <InstagramFilledIcon />
-              </div>
-              <input
-                v-model="formData.social.instagram"
-                type="text"
-                class="social-input"
-                placeholder="Instagram账号"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="form-section privacy-section">
-          <label class="section-label">隐私设置</label>
-          <div class="privacy-options">
-            <label class="checkbox-item">
-              <input
-                v-model="formData.privacy.showLocation"
-                type="checkbox"
-                class="checkbox-input"
-              />
-              <span class="checkbox-custom"></span>
-              <span class="checkbox-label">公开我的位置信息</span>
-            </label>
-            <label class="checkbox-item">
-              <input
-                v-model="formData.privacy.showSocialLinks"
-                type="checkbox"
-                class="checkbox-input"
-              />
-              <span class="checkbox-custom"></span>
-              <span class="checkbox-label">公开我的社交媒体</span>
-            </label>
-            <label class="checkbox-item">
-              <input
-                v-model="formData.privacy.allowMessages"
-                type="checkbox"
-                class="checkbox-input"
-              />
-              <span class="checkbox-custom"></span>
-              <span class="checkbox-label">允许他人发送私信</span>
-            </label>
-          </div>
+          </section>
         </div>
       </div>
 
-      <div class="modal-footer">
+      <footer class="modal-footer">
         <button class="cancel-btn" @click="handleClose">取消</button>
         <button
           class="save-btn"
@@ -325,7 +270,7 @@
           <CheckIcon />
           <span>保存修改</span>
         </button>
-      </div>
+      </footer>
     </div>
 
     <ConfirmDialog
@@ -344,21 +289,14 @@
   import RegionCascader from '@/pages/Landscape/components/common/RegionCascader/index.vue';
   import ConfirmDialog from '@/pages/Landscape/components/common/ConfirmDialog/index.vue';
   import { chinaRegions } from '@/constants/landscape/chinaRegions';
-  import { ProfileSpecialtyOptions } from '@/constants/landscape';
   import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
   import UserIcon from '@/pages/Landscape/icons/common/UserIcon.vue';
   import UploadIcon from '@/pages/Landscape/icons/common/UploadIcon.vue';
   import CheckIcon from '@/pages/Landscape/icons/common/CheckIcon.vue';
   import GlobeIcon from '@/pages/Landscape/icons/common/GlobeIcon.vue';
-  import MailIcon from '@/pages/Landscape/icons/common/MailIcon.vue';
-  import PhoneIcon from '@/pages/Landscape/icons/common/PhoneIcon.vue';
   import WeiboIcon from '@/pages/Landscape/icons/common/WeiboIcon.vue';
-  import WechatIcon from '@/pages/Landscape/icons/common/WechatIcon.vue';
-  import BilibiliIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/BilibiliIcon.vue';
-  import XiaohongshuIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/XiaohongshuIcon.vue';
-  import MafengwoIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/MafengwoIcon.vue';
-  import TuchongIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/TuchongIcon.vue';
   import InstagramFilledIcon from '@/pages/Landscape/icons/common/InstagramFilledIcon.vue';
+  import XiaohongshuIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/XiaohongshuIcon.vue';
 
   interface EditableUser {
     name?: string;
@@ -395,20 +333,10 @@
     photography: {
       camera: '',
       lens: '',
-      experience: '',
-      specialties: [] as string[],
-    },
-    contact: {
-      email: '',
-      phone: '',
     },
     social: {
       weibo: '',
-      wechat: '',
-      bilibili: '',
       xiaohongshu: '',
-      mafengwo: '',
-      tuchong: '',
       instagram: '',
     },
     privacy: {
@@ -420,8 +348,6 @@
 
   const formData = reactive(getInitialFormData());
   const initialData = ref(JSON.stringify(getInitialFormData()));
-
-  const specialtyOptions = ProfileSpecialtyOptions;
 
   const handleLocationChange = (value: any) => {
     if (Array.isArray(value) && value.length > 0) {
@@ -463,7 +389,7 @@
 
   const addTag = () => {
     const tag = tagInput.value.trim();
-    if (tag && !formData.tags.includes(tag) && formData.tags.length < 10) {
+    if (tag && !formData.tags.includes(tag) && formData.tags.length < 5) {
       formData.tags.push(tag);
       tagInput.value = '';
     }
@@ -474,17 +400,8 @@
   };
 
   const addSuggestedTag = (tag: string) => {
-    if (!formData.tags.includes(tag) && formData.tags.length < 10) {
+    if (!formData.tags.includes(tag) && formData.tags.length < 5) {
       formData.tags.push(tag);
-    }
-  };
-
-  const toggleSpecialty = (specialty: string) => {
-    const index = formData.photography.specialties.indexOf(specialty);
-    if (index > -1) {
-      formData.photography.specialties.splice(index, 1);
-    } else if (formData.photography.specialties.length < 5) {
-      formData.photography.specialties.push(specialty);
     }
   };
 

@@ -108,6 +108,7 @@
   } from '@/constants/landscape';
   import { useProfileViewData } from '@/composables/landscape';
   import { parseCount } from '@/utils/landscape';
+  import { loadJSON } from '@/services/static-data';
   import {
     useProfileItems,
     useProfileStats,
@@ -140,7 +141,17 @@
   const photographers = computed(() => myPhotographers());
   const guides = computed(() => myGuides());
 
-  const { stats } = useProfileStats();
+  const { stats } = useProfileStats(user);
+
+  // 个人档案来自静态数据，缺失时回退到 constants 里的兜底档案
+  const loadProfile = async () => {
+    try {
+      const data = await loadJSON<User>('landscape/profile.json');
+      if (data) user.value = { ...user.value, ...data };
+    } catch {
+      // 保持兜底档案，不阻塞页面渲染
+    }
+  };
 
   watch(
     [images, videos, photographers, guides],
@@ -326,6 +337,7 @@
 
   onMounted(() => {
     setupObserver();
+    loadProfile();
   });
 
   onUnmounted(() => {

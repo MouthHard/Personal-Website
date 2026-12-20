@@ -19,7 +19,8 @@
           <span class="tab-safelight"></span>
           <span class="tab-develop-trail"></span>
           <div class="tab-icon">
-            <component :is="tab.icon" />
+            <component :is="tab.icon" v-if="typeof tab.icon !== 'string'" />
+            <span v-else class="tab-emoji">{{ tab.icon }}</span>
           </div>
           <span class="tab-label">{{ tab.name }}</span>
           <span class="tab-count">{{ tab.count }}</span>
@@ -37,11 +38,13 @@
 </template>
 
 <script setup lang="ts">
+  import type { Component } from 'vue';
+
   interface Tab {
     key: string;
     name: string;
     count: number;
-    icon: string;
+    icon: string | Component;
   }
 
   defineProps<{
