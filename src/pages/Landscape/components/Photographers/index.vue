@@ -10,6 +10,9 @@
     <!-- 页面头部 -->
     <PageHeader />
 
+    <!-- 右侧定位导航 -->
+    <SideNav />
+
     <!-- 精选作品展示 -->
     <FeaturedWorks @preview="openWorkPreview" />
 
@@ -26,10 +29,13 @@
     />
 
     <!-- 所有摄影师 -->
-    <AllPhotographers @toggle-follow="toggleFollow" />
+    <AllPhotographers
+      @preview="openWorkPreview"
+      @toggle-follow="toggleFollow"
+    />
 
     <!-- 摄影师排行榜 -->
-    <RankingSection />
+    <RankingSection @preview="openWorkPreview" />
 
     <!-- 作品预览模态框 -->
     <WorkPreviewModal :preview-work="previewWork" @close="closeWorkPreview" />
@@ -37,13 +43,17 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { ref, watch } from 'vue';
   defineOptions({ name: 'Photographers' });
   import { showMessage } from '@/utils/landscape';
-  import { useInteractionStore } from '@/stores/landscape';
+  import {
+    useInteractionStore,
+    useLandscapeDataStore,
+  } from '@/stores/landscape';
   import type { Photographer } from '@/typesOfPages/landscape';
 
   import PageHeader from './components/PageHeader/index.vue';
+  import SideNav from './components/SideNav/index.vue';
   import FeaturedWorks from './components/FeaturedWorks/index.vue';
   import FeaturedPhotographers from './components/FeaturedPhotographers/index.vue';
   import NewPhotographers from './components/NewPhotographers/index.vue';
@@ -58,6 +68,7 @@
     cover?: string;
     type?: string;
     duration?: string;
+    videoUrl?: string;
     title?: string;
     author?: string;
     authorId?: string;
@@ -66,6 +77,30 @@
 
   const previewWork = ref<PreviewWork | null>(null);
   const interactionStore = useInteractionStore();
+  const dataStore = useLandscapeDataStore();
+
+  // 视频作品分散在多个子模块里展示，统一登记互动基数，
+  // 保证预览弹窗里的点赞/收藏等数字与数据源一致
+  watch(
+    () => dataStore.getAllVideos().length,
+    () => {
+      const videos = dataStore.getAllVideos();
+      if (videos.length === 0) return;
+      interactionStore.registerBatch(
+        videos.map((video) => ({
+          id: video.id,
+          counts: {
+            likes: video.likes || 0,
+            loves: video.loves || 0,
+            favorites: video.bookmarks || 0,
+            views: video.views || 0,
+            shares: video.shares || 0,
+          },
+        })),
+      );
+    },
+    { immediate: true },
+  );
 
   const toggleFollow = (photographer: Photographer) => {
     const photographerId = String(photographer.id);

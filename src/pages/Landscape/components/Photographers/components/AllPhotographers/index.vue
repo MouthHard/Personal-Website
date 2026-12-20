@@ -1,339 +1,495 @@
 <template>
-  <section class="all-photographers-section">
-    <div class="section-header">
-      <div class="header-left">
-        <h2 class="section-title">
-          <span class="title-icon">
-            <CameraIcon :stroke-width="2.2" />
-          </span>
-          所有摄影师
-        </h2>
-        <p class="section-desc">发现全球优秀摄影师，探索精彩作品</p>
-      </div>
-      <div class="header-right">
-        <div class="pagination-info">
-          <UsersIcon :stroke-width="2.2" />
-          <span>
-            显示 {{ startIndex }}-{{ endIndex }} /
-            {{ filteredPhotographers.length }} 位
-          </span>
+  <section
+    id="photographer-all-photographers"
+    ref="sectionRef"
+    class="all-photographers-section"
+  >
+    <!-- 终稿 · 暗房接触印样（B''' 立体道具增强版）：
+         外层不再有背景，标题 = 独立悬挂的「景区木框黄铜解说牌」（皮革吊带 +
+         黄铜鸡眼扣 + 胡桃木框 + 蚀刻铜板 + 四角铜螺丝 + 条码编号），
+         计数=铜框机械读数表；筛选=黄铜导轨上的暗色胶片分区标签，
+         搜索=皮革机身 + 黄铜镜筒 + 凹屏对焦窗 + 滚花旋钮清除键，
+         排序=黄铜刻度拨盘；卡片 = 一条 135 胶片接触印样：
+         齿孔胶片条（F.01 大画幅可点击预览 + 蜡笔圈选 + 片边代号文字 +
+         F.02/F.03 副片幅）+ 奶油色登记卡（胶带固定 + 摄影师档案 +
+         档案信息条（擅长 + 创作类型）+ 取景器四格数据条 + 红色橡皮章关注按钮），
+         分页=印样编号。 -->
+    <div class="darkroom-sheet">
+      <div class="section-header">
+        <!-- 标题铭牌：整块木框铜牌独立成一件悬挂道具 -->
+        <div class="title-signboard">
+          <span class="sign-hanger" aria-hidden="true"></span>
+          <span class="hanger-eyelet eyelet-l" aria-hidden="true"></span>
+          <span class="hanger-eyelet eyelet-r" aria-hidden="true"></span>
+          <div class="sign-frame">
+            <span class="frame-screw screw-tl" aria-hidden="true"></span>
+            <span class="frame-screw screw-tr" aria-hidden="true"></span>
+            <span class="frame-screw screw-bl" aria-hidden="true"></span>
+            <span class="frame-screw screw-br" aria-hidden="true"></span>
+            <div class="sign-plate">
+              <h2 class="section-title">
+                <span class="title-medallion">
+                  <CameraIcon :stroke-width="2.2" />
+                </span>
+                所有摄影师
+              </h2>
+              <p class="section-desc">
+                发现全球优秀摄影师，探索精彩作品 ·
+                每一卷底片都藏着一段追光的故事
+              </p>
+              <div class="plate-footer">
+                <span class="plate-barcode" aria-hidden="true"></span>
+                <span class="plate-code">
+                  ARCHIVE NO.06 · ALL PHOTOGRAPHERS
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="sheet-counter">
+            <span class="counter-lens">
+              <UsersIcon :stroke-width="2.2" />
+            </span>
+            <span class="counter-readout">
+              <span class="counter-label">ON FILE · 在册</span>
+              <span class="counter-value" aria-live="polite">
+                显示 {{ startIndex }}-{{ endIndex }} /
+                {{ filteredPhotographers.length }} 位
+              </span>
+            </span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="filter-container">
-      <div class="filter-left">
-        <div class="filter-tabs">
-          <button
-            v-for="tag in visibleFilterTags"
-            :key="tag.id"
-            :class="['filter-tab', { active: selectedTag === tag.id }]"
-            :style="getTagStyle(tag.id)"
-            @click="selectedTag = tag.id"
-          >
-            <span v-if="tag.id === 'all'" class="tab-icon">
-              <CameraIcon :stroke-width="2.2" />
+      <!-- 工具栏：地图板图钉地名分类 + 地图皮夹检索 + 刻度拨盘排序 -->
+      <div class="filter-container">
+        <div class="filter-left">
+          <div class="filter-rail">
+            <span class="rail-screw rail-screw-l" aria-hidden="true"></span>
+            <span class="rail-screw rail-screw-r" aria-hidden="true"></span>
+            <div class="filter-tabs">
+              <button
+                v-for="tag in visibleFilterTags"
+                :key="tag.id"
+                :class="['filter-tab', { active: selectedTag === tag.id }]"
+                :style="getTagStyle(tag.id)"
+                :aria-pressed="selectedTag === tag.id"
+                @click="selectedTag = tag.id"
+              >
+                <span v-if="tag.id === 'all'" class="tab-icon">
+                  <CameraIcon :stroke-width="2.2" />
+                </span>
+                <span class="tab-label">{{ tag.name }}</span>
+                <span v-if="tag.count" class="tab-count">{{ tag.count }}</span>
+              </button>
+              <button
+                v-if="hasMoreTags"
+                class="filter-tab more-btn"
+                :class="{ 'is-open': showAllTags }"
+                :aria-expanded="showAllTags"
+                @click="showAllTags = !showAllTags"
+              >
+                <span class="tab-icon">
+                  <component
+                    :is="showAllTags ? ChevronUpIcon : ChevronDownIcon"
+                    :stroke-width="2.2"
+                  />
+                </span>
+                <span class="tab-label">
+                  {{ showAllTags ? '收起' : '更多' }}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="filter-right">
+          <div class="search-box">
+            <span class="search-lens">
+              <SearchIcon :stroke-width="2.2" />
             </span>
-            <span class="tab-label">{{ tag.name }}</span>
-            <span v-if="tag.count" class="tab-count">{{ tag.count }}</span>
-          </button>
-          <button
-            v-if="hasMoreTags"
-            class="filter-tab more-btn"
-            @click="showAllTags = !showAllTags"
-          >
-            <span class="tab-icon">
-              <component
-                :is="showAllTags ? ChevronUpIcon : ChevronDownIcon"
-                :stroke-width="2.2"
+            <span class="search-screen">
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="搜索地点 / 摄影师…"
+                aria-label="搜索摄影师、地点或擅长领域"
+                autocomplete="off"
+                spellcheck="false"
+                @input="handleSearch"
               />
             </span>
-            <span class="tab-label">{{ showAllTags ? '收起' : '更多' }}</span>
-          </button>
-        </div>
-      </div>
-      <div class="filter-right">
-        <div class="search-box">
-          <SearchIcon :stroke-width="2.2" />
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="搜索摄影师..."
-            @input="handleSearch"
-          />
-          <button
-            v-if="searchQuery"
-            class="clear-btn"
-            @click="searchQuery = ''"
-          >
-            <CloseIcon :stroke-width="2.2" />
-          </button>
-        </div>
-        <div ref="sortDropdownRef" class="sort-dropdown">
-          <button class="sort-btn" @click="showSortMenu = !showSortMenu">
-            <SortIcon :stroke-width="2.2" />
-            <span>{{ currentSortLabel }}</span>
-            <ChevronDownIcon class="arrow" :stroke-width="2.2" />
-          </button>
-          <div v-if="showSortMenu" class="sort-menu">
             <button
-              v-for="sort in sortOptions"
-              :key="sort.value"
-              :class="['sort-option', { active: sortBy === sort.value }]"
-              @click="selectSort(sort.value)"
+              v-if="searchQuery"
+              class="clear-btn"
+              type="button"
+              aria-label="清空搜索"
+              @click="searchQuery = ''"
             >
-              <span>{{ sort.label }}</span>
-              <CheckIcon v-if="sortBy === sort.value" :stroke-width="2.2" />
+              <span class="knob-face">
+                <CloseIcon :stroke-width="2.6" />
+              </span>
             </button>
           </div>
+          <div
+            ref="sortDropdownRef"
+            :class="['sort-dropdown', { open: showSortMenu }]"
+          >
+            <button
+              ref="sortBtnRef"
+              class="sort-btn"
+              type="button"
+              aria-haspopup="listbox"
+              :aria-expanded="showSortMenu"
+              @click="showSortMenu = !showSortMenu"
+              @keydown.esc="closeSortMenu"
+            >
+              <span class="sort-dial">
+                <SortIcon :stroke-width="2.2" />
+              </span>
+              <span class="sort-label">{{ currentSortLabel }}</span>
+              <span class="sort-caret">
+                <ChevronDownIcon class="arrow" :stroke-width="2.6" />
+              </span>
+            </button>
+            <div
+              v-if="showSortMenu"
+              class="sort-menu"
+              role="listbox"
+              aria-label="排序方式"
+            >
+              <span class="menu-title">印样规程 · SORT ORDER</span>
+              <button
+                v-for="sort in sortOptions"
+                :key="sort.value"
+                :class="['sort-option', { active: sortBy === sort.value }]"
+                type="button"
+                role="option"
+                :aria-selected="sortBy === sort.value"
+                @click="selectSort(sort.value)"
+              >
+                <span>{{ sort.label }}</span>
+                <CheckIcon v-if="sortBy === sort.value" :stroke-width="2.4" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div :class="['photographers-container', viewMode]">
-      <article
-        v-for="(photographer, index) in paginatedPhotographers"
-        :key="photographer.id"
-        class="photographer-card"
-        :style="{ '--delay': `${index * 0.05}s` }"
-      >
-        <!-- 卡片顶部：作品预览-->
-        <div class="card-preview">
-          <div class="preview-grid">
-            <div
-              v-for="(work, idx) in photographer.worksPreview?.slice(0, 4)"
-              :key="work.id || idx"
-              class="preview-item"
-              @click="
-                $emit('preview', {
-                  ...(typeof work === 'string' ? { image: work } : work),
-                  author: photographer.name,
-                  authorId: photographer.id,
-                  authorAvatar: photographer.avatar,
-                })
-              "
-            >
-              <LandscapeImage
-                loading="lazy"
-                :src="typeof work === 'string' ? work : work.image"
-                :alt="
-                  typeof work === 'string'
-                    ? `作品 ${idx + 1}`
-                    : work.title || `作品 ${idx + 1}`
+      <!-- 印样网格：暗房里一条条接触印样 -->
+      <div class="photographers-container grid">
+        <article
+          v-for="(photographer, index) in paginatedPhotographers"
+          :key="photographer.id"
+          class="photographer-card contact-card"
+          :style="{ '--delay': `${index * 0.05}s` }"
+        >
+          <!-- 作品区：景区木质展墙，三张明信片钉在木牌上，木牌与信息卡用胶带黏在一起 -->
+          <div
+            class="film-strip"
+            :data-plate="`SCENIC WALL · F.01${
+              cardWorks(photographer).length > 1
+                ? `–F.0${Math.min(cardWorks(photographer).length, 3)}`
+                : ''
+            }`"
+          >
+            <template v-if="cardWorks(photographer).length > 0">
+              <div
+                class="frame frame-main"
+                :title="cardWorks(photographer)[0].title || '查看作品'"
+                role="button"
+                tabindex="0"
+                :aria-label="`查看 ${photographer.name} 的${workTypeLabel(cardWorks(photographer)[0].type)}作品`"
+                @click="openWork(photographer, cardWorks(photographer)[0])"
+                @keydown.enter.prevent="
+                  openWork(photographer, cardWorks(photographer)[0])
                 "
-              />
-              <div class="preview-overlay">
-                <SearchPlusIcon :stroke-width="2.2" />
+                @keydown.space.prevent="
+                  openWork(photographer, cardWorks(photographer)[0])
+                "
+              >
+                <LandscapeImage
+                  loading="lazy"
+                  :src="cardWorks(photographer)[0].image"
+                  :alt="
+                    cardWorks(photographer)[0].title ||
+                    `代表作 · ${photographer.name}`
+                  "
+                />
+                <span class="frame-type">
+                  {{ workTypeLabel(cardWorks(photographer)[0].type) }}
+                </span>
+                <span
+                  v-if="cardWorks(photographer)[0].type === 'video'"
+                  class="frame-play"
+                  aria-hidden="true"
+                >
+                  <PlayIcon />
+                </span>
+                <span class="frame-code">F.01</span>
               </div>
-            </div>
-          </div>
-          <div class="preview-badge">
-            <ImageIcon :stroke-width="2.2" />
-            <span>{{ photographer.works }}</span>
-          </div>
-        </div>
 
-        <!-- 卡片内容 -->
-        <div class="card-content">
-          <div class="photographer-header">
-            <div class="avatar-wrapper">
-              <LandscapeImage
-                loading="lazy"
-                :src="photographer.avatar"
-                :alt="photographer.name"
-                class="avatar"
-                variant="avatar"
-              />
-              <div class="avatar-ring"></div>
-            </div>
-            <div class="photographer-info">
-              <div class="name-row">
-                <h3 class="name">{{ photographer.name }}</h3>
-                <div class="badges">
-                  <span v-if="photographer.verified" class="badge verified">
-                    <VerifiedBadgeIcon :stroke-width="2.2" />
-                  </span>
-                  <span v-if="photographer.isPro" class="badge pro">PRO</span>
-                  <span v-if="photographer.isOnline" class="badge online">
-                    在线
-                  </span>
+              <div v-if="cardWorks(photographer).length > 1" class="frame-row">
+                <div
+                  v-for="(work, i) in cardWorks(photographer).slice(1, 3)"
+                  :key="work.id || i"
+                  class="frame frame-sub"
+                  role="button"
+                  tabindex="0"
+                  :title="work.title || '查看作品'"
+                  :aria-label="`查看 ${photographer.name} 的${workTypeLabel(work.type)}作品`"
+                  @click="openWork(photographer, work)"
+                  @keydown.enter.prevent="openWork(photographer, work)"
+                  @keydown.space.prevent="openWork(photographer, work)"
+                >
+                  <LandscapeImage
+                    loading="lazy"
+                    :src="work.image"
+                    :alt="work.title || `底片 · ${photographer.name}`"
+                  />
+                  <span class="frame-type">{{ workTypeLabel(work.type) }}</span>
                   <span
-                    v-else-if="photographer.lastActive"
-                    class="badge last-active"
+                    v-if="work.type === 'video'"
+                    class="frame-play is-small"
+                    aria-hidden="true"
                   >
-                    {{ photographer.lastActive }}
+                    <PlayIcon />
                   </span>
+                  <span class="frame-code">F.0{{ i + 2 }}</span>
                 </div>
               </div>
-              <p class="title">{{ photographer.title }}</p>
-              <div v-if="photographer.location" class="location">
-                <LocationIcon :stroke-width="2.2" />
-                <span>{{ photographer.location }}</span>
-              </div>
-            </div>
+            </template>
           </div>
 
-          <p v-if="photographer.bio" class="bio" :title="photographer.bio">
-            {{ photographer.bio }}
-          </p>
+          <!-- 登记卡：被两只榉木小夹夹在木牌下方的奶油色档案卡 -->
+          <div class="record-card">
+            <span class="paper-pin paper-pin-l" aria-hidden="true"></span>
+            <span class="paper-pin paper-pin-r" aria-hidden="true"></span>
+            <!-- 黄铜立式夹：把登记卡夹在木牌上 -->
+            <span class="card-clip" aria-hidden="true"></span>
 
-          <div class="tags-row">
-            <span
-              v-for="tag in photographer.tags?.slice(0, 3)"
-              :key="tag"
-              class="tag"
-              @click="selectedTag = tag"
-            >
-              {{ tag }}
-            </span>
-            <span v-if="photographer.tags?.length > 3" class="tag more">
-              +{{ photographer.tags.length - 3 }}
-            </span>
-          </div>
-
-          <div v-if="photographer.workTypes?.length" class="work-types-row">
-            <span
-              v-for="typeId in photographer.workTypes"
-              :key="typeId"
-              class="work-type-chip"
-              :style="{ '--type-color': getWorkTypeColor(typeId) }"
-            >
-              <span class="type-icon">
-                <component
-                  :is="workTypeIconMap[typeId] || CameraIcon"
-                  :stroke-width="2.2"
+            <div class="record-head">
+              <div class="avatar-wrapper">
+                <LandscapeImage
+                  loading="lazy"
+                  :src="photographer.avatar"
+                  :alt="photographer.name"
+                  class="avatar"
+                  variant="avatar"
                 />
-              </span>
-              <span class="type-name">{{ getWorkTypeName(typeId) }}</span>
-            </span>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-item">
-              <ImageIcon :stroke-width="2.2" />
-              <div class="stat-content">
-                <span class="stat-value">{{ photographer.works }}</span>
-                <span class="stat-label">作品</span>
+              </div>
+              <div class="record-id">
+                <div class="name-row">
+                  <h3 class="name">{{ photographer.name }}</h3>
+                  <div class="badges">
+                    <span v-if="photographer.verified" class="badge verified">
+                      <VerifiedBadgeIcon :stroke-width="2.2" />
+                    </span>
+                    <span v-if="photographer.isPro" class="badge pro">PRO</span>
+                    <span v-if="photographer.isOnline" class="badge online">
+                      在线
+                    </span>
+                  </div>
+                </div>
+                <p class="card-title">{{ photographer.title }}</p>
+                <p v-if="photographer.location" class="card-loc">
+                  <LocationIcon :stroke-width="2.2" />
+                  <span>{{ photographer.location }}</span>
+                </p>
               </div>
             </div>
-            <div class="stat-item">
-              <ThumbUpIcon :stroke-width="2.2" />
-              <div class="stat-content">
-                <span class="stat-value">
+
+            <!-- 档案备注：bio -->
+            <p
+              v-if="photographer.bio"
+              class="record-note"
+              :title="photographer.bio"
+            >
+              {{ photographer.bio }}
+            </p>
+
+            <!-- 档案信息模块：擅长领域 + 创作类型合并为一条，只留必要信息 -->
+            <div
+              v-if="photographer.tags?.length || photographer.workTypes?.length"
+              class="record-meta"
+            >
+              <div v-if="photographer.tags?.length" class="meta-specialty">
+                <span class="meta-label">擅长</span>
+                <span
+                  v-for="tag in photographer.tags.slice(0, 3)"
+                  :key="tag"
+                  class="specialty-chip"
+                  role="button"
+                  tabindex="0"
+                  @click="selectedTag = tag"
+                  @keydown.enter.prevent="selectedTag = tag"
+                >
+                  {{ tag }}
+                </span>
+              </div>
+              <div v-if="photographer.workTypes?.length" class="meta-types">
+                <span
+                  v-for="typeId in photographer.workTypes.slice(0, 4)"
+                  :key="typeId"
+                  class="type-chip"
+                  :style="{ '--type-color': getWorkTypeColor(typeId) }"
+                  :title="getWorkTypeName(typeId)"
+                >
+                  <component
+                    :is="workTypeIconMap[typeId] || CameraIcon"
+                    :stroke-width="2.2"
+                  />
+                </span>
+              </div>
+            </div>
+
+            <!-- 取景器数据条：获赞 / 粉丝 / 浏览 / 作品 四项并排 -->
+            <div class="record-stats">
+              <div class="vf-cell">
+                <span class="vf-label">获赞</span>
+                <b class="vf-value">
                   {{
                     formatCount(
                       interactionStore.getCount(getPhotographerId(photographer))
                         .likes,
                     )
                   }}
-                </span>
-                <span class="stat-label">点赞</span>
+                </b>
               </div>
-            </div>
-            <div class="stat-item">
-              <EyeIcon :stroke-width="2.2" />
-              <div class="stat-content">
-                <span class="stat-value">
-                  {{
-                    formatCount(
-                      interactionStore.getCount(getPhotographerId(photographer))
-                        .views,
-                    )
-                  }}
-                </span>
-                <span class="stat-label">浏览</span>
-              </div>
-            </div>
-            <div class="stat-item">
-              <UsersIcon :stroke-width="2.2" />
-              <div class="stat-content">
-                <span class="stat-value">
+              <div class="vf-cell">
+                <span class="vf-label">粉丝</span>
+                <b class="vf-value">
                   {{
                     formatCount(
                       interactionStore.getCount(getPhotographerId(photographer))
                         .followers,
                     )
                   }}
-                </span>
-                <span class="stat-label">粉丝</span>
+                </b>
+              </div>
+              <div class="vf-cell">
+                <span class="vf-label">浏览</span>
+                <b class="vf-value">
+                  {{
+                    formatCount(
+                      interactionStore.getCount(getPhotographerId(photographer))
+                        .views,
+                    )
+                  }}
+                </b>
+              </div>
+              <div class="vf-cell">
+                <span class="vf-label">作品</span>
+                <b class="vf-value">
+                  {{ photographer.worksCount ?? photographer.works ?? 0 }}
+                </b>
               </div>
             </div>
-          </div>
 
-          <div class="card-actions">
-            <button
-              class="action-btn follow"
-              :class="{ following: getFollowingState(photographer) }"
-              @click="handleFollow(photographer)"
-            >
-              <UserPlusIcon
-                v-if="!getFollowingState(photographer)"
-                :stroke-width="2.2"
-              />
-              <CheckIcon v-else :stroke-width="2.2" />
-              <span>
-                {{ getFollowingState(photographer) ? '已关注' : '关注' }}
-              </span>
-            </button>
-            <button
-              class="action-btn secondary like-btn"
-              :class="{
-                active: interactionStore.isLiked(
-                  getPhotographerId(photographer),
-                ),
-              }"
-              @click="toggleLike(photographer)"
-            >
-              <ThumbUpIcon class="like-icon" :stroke-width="2.5" />
-            </button>
-            <button
-              class="action-btn secondary"
-              @click="handleShare(photographer)"
-            >
-              <ShareIcon :stroke-width="2.2" />
-            </button>
+            <!-- 操作行：红章关注 + 点赞 -->
+            <div class="record-actions">
+              <button
+                class="action-btn stamp-btn"
+                :class="{ following: getFollowingState(photographer) }"
+                @click="handleFollow(photographer)"
+              >
+                <UserPlusIcon
+                  v-if="!getFollowingState(photographer)"
+                  :stroke-width="2.2"
+                />
+                <CheckIcon v-else :stroke-width="2.2" />
+                <span>
+                  {{ getFollowingState(photographer) ? '已关注' : '关注' }}
+                </span>
+              </button>
+              <button
+                class="action-btn secondary like-btn"
+                :class="{
+                  active: interactionStore.isLiked(
+                    getPhotographerId(photographer),
+                  ),
+                }"
+                @click="toggleLike(photographer)"
+              >
+                <ThumbUpIcon
+                  class="like-icon"
+                  :filled="
+                    interactionStore.isLiked(getPhotographerId(photographer))
+                  "
+                  :stroke-width="2.5"
+                />
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
-    </div>
-
-    <div v-if="totalPages > 1" class="pagination-container">
-      <button
-        class="pagination-btn prev"
-        :disabled="currentPage === 1"
-        @click="prevPage"
-      >
-        <ChevronLeftIcon />
-        <span>上一页</span>
-      </button>
-      <div class="pagination-numbers">
-        <button
-          v-for="page in visiblePages"
-          :key="page"
-          :class="[
-            'page-number',
-            { active: currentPage === page, ellipsis: page === '...' },
-          ]"
-          @click="page !== '...' && goToPage(page as number)"
-        >
-          {{ page }}
-        </button>
+        </article>
       </div>
-      <button
-        class="pagination-btn next"
-        :disabled="currentPage === totalPages"
-        @click="nextPage"
-      >
-        <span>下一页</span>
-        <ChevronRightIcon />
-      </button>
-    </div>
 
-    <div v-if="filteredPhotographers.length === 0" class="empty-state">
-      <SearchIcon />
-      <h3>未找到摄影师</h3>
-      <p>尝试调整筛选条件或搜索关键词</p>
-      <button class="reset-btn" @click="resetFilters">重置筛选</button>
+      <nav
+        v-if="totalPages > 1"
+        class="pagination-container"
+        aria-label="摄影师分页"
+      >
+        <button
+          class="pagination-btn prev"
+          type="button"
+          aria-label="上一页"
+          :disabled="currentPage === 1"
+          @click="prevPage"
+        >
+          <ChevronLeftIcon />
+          <span>上一页</span>
+        </button>
+        <div class="pagination-numbers">
+          <template v-for="page in visiblePages" :key="page">
+            <span
+              v-if="page === '...'"
+              class="page-number ellipsis"
+              aria-hidden="true"
+            >
+              …
+            </span>
+            <button
+              v-else
+              type="button"
+              :class="['page-number', { active: currentPage === page }]"
+              :aria-label="`第 ${page} 页`"
+              :aria-current="currentPage === page ? 'page' : undefined"
+              @click="goToPage(page as number)"
+            >
+              {{ page }}
+            </button>
+          </template>
+        </div>
+        <button
+          class="pagination-btn next"
+          type="button"
+          aria-label="下一页"
+          :disabled="currentPage === totalPages"
+          @click="nextPage"
+        >
+          <span>下一页</span>
+          <ChevronRightIcon />
+        </button>
+      </nav>
+
+      <div v-if="filteredPhotographers.length === 0" class="empty-state">
+        <SearchIcon />
+        <h3>未找到摄影师</h3>
+        <p>尝试调整筛选条件或搜索关键词</p>
+        <div class="empty-actions">
+          <button
+            v-if="searchQuery"
+            class="reset-btn"
+            type="button"
+            @click="clearSearchOnly"
+          >
+            清空搜索词
+          </button>
+          <button class="reset-btn" type="button" @click="resetFilters">
+            重置全部筛选
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -345,14 +501,21 @@
     watch,
     onMounted,
     onUnmounted,
+    onActivated,
+    nextTick,
     type Component,
   } from 'vue';
+  import { useRoute, useRouter } from 'vue-router';
   import {
     showMessage,
     createSimpleInteractionItem,
     parseCount,
+    sumWorkViews,
   } from '@/utils/landscape';
-  import { useInteractionStore } from '@/stores/landscape';
+  import {
+    useInteractionStore,
+    useLandscapeDataStore,
+  } from '@/stores/landscape';
 
   import {
     workTypes,
@@ -370,14 +533,10 @@
   import ChevronUpIcon from '@/pages/Landscape/icons/common/ChevronUpIcon.vue';
   import ChevronLeftIcon from '@/pages/Landscape/icons/common/ChevronLeftIcon.vue';
   import ChevronRightIcon from '@/pages/Landscape/icons/common/ChevronRightIcon.vue';
-  import ImageIcon from '@/pages/Landscape/icons/common/ImageIcon.vue';
 
-  import EyeIcon from '@/pages/Landscape/icons/common/EyeIcon.vue';
   import UsersIcon from '@/pages/Landscape/icons/common/UsersIcon.vue';
   import UserPlusIcon from '@/pages/Landscape/icons/common/UserPlusIcon.vue';
   import LocationIcon from '@/pages/Landscape/icons/common/LocationIcon.vue';
-  import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
-  import SearchPlusIcon from '@/pages/Landscape/icons/components/photographers/FeaturedPhotographers/SearchPlusIcon.vue';
   import SortIcon from '@/pages/Landscape/icons/components/photographers/AllPhotographers/SortIcon.vue';
   import VerifiedBadgeIcon from '@/pages/Landscape/icons/components/photographers/AllPhotographers/VerifiedBadgeIcon.vue';
   import CameraIcon from '@/pages/Landscape/icons/common/CameraIcon.vue';
@@ -389,6 +548,7 @@
   import SparkleIcon from '@/pages/Landscape/icons/common/SparkleIcon.vue';
   import StarIcon from '@/pages/Landscape/icons/common/StarIcon.vue';
   import RainbowIcon from '@/pages/Landscape/icons/common/RainbowIcon.vue';
+  import PlayIcon from '@/pages/Landscape/icons/common/PlayIcon.vue';
 
   import type { Photographer } from '@/typesOfPages/landscape';
 
@@ -421,6 +581,8 @@
         favorites?: number;
         views?: number;
         shares?: number;
+        duration?: string;
+        videoUrl?: string;
       },
     ];
   }>();
@@ -441,13 +603,37 @@
     return String(count);
   };
 
-  const selectedTag = ref('all');
-  const searchQuery = ref('');
-  const currentPage = ref(1);
+  const route = useRoute();
+  const router = useRouter();
+
+  const queryString = (value: unknown): string => {
+    if (Array.isArray(value)) return String(value[0] ?? '');
+    return typeof value === 'string' ? value : '';
+  };
+
+  const sortOptions = sortOptionsData;
+  const sortValues = sortOptions.map((opt) => opt.value);
+
+  const normalizePage = (value: unknown): number => {
+    const page = Number.parseInt(queryString(value), 10);
+    return Number.isFinite(page) && page > 0 ? page : 1;
+  };
+
+  // 初始状态直接取自 URL，刷新 / 分享链接 / 前进后退都能还原
+  const selectedTag = ref(queryString(route.query.tag) || 'all');
+  const searchQuery = ref(queryString(route.query.q));
+  const sortBy = ref(
+    sortValues.includes(queryString(route.query.sort))
+      ? queryString(route.query.sort)
+      : 'default',
+  );
+  const currentPage = ref(normalizePage(route.query.page));
   const itemsPerPage = ref(12);
-  const viewMode = ref<'grid' | 'list'>('grid');
-  const sortBy = ref('default');
   const showSortMenu = ref(false);
+
+  const sectionRef = ref<HTMLElement | null>(null);
+  const sortBtnRef = ref<HTMLElement | null>(null);
+  let syncingFromRoute = false;
 
   const sortDropdownRef = ref<HTMLElement | null>(null);
 
@@ -463,6 +649,110 @@
   const { allPhotographers } = usePhotographersViewData();
   const photographers = computed(() => allPhotographers());
 
+  const dataStore = useLandscapeDataStore();
+
+  interface CardWork {
+    id?: string | number;
+    image: string;
+    title?: string;
+    type: 'photo' | 'video';
+    likes?: number;
+    views?: number;
+    duration?: string;
+    videoUrl?: string;
+  }
+
+  /** 只有真实视频文件才交给播放器，图片地址不误判 */
+  const isPlayableVideo = (url?: string): boolean =>
+    !!url && /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url);
+
+  const toCardWork = (work: unknown): CardWork | null => {
+    if (typeof work === 'string') return { image: work, type: 'photo' };
+    if (!work || typeof work !== 'object') return null;
+    const item = work as Record<string, unknown>;
+    const image = item.image || item.cover || item.thumbnail;
+    if (typeof image !== 'string') return null;
+    return {
+      id: item.id as string | number | undefined,
+      image,
+      title: typeof item.title === 'string' ? item.title : undefined,
+      type: item.type === 'video' ? 'video' : 'photo',
+      likes: typeof item.likes === 'number' ? item.likes : undefined,
+      views: typeof item.views === 'number' ? item.views : undefined,
+      duration: typeof item.duration === 'string' ? item.duration : undefined,
+      videoUrl:
+        typeof item.videoUrl === 'string' && isPlayableVideo(item.videoUrl)
+          ? item.videoUrl
+          : undefined,
+    };
+  };
+
+  // 卡片三格作品：优先取该作者真实作品（图片 + 视频），没有则回退到静态预览
+  const pickCardWorks = (photographer: Photographer): CardWork[] => {
+    const author = dataStore.getWorksByAuthor(getPhotographerId(photographer));
+    const images = (author.images || [])
+      .map((item) =>
+        toCardWork({
+          id: item.id,
+          image: item.thumbnail || item.url,
+          title: item.title,
+          type: 'photo',
+          likes: item.likes,
+          views: item.views,
+        }),
+      )
+      .filter((item): item is CardWork => Boolean(item));
+    const videos = (author.videos || [])
+      .map((item) =>
+        toCardWork({
+          id: item.id,
+          image: item.poster,
+          title: item.title,
+          type: 'video',
+          likes: item.likes,
+          views: item.views,
+          duration: item.duration,
+          videoUrl: isPlayableVideo(item.url) ? item.url : undefined,
+        }),
+      )
+      .filter((item): item is CardWork => Boolean(item));
+
+    const buckets = [images, videos].filter((bucket) => bucket.length > 0);
+    if (buckets.length > 0) {
+      const picked: CardWork[] = [];
+      let cursor = 0;
+      while (picked.length < 3) {
+        const bucket = buckets[cursor % buckets.length];
+        const next = bucket.shift();
+        if (next) picked.push(next);
+        cursor += 1;
+        if (buckets.every((item) => item.length === 0)) break;
+      }
+      if (picked.length > 0) return picked;
+    }
+
+    return (photographer.worksPreview || [])
+      .map(toCardWork)
+      .filter((item): item is CardWork => Boolean(item))
+      .slice(0, 3);
+  };
+
+  const cardWorksMap = computed(() => {
+    const map = new Map<string, CardWork[]>();
+    photographers.value.forEach((photographer) => {
+      map.set(getPhotographerId(photographer), pickCardWorks(photographer));
+    });
+    return map;
+  });
+
+  const cardWorks = (photographer: Photographer): CardWork[] => {
+    return cardWorksMap.value.get(getPhotographerId(photographer)) || [];
+  };
+
+  const workTypeLabel = (type?: string) => {
+    return workTypeLabels[type || 'photo'] || '照片';
+  };
+
   onMounted(() => {
     document.addEventListener('click', handleClickOutside, true);
   });
@@ -475,7 +765,8 @@
         const id = getPhotographerId(photographer);
         interactionStore.registerCount(id, {
           likes: parseCount(String(photographer.likes || '0')),
-          views: parseCount(String(photographer.views || '0')),
+          // 浏览数据 = 实际作品（worksPreview）浏览量总和
+          views: sumWorkViews(photographer.worksPreview),
           loves: 0,
           favorites: 0,
           shares: 0,
@@ -583,8 +874,6 @@
     })),
   );
 
-  const sortOptions = sortOptionsData;
-
   const filteredPhotographers = computed(() => {
     let result = [...photographers.value];
 
@@ -612,18 +901,20 @@
     }
 
     if (sortBy.value === 'works') {
-      result.sort((a, b) => parseCount(b.works) - parseCount(a.works));
+      result.sort(
+        (a, b) =>
+          parseCount(String(b.worksCount ?? b.works ?? '0')) -
+          parseCount(String(a.worksCount ?? a.works ?? '0')),
+      );
     } else if (sortBy.value === 'likes') {
       result.sort((a, b) => parseCount(b.likes) - parseCount(a.likes));
     } else if (sortBy.value === 'followers') {
       result.sort((a, b) => parseCount(b.followers) - parseCount(a.followers));
-    } else if (sortBy.value === 'active') {
-      result.sort((a, b) => {
-        const aOnline = a.isOnline ? 1 : 0;
-        const bOnline = b.isOnline ? 1 : 0;
-        if (bOnline !== aOnline) return bOnline - aOnline;
-        return parseCount(b.views) - parseCount(a.views);
-      });
+    } else if (sortBy.value === 'views') {
+      // 浏览口径 = 该摄影师全部作品浏览量总和，与卡片展示保持一致
+      result.sort(
+        (a, b) => sumWorkViews(b.worksPreview) - sumWorkViews(a.worksPreview),
+      );
     }
 
     return result;
@@ -691,6 +982,29 @@
     showSortMenu.value = false;
   };
 
+  const closeSortMenu = () => {
+    showSortMenu.value = false;
+    sortBtnRef.value?.focus();
+  };
+
+  const openWork = (photographer: Photographer, work?: CardWork) => {
+    if (!work?.image) return;
+    emit('preview', {
+      image: work.image,
+      cover: work.image,
+      title: work.title,
+      type: work.type,
+      likes: work.likes,
+      views: work.views,
+      duration: work.duration,
+      videoUrl: work.videoUrl,
+      id: work.id === undefined ? undefined : String(work.id),
+      author: photographer.name,
+      authorId: String(photographer.id),
+      authorAvatar: photographer.avatar,
+    });
+  };
+
   const handleFollow = (photographer: Photographer) => {
     emit('toggle-follow', photographer);
   };
@@ -725,10 +1039,6 @@
     return type?.color || '#F59E0B';
   };
 
-  const handleShare = (_photographer: Photographer) => {
-    // 实现分享功能
-  };
-
   const resetFilters = () => {
     selectedTag.value = 'all';
     searchQuery.value = '';
@@ -748,9 +1058,70 @@
     currentPage.value = page;
   };
 
+  const scrollToSectionTop = () => {
+    sectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // 把筛选状态写回 URL，保持可刷新、可分享、可前进后退
+  const writeQuery = () => {
+    const query: Record<string, string> = {};
+    if (selectedTag.value !== 'all') query.tag = selectedTag.value;
+    if (searchQuery.value.trim()) query.q = searchQuery.value.trim();
+    if (sortBy.value !== 'default') query.sort = sortBy.value;
+    if (currentPage.value > 1) query.page = String(currentPage.value);
+
+    const same =
+      Object.keys(query).length === Object.keys(route.query).length &&
+      Object.entries(query).every(
+        ([key, value]) => queryString(route.query[key]) === value,
+      );
+
+    if (!same) void router.replace({ query });
+  };
+
+  const syncFromRoute = () => {
+    syncingFromRoute = true;
+    const tag = queryString(route.query.tag) || 'all';
+    const query = queryString(route.query.q);
+    const sort = queryString(route.query.sort);
+    const nextSort = sortValues.includes(sort) ? sort : 'default';
+    const page = normalizePage(route.query.page);
+
+    if (selectedTag.value !== tag) selectedTag.value = tag;
+    if (searchQuery.value !== query) searchQuery.value = query;
+    if (sortBy.value !== nextSort) sortBy.value = nextSort;
+    if (currentPage.value !== page) currentPage.value = page;
+
+    void nextTick(() => {
+      syncingFromRoute = false;
+    });
+  };
+
   watch([selectedTag, searchQuery, sortBy], () => {
+    if (syncingFromRoute) return;
     currentPage.value = 1;
+    writeQuery();
   });
+
+  watch(currentPage, () => {
+    if (!syncingFromRoute) writeQuery();
+    scrollToSectionTop();
+  });
+
+  watch(
+    () => [route.query.tag, route.query.q, route.query.sort, route.query.page],
+    () => syncFromRoute(),
+  );
+
+  watch(totalPages, (total) => {
+    if (total > 0 && currentPage.value > total) currentPage.value = total;
+  });
+
+  onActivated(() => syncFromRoute());
+
+  const clearSearchOnly = () => {
+    searchQuery.value = '';
+  };
 </script>
 
 <style scoped lang="scss">

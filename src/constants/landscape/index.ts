@@ -23,11 +23,11 @@ export const contentTabs = [
 ];
 
 export const sortOptions = [
-  { value: 'default', label: '默认排序' },
-  { value: 'works', label: '作品数最多' },
-  { value: 'likes', label: '点赞数最多' },
-  { value: 'followers', label: '粉丝数最多' },
-  { value: 'active', label: '最近活跃' },
+  { value: 'default', label: '综合推荐' },
+  { value: 'followers', label: '最多关注' },
+  { value: 'works', label: '最多作品' },
+  { value: 'likes', label: '最多点赞' },
+  { value: 'views', label: '最多浏览' },
 ];
 
 export const guideSortOptions = [
@@ -142,6 +142,23 @@ export const travelModeMap: Record<
     title: '徒步游',
     subtitle: '亲近自然',
   },
+};
+
+/**
+ * 把出行方式统一解析成 travelModeMap 的 key。
+ * 后端 travelMode 字段既可能是 'self' 这类 key，也可能是「自驾房车」这类中文标签，
+ * 直接拿中文去查表会查不到、导致模板落回通用文案，这里做一次归一。
+ */
+export const resolveTravelModeKey = (raw?: string): string => {
+  if (!raw) return 'self';
+  if (travelModeMap[raw]) return raw;
+  if (raw.includes('徒步') || raw.includes('登山') || raw.includes('骑行')) {
+    return 'hiking';
+  }
+  if (raw.includes('团')) return 'group';
+  if (raw.includes('向导')) return 'guide';
+  if (raw.includes('自驾')) return 'self';
+  return '';
 };
 
 export const workTypes = [

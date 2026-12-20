@@ -1,891 +1,2227 @@
+// 复古登机牌：机打字段用等宽字体，票据配色走暖米黄 + 海军蓝 + 邮戳红
+$mono: 'Courier New', courier, monospace;
+
 .featured-photographers-section {
   position: relative;
   z-index: 1;
   padding: 60px 40px;
-  max-width: 1400px;
+  max-width: 1680px;
   margin: 0 auto;
 
   .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
     margin-bottom: 36px;
     animation: fadeInDown 0.8s ease-out;
 
-    .section-title {
-      font-size: 36px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 0%, rgba(255, 200, 120, 1) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      letter-spacing: -0.5px;
+    // ---------- D · 电影场记板容器 ----------
+    .header-clapper {
+      position: relative;
+      width: fit-content;
+      margin-top: 22px;
+      transform: rotate(-0.6deg);
 
-      .title-icon {
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #ffd700;
-        filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
-        animation: iconFloat 3s ease-in-out infinite;
+      // hover 样式已按需求移除
 
-        svg {
-          width: 100%;
-          height: 100%;
-        }
-      }
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .section-desc {
-      font-size: 16px;
-      color: rgba(255, 255, 255, 0.65);
-      margin: 0;
-      font-weight: 500;
-    }
-
-    .show-more-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 20px;
-      background: linear-gradient(
-        180deg,
-        rgba(40, 24, 12, 0.8) 0%,
-        rgba(28, 16, 8, 0.9) 100%
-      );
-      border: 1px solid rgba(212, 148, 58, 0.35);
-      border-top-color: rgba(255, 183, 77, 0.3);
-      border-bottom-color: rgba(140, 80, 20, 0.2);
-      border-radius: 6px;
-      color: rgba(255, 200, 120, 0.85);
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 rgba(255, 200, 120, 0.08);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-      white-space: nowrap;
-
-      svg {
-        width: 16px;
-        height: 16px;
-        transition: transform 0.3s ease;
-      }
-
-      &:hover {
-        background: linear-gradient(
-          180deg,
-          rgba(212, 148, 58, 0.35) 0%,
-          rgba(180, 100, 30, 0.25) 100%
+      // 斜条纹打板条（微微抬起）
+      .clapper-stick {
+        position: relative;
+        z-index: 3;
+        height: 30px;
+        margin: 0 6px -2px;
+        border-radius: 4px 4px 0 0;
+        transform: rotate(-2.5deg);
+        transform-origin: left bottom;
+        background: repeating-linear-gradient(
+          -55deg,
+          #f2f0ea 0 22px,
+          #17181c 22px 44px
         );
-        border-color: rgba(255, 183, 77, 0.55);
-        color: rgba(255, 230, 180, 1);
-        transform: translateY(-1px);
+        border: 1px solid #0a0b0d;
+        border-bottom: 2px solid #050506;
         box-shadow:
-          0 5px 14px rgba(0, 0, 0, 0.35),
-          0 0 8px rgba(212, 148, 58, 0.1),
-          inset 0 1px 0 rgba(255, 200, 120, 0.12);
+          inset 0 2px 0 rgba(255, 255, 255, 0.35),
+          inset 0 -3px 4px rgba(0, 0, 0, 0.7),
+          0 4px 6px rgba(0, 0, 0, 0.5);
 
-        svg {
-          transform: translateX(3px);
+        .stick-stripes {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.18),
+            transparent 45%,
+            rgba(0, 0, 0, 0.25)
+          );
+          pointer-events: none;
+        }
+
+        .hinge {
+          position: absolute;
+          bottom: -4px;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle at 34% 30%,
+            #f4f4f2 0%,
+            #b9bcc2 40%,
+            #6e7278 78%,
+            #36393d 100%
+          );
+          box-shadow:
+            inset 0 -1px 2px rgba(0, 0, 0, 0.5),
+            0 2px 3px rgba(0, 0, 0, 0.6);
+          z-index: 4;
+
+          &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 1.5px;
+            background: rgba(30, 32, 35, 0.85);
+            transform: translate(-50%, -50%) rotate(35deg);
+          }
+
+          &.hinge-l {
+            left: 20px;
+          }
+
+          &.hinge-r {
+            right: 20px;
+          }
         }
       }
 
-      &:active {
-        transform: translateY(0);
+      // 黑色磨砂主板
+      .clapper-body {
+        position: relative;
+        min-width: 620px;
+        padding: 18px 30px 16px;
+        border-radius: 4px 4px 7px 7px;
+        background:
+          repeating-linear-gradient(
+            115deg,
+            rgba(255, 255, 255, 0.014) 0 1px,
+            transparent 1px 5px
+          ),
+          // 阳光从左上掠过黑漆面板：受光面偏灰亮，右下沉入阴影
+          radial-gradient(
+              circle at 8% 0%,
+              rgba(210, 200, 175, 0.16),
+              transparent 52%
+            ),
+          radial-gradient(
+            circle at 98% 110%,
+            rgba(0, 0, 0, 0.5),
+            transparent 60%
+          ),
+          linear-gradient(
+            125deg,
+            #33353c 0%,
+            #22242a 42%,
+            #141519 72%,
+            #0a0b0e 100%
+          );
+        border: 1px solid #050506;
         box-shadow:
-          0 2px 6px rgba(0, 0, 0, 0.3),
-          inset 0 1px 2px rgba(0, 0, 0, 0.2);
+          inset 0 2px 0 rgba(255, 255, 255, 0.13),
+          inset 4px 5px 14px rgba(190, 178, 150, 0.07),
+          inset -8px -8px 22px rgba(0, 0, 0, 0.55),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.7),
+          inset 0 0 0 5px rgba(0, 0, 0, 0.25),
+          0 4px 0 #08090b,
+          0 7px 0 #040405,
+          0 16px 28px rgba(0, 0, 0, 0.55),
+          0 30px 50px rgba(0, 0, 0, 0.35);
+
+        // 摄影装饰条：光圈 / 镜头 / 快门 / ISO 四个纯图形装饰
+        .clapper-deco {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 14px;
+          padding: 10px 20px;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          border-radius: 2px;
+          overflow: hidden;
+          background:
+            repeating-linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.02) 0 1px,
+              transparent 1px 6px
+            ),
+            rgba(255, 255, 255, 0.025);
+
+          // 光圈：6片叶片 + 中心孔
+          .deco-aperture {
+            position: relative;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #1a1c20;
+            border: 1px solid rgba(232, 200, 135, 0.5);
+            box-shadow:
+              inset 0 0 0 2px rgba(0, 0, 0, 0.6),
+              0 0 0 1px rgba(255, 255, 255, 0.1);
+
+            // 中心孔
+            &::before {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              width: 10px;
+              height: 10px;
+              border-radius: 50%;
+              background: radial-gradient(
+                circle,
+                #e8c887 0%,
+                #b8974e 60%,
+                #3a3220 100%
+              );
+              transform: translate(-50%, -50%);
+              box-shadow: 0 0 6px rgba(232, 200, 135, 0.7);
+            }
+
+            // 6片叶片
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 2px;
+              border-radius: 50%;
+              background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                #2a2d33 30deg,
+                transparent 60deg,
+                #2a2d33 90deg,
+                transparent 120deg,
+                #2a2d33 150deg,
+                transparent 180deg,
+                #2a2d33 210deg,
+                transparent 240deg,
+                #2a2d33 270deg,
+                transparent 300deg,
+                #2a2d33 330deg,
+                transparent 360deg
+              );
+              -webkit-mask: radial-gradient(
+                circle,
+                transparent 0 7px,
+                #000 7px
+              );
+              mask: radial-gradient(circle, transparent 0 7px, #000 7px);
+            }
+          }
+
+          // 镜头：同心圆 + 反光点
+          .deco-lens {
+            position: relative;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(
+              circle at 38% 35%,
+              #3a5a7a 0%,
+              #1e2e40 50%,
+              #0a1420 100%
+            );
+            border: 1px solid rgba(232, 200, 135, 0.4);
+            box-shadow:
+              inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+              inset 0 0 8px rgba(0, 0, 0, 0.5),
+              0 0 0 1px rgba(255, 255, 255, 0.08);
+
+            // 镜头反光
+            &::before {
+              content: '';
+              position: absolute;
+              top: 4px;
+              left: 6px;
+              width: 6px;
+              height: 4px;
+              border-radius: 50%;
+              background: rgba(255, 255, 255, 0.7);
+              filter: blur(0.5px);
+              box-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
+            }
+
+            // 内环
+            &::after {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              width: 16px;
+              height: 16px;
+              border-radius: 50%;
+              border: 1px solid rgba(232, 200, 135, 0.35);
+              transform: translate(-50%, -50%);
+              box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.4);
+            }
+          }
+
+          // 快门：横条 + 弹簧
+          .deco-shutter {
+            position: relative;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            background: linear-gradient(145deg, #4a4d55 0%, #2a2d33 100%);
+            border: 1px solid rgba(232, 200, 135, 0.4);
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.2),
+              inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+              0 0 0 1px rgba(255, 255, 255, 0.05);
+
+            // 快门按钮
+            &::before {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              width: 14px;
+              height: 14px;
+              border-radius: 50%;
+              background: linear-gradient(145deg, #c44539 0%, #8a2f26 100%);
+              transform: translate(-50%, -50%);
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+                0 0 6px rgba(196, 69, 57, 0.5);
+            }
+
+            // 顶部小按钮
+            &::after {
+              content: '';
+              position: absolute;
+              top: 3px;
+              left: 50%;
+              width: 6px;
+              height: 3px;
+              border-radius: 1px 1px 0 0;
+              background: linear-gradient(180deg, #888b92, #4a4d55);
+              transform: translateX(-50%);
+              box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+          }
+
+          // ISO：三角/测光图形
+          .deco-iso {
+            position: relative;
+            flex: 0 0 auto;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #1a1c20;
+            border: 1px solid rgba(232, 200, 135, 0.5);
+            box-shadow:
+              inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+              0 0 0 1px rgba(255, 255, 255, 0.08);
+
+            // 中心光点
+            &::before {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              width: 5px;
+              height: 5px;
+              border-radius: 50%;
+              background: #e8c887;
+              transform: translate(-50%, -50%);
+              box-shadow: 0 0 8px rgba(232, 200, 135, 0.9);
+            }
+
+            // 六芒星光线
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(232, 200, 135, 0.45) 8deg,
+                transparent 16deg,
+                transparent 60deg,
+                rgba(232, 200, 135, 0.45) 68deg,
+                transparent 76deg,
+                transparent 120deg,
+                rgba(232, 200, 135, 0.45) 128deg,
+                transparent 136deg,
+                transparent 180deg,
+                rgba(232, 200, 135, 0.45) 188deg,
+                transparent 196deg,
+                transparent 240deg,
+                rgba(232, 200, 135, 0.45) 248deg,
+                transparent 256deg,
+                transparent 300deg,
+                rgba(232, 200, 135, 0.45) 308deg,
+                transparent 316deg
+              );
+              -webkit-mask: radial-gradient(
+                circle,
+                transparent 0 4px,
+                #000 4px 12px,
+                transparent 12px
+              );
+              mask: radial-gradient(
+                circle,
+                transparent 0 4px,
+                #000 4px 12px,
+                transparent 12px
+              );
+            }
+          }
+        }
+
+        .clapper-inner {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 30px;
+
+          .section-title {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 40px;
+            font-weight: 900;
+            color: #f4f2ec;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            letter-spacing: 2px;
+            text-shadow:
+              0 2px 4px rgba(0, 0, 0, 0.8),
+              0 0 14px rgba(232, 200, 135, 0.15);
+
+            .title-icon {
+              width: 42px;
+              height: 42px;
+              flex-shrink: 0;
+              border-radius: 8px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: linear-gradient(155deg, #3a3d43 0%, #1a1c20 100%);
+              border: 1px solid rgba(232, 200, 135, 0.5);
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.6),
+                0 2px 4px rgba(0, 0, 0, 0.6);
+
+              svg {
+                width: 26px;
+                height: 26px;
+                color: #e8c887;
+                filter: drop-shadow(0 0 5px rgba(232, 200, 135, 0.5));
+                animation: iconGlow 3s ease-in-out infinite;
+              }
+            }
+          }
+
+          .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+
+          .section-desc {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+            white-space: nowrap;
+          }
+
+          // 展示更多：胶片卷片旋钮（金属外壳 + 黄铜滚花旋钮 + 金字）
+          .show-more-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 16px 6px 7px;
+            border-radius: 22px;
+            background: linear-gradient(
+              180deg,
+              #3d4046 0%,
+              #17181c 55%,
+              #0b0c0e 100%
+            );
+            border: 1px solid rgba(232, 200, 135, 0.5);
+            cursor: pointer;
+            transition:
+              transform 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.22),
+              inset 0 -3px 0 rgba(0, 0, 0, 0.7),
+              0 3px 0 #08090b,
+              0 6px 10px rgba(0, 0, 0, 0.55),
+              0 0 0 1px rgba(0, 0, 0, 0.6);
+
+            // 黄铜滚花卷片旋钮
+            .knob {
+              position: relative;
+              flex: 0 0 30px;
+              width: 30px;
+              height: 30px;
+              border-radius: 50%;
+              display: grid;
+              place-items: center;
+
+              // 滚花齿纹（conic 交替色）+ 车削黄铜
+              background:
+                radial-gradient(
+                  circle at 38% 32%,
+                  rgba(255, 240, 200, 0.45) 0%,
+                  rgba(120, 90, 40, 0.25) 45%,
+                  rgba(20, 14, 6, 0.9) 100%
+                ),
+                conic-gradient(
+                  from 0deg,
+                  #8a6a2e 0deg 10deg,
+                  #c49a48 10deg 20deg,
+                  #8a6a2e 20deg 30deg,
+                  #c49a48 30deg 40deg,
+                  #8a6a2e 40deg 50deg,
+                  #c49a48 50deg 60deg,
+                  #8a6a2e 60deg 70deg,
+                  #c49a48 70deg 80deg,
+                  #8a6a2e 80deg 90deg,
+                  #c49a48 90deg 100deg,
+                  #8a6a2e 100deg 110deg,
+                  #c49a48 110deg 120deg,
+                  #8a6a2e 120deg 130deg,
+                  #c49a48 130deg 140deg,
+                  #8a6a2e 140deg 150deg,
+                  #c49a48 150deg 160deg,
+                  #8a6a2e 160deg 170deg,
+                  #c49a48 170deg 180deg,
+                  #8a6a2e 180deg 190deg,
+                  #c49a48 190deg 200deg,
+                  #8a6a2e 200deg 210deg,
+                  #c49a48 210deg 220deg,
+                  #8a6a2e 220deg 230deg,
+                  #c49a48 230deg 240deg,
+                  #8a6a2e 240deg 250deg,
+                  #c49a48 250deg 260deg,
+                  #8a6a2e 260deg 270deg,
+                  #c49a48 270deg 280deg,
+                  #8a6a2e 280deg 290deg,
+                  #c49a48 290deg 300deg,
+                  #8a6a2e 300deg 310deg,
+                  #c49a48 310deg 320deg,
+                  #8a6a2e 320deg 330deg,
+                  #c49a48 330deg 340deg,
+                  #8a6a2e 340deg 350deg,
+                  #c49a48 350deg 360deg
+                );
+              box-shadow:
+                inset 0 2px 3px rgba(255, 240, 200, 0.35),
+                inset 0 -3px 4px rgba(30, 18, 4, 0.75),
+                0 0 0 1px rgba(10, 8, 6, 0.9),
+                0 2px 4px rgba(0, 0, 0, 0.6);
+              transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
+
+              // 中心凹面
+              &::before {
+                content: '';
+                position: absolute;
+                inset: 4px;
+                border-radius: 50%;
+                background: radial-gradient(
+                  circle at 40% 35%,
+                  #2e2410 0%,
+                  #171208 75%
+                );
+                box-shadow:
+                  inset 0 2px 4px rgba(0, 0, 0, 0.85),
+                  inset 0 -1px 0 rgba(232, 200, 135, 0.12);
+              }
+
+              svg {
+                position: relative;
+                width: 15px;
+                height: 15px;
+                color: #f0d89a;
+                filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+                transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
+              }
+            }
+
+            .more-text {
+              font-family: 'Courier New', Courier, monospace;
+              font-size: 14px;
+              font-weight: 900;
+              letter-spacing: 2px;
+              color: #f0d89a;
+              white-space: nowrap;
+              text-shadow:
+                0 1px 0 rgba(255, 245, 210, 0.25),
+                0 -1px 0 rgba(0, 0, 0, 0.8),
+                0 2px 3px rgba(0, 0, 0, 0.5);
+            }
+
+            &:hover {
+              border-color: rgba(232, 200, 135, 0.8);
+              transform: translateY(-1px);
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.7),
+                0 4px 0 #08090b,
+                0 8px 14px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(0, 0, 0, 0.6),
+                0 0 12px rgba(232, 200, 135, 0.25);
+
+              .knob {
+                box-shadow:
+                  inset 0 2px 3px rgba(255, 240, 200, 0.45),
+                  inset 0 -3px 4px rgba(30, 18, 4, 0.7),
+                  0 0 0 1px rgba(10, 8, 6, 0.9),
+                  0 2px 4px rgba(0, 0, 0, 0.6),
+                  0 0 10px rgba(232, 200, 135, 0.35);
+
+                svg {
+                  color: #ffe9a8;
+                }
+              }
+            }
+
+            // 按下：旋钮真实转动一档 + 整体外壳下压
+            &:active {
+              transform: translateY(2px);
+              box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.7),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+                0 1px 0 #08090b,
+                0 3px 6px rgba(0, 0, 0, 0.5);
+
+              .knob {
+                transform: rotate(120deg);
+              }
+            }
+
+            &:focus-visible {
+              outline: 2px solid rgba(232, 200, 135, 0.8);
+              outline-offset: 2px;
+            }
+          }
+        }
+
+        // 底部装饰线
+        .clapper-footer {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-top: 14px;
+          padding-top: 11px;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+          // 左侧装饰：小圆点序列
+          .footer-deco-left {
+            width: 120px;
+            height: 6px;
+            background: radial-gradient(
+              circle at center,
+              rgba(232, 200, 135, 0.7) 0 1.5px,
+              transparent 1.5px
+            );
+            background-size: 14px 6px;
+            background-repeat: repeat-x;
+            background-position: left center;
+          }
+
+          // 右侧装饰：胶片齿孔
+          .footer-deco-right {
+            width: 120px;
+            height: 8px;
+            background: linear-gradient(
+              90deg,
+              transparent 0 3px,
+              rgba(232, 200, 135, 0.45) 3px 9px,
+              transparent 9px 14px
+            );
+            background-size: 14px 8px;
+            background-repeat: repeat-x;
+            border-radius: 1px;
+            opacity: 0.8;
+          }
+        }
       }
+    }
+  }
+
+  @keyframes iconGlow {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 5px rgba(232, 200, 135, 0.5));
+    }
+
+    50% {
+      filter: drop-shadow(0 0 10px rgba(232, 200, 135, 0.9));
     }
   }
 
   .featured-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 40px;
 
-    .photographer-card.featured {
+    .photographer-card.featured.boarding-pass {
+      --bp-cream: #f3e8cf;
+      --bp-ink: #273b4a;
+      --bp-red: #a8443a;
+      --bp-green: #3f7b57;
+      --bp-line: rgba(39, 59, 74, 0.28);
+
       position: relative;
-      border-radius: 4px;
-      overflow: hidden;
-      background: rgba(18, 10, 6, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      animation: fadeInUp 0.8s ease-out backwards;
-      animation-delay: var(--delay);
-      box-shadow:
-        0 15px 40px rgba(0, 0, 0, 0.5),
-        0 0 30px rgba(212, 148, 58, 0.08);
-      display: flex;
-      flex-direction: column;
+      isolation: isolate;
+      box-sizing: border-box;
+      min-height: 600px;
+      padding: 20px 70px 20px 20px;
+      border-radius: 6px 14px;
+      color: var(--bp-ink);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(39, 59, 74, 0.025) 0 1px,
+          transparent 1px 4px
+        ),
+        linear-gradient(135deg, #fbf4e4 0%, #f0e2c4 55%, #e8d7b5 100%);
+      border: 1px solid rgba(90, 68, 38, 0.35);
+      transform: translateY(0) rotate(-0.15deg);
+      transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
+      animation: fadeInUp 0.65s ease-out var(--delay) backwards;
 
+      // 主券与留存副券之间的打孔撕线
       &::before {
         content: '';
         position: absolute;
+        top: 14px;
+        bottom: 14px;
+        right: 58px;
+        width: 1px;
+        border-left: 1px dashed rgba(39, 59, 74, 0.4);
+        opacity: 0.7;
+      }
+
+      // 纸面左侧高光 / 右侧旧化阴影
+      &::after {
+        content: '';
+        position: absolute;
         inset: 0;
-        background: linear-gradient(
-          135deg,
-          rgba(212, 148, 58, 0.06) 0%,
-          transparent 40%
-        );
-        opacity: 0;
-        transition: opacity 0.5s ease;
+        border-radius: inherit;
         pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.5),
+          transparent 22%,
+          transparent 78%,
+          rgba(90, 60, 20, 0.06)
+        );
+      }
+
+      // ▼ 卡片容器整体 hover 已移除（用户要求）
+      // .luggage-tag 在任何状态下都不跟随 hover
+
+      // 吊牌挂绳
+      .tag-string {
+        position: absolute;
+        top: -10px;
+        right: 74px;
+        z-index: 4;
+        width: 2px;
+        height: 28px;
+        background: linear-gradient(180deg, #d7c49a, #7c6542);
+        transform: rotate(8deg);
+        box-shadow: 1px 0 1px rgba(0, 0, 0, 0.4);
+      }
+
+      // 行李吊牌：头像证件照
+      .luggage-tag {
+        position: absolute;
+        top: -18px;
+        right: 14px;
+        z-index: 5;
+        width: 72px;
+        padding: 12px 6px 7px;
+        border-radius: 10px 10px 4px 4px;
+        text-align: center;
+        background: linear-gradient(150deg, #4b6576 0%, #2c4250 100%);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+          0 5px 10px rgba(0, 0, 0, 0.4);
+        transform: rotate(7deg);
+        transform-origin: top center;
+        transition: transform 0.35s ease;
+
+        .tag-hole {
+          position: absolute;
+          top: 4px;
+          left: 50%;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #e8d7b5;
+          transform: translateX(-50%);
+          box-shadow:
+            inset 0 1px 2px rgba(0, 0, 0, 0.6),
+            0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .tag-photo {
+          position: relative;
+          width: 54px;
+          height: 54px;
+          margin: 0 auto 5px;
+          overflow: hidden;
+          border-radius: 4px;
+          border: 2px solid #f4e7c8;
+          background: #d8cbb0;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+
+          :deep(img) {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+
+        .tag-name {
+          display: block;
+          overflow: hidden;
+          color: #f7ebcf;
+          font-size: 12px;
+          font-weight: 900;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .tag-code {
+          font-family: $mono;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          color: rgba(255, 255, 255, 0.62);
+        }
+      }
+
+      .bp-body {
+        position: relative;
         z-index: 1;
       }
 
-      &::after {
-        content: 'FEATURED';
-        position: absolute;
-        top: 14px;
-        right: -28px;
-        padding: 4px 32px;
-        background: linear-gradient(
-          135deg,
-          rgba(212, 148, 58, 0.85),
-          rgba(180, 100, 30, 0.85)
-        );
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 3px;
-        transform: rotate(45deg);
-        z-index: 10;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-      }
+      .bp-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--bp-line);
 
-      &:hover {
-        transform: translateY(-12px);
-        border-color: rgba(212, 148, 58, 0.4);
-        box-shadow:
-          0 35px 70px rgba(0, 0, 0, 0.6),
-          0 0 50px rgba(212, 148, 58, 0.2);
-
-        &::before {
-          opacity: 1;
+        .airline-brand {
+          display: flex;
+          align-items: center;
+          gap: 8px;
         }
 
-        .card-banner :deep(.banner-image) {
-          transform: scale(1.06);
+        .brand-emblem {
+          width: 30px;
+          height: 30px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #55738a, #223744 75%);
+          border: 1px solid rgba(255, 255, 255, 0.5);
+          box-shadow:
+            inset 0 1px 2px rgba(255, 255, 255, 0.35),
+            0 2px 4px rgba(0, 0, 0, 0.3);
+
+          .emblem-wing {
+            width: 15px;
+            height: 15px;
+            border-radius: 50% 50% 0;
+            background: linear-gradient(135deg, #f7e8c4, #c79b4b);
+            transform: rotate(-45deg);
+          }
+        }
+
+        .brand-text {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          line-height: 1.1;
+
+          strong {
+            font-family: $mono;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 1px;
+          }
+
+          small {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: rgba(39, 59, 74, 0.75);
+          }
+        }
+
+        .flight-no {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+          margin-right: 70px;
+          white-space: nowrap;
+
+          .flight-label {
+            font-family: $mono;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: rgba(39, 59, 74, 0.72);
+          }
+
+          strong {
+            font-family: $mono;
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: var(--bp-red);
+          }
         }
       }
 
-      .card-banner {
-        position: relative;
-        height: 180px;
+      .bp-ticket-title {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0 14px;
+
+        .ticket-kicker {
+          font-family: $mono;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 1.4px;
+          color: rgba(39, 59, 74, 0.75);
+        }
+
+        .ticket-title {
+          margin: 2px 0 0;
+          font-size: 30px;
+          font-weight: 900;
+          letter-spacing: 4px;
+          line-height: 1.1;
+          color: var(--bp-ink);
+          text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .barcode {
+          width: 78px;
+          height: 28px;
+          flex-shrink: 0;
+          background: repeating-linear-gradient(
+            90deg,
+            var(--bp-ink) 0 2px,
+            transparent 2px 4px,
+            var(--bp-ink) 4px 5px,
+            transparent 5px 9px
+          );
+          opacity: 0.72;
+        }
+      }
+
+      .route-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 18px;
+
+        .field-label {
+          display: block;
+          margin-bottom: 6px;
+          font-family: $mono;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          color: rgba(39, 59, 74, 0.6);
+        }
+
+        .destination-window {
+          position: relative;
+          height: 132px;
+          overflow: hidden;
+          border: 3px solid #f8f1df;
+          border-radius: 4px;
+          background: #d8cbb0;
+          box-shadow:
+            0 0 0 1px rgba(39, 59, 74, 0.3),
+            0 4px 10px rgba(90, 60, 20, 0.2);
+
+          :deep(img) {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+
+          .window-shine {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+              115deg,
+              rgba(255, 255, 255, 0.32),
+              transparent 42%
+            );
+          }
+
+          .window-frame {
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 2px;
+          }
+
+          .dest-name {
+            position: absolute;
+            left: 8px;
+            bottom: 7px;
+            max-width: calc(100% - 16px);
+            padding: 3px 8px;
+            overflow: hidden;
+            border-radius: 3px;
+            background: rgba(20, 34, 45, 0.78);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        .passenger {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          min-width: 0;
+
+          .passenger-name {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            line-height: 1.15;
+          }
+
+          .passenger-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(39, 59, 74, 0.72);
+          }
+
+          .pass-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 4px;
+
+            .pass-tag {
+              padding: 3px 7px;
+              border: 1px solid var(--bp-line);
+              border-radius: 2px;
+              background: rgba(255, 255, 255, 0.45);
+              font-size: 11px;
+              font-weight: 800;
+              letter-spacing: 0.3px;
+            }
+          }
+        }
+      }
+
+      .flight-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-top: 18px;
         overflow: hidden;
+        border: 1px solid var(--bp-line);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.32);
 
-        // LandscapeImage 内部 img 不带本组件 scopeId，class 经 $attrs 落在 img 上，
-        // 必须用 :deep(.banner-image) 形式（该 class 自身已是 img）
-        :deep(.banner-image) {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition:
-            transform 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-            filter 0.5s ease;
-          filter: contrast(1.05) saturate(1.1);
+        .flight-stat {
+          position: relative;
+          min-width: 0;
+          padding: 8px 4px 9px;
+          text-align: center;
+          border-right: 1px solid var(--bp-line);
+
+          &:last-child {
+            border-right: none;
+          }
+
+          .stat-code {
+            display: block;
+            font-family: $mono;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            color: var(--bp-red);
+          }
+
+          .stat-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            margin: 3px 0 1px;
+            font-size: 11px;
+            font-weight: 800;
+            color: rgba(39, 59, 74, 0.68);
+
+            svg {
+              width: 12px;
+              height: 12px;
+            }
+          }
+
+          strong {
+            font-family: $mono;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--bp-ink);
+          }
+        }
+      }
+
+      .works-stubs {
+        margin-top: 18px;
+
+        .stub-head {
+          display: flex;
+          justify-content: space-between;
+          gap: 8px;
+          margin-bottom: 9px;
+          font-family: $mono;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          color: rgba(39, 59, 74, 0.62);
         }
 
-        .banner-overlay {
-          position: absolute;
-          inset: 0;
+        .stub-row {
+          display: flex;
+          align-items: stretch;
+          gap: 6px;
+        }
+
+        .work-stub {
+          position: relative;
+          flex: 1 1 0;
+          min-width: 0;
+          height: 110px;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 5px;
+          padding: 5px;
+          overflow: hidden;
+          cursor: pointer;
+          text-align: left;
+          border: 1px solid rgba(39, 59, 74, 0.25);
+          border-radius: 3px;
+          background: linear-gradient(160deg, #f7ecd6, #eadbbd);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.7),
+            0 2px 4px rgba(90, 60, 20, 0.16);
+          transition:
+            transform 0.28s ease,
+            box-shadow 0.28s ease;
+
+          &:hover {
+            transform: translateY(-5px) rotate(var(--stub-rot));
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.8),
+              0 8px 14px rgba(90, 60, 20, 0.24);
+
+            .stub-tear {
+              opacity: 1;
+              transform: translateY(0);
+              animation: stubTear 0.8s ease-in-out infinite;
+            }
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--bp-red);
+            outline-offset: 2px;
+          }
+
+          .stub-perf {
+            position: absolute;
+            top: 6px;
+            bottom: 6px;
+            left: 4px;
+            border-left: 1px dotted rgba(39, 59, 74, 0.35);
+          }
+
+          .stub-photo {
+            position: relative;
+            flex: 0 0 auto;
+            width: 100%;
+            height: 62px;
+            overflow: hidden;
+            border-radius: 2px;
+            background: #d8cbb0;
+
+            :deep(img) {
+              display: block;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+            }
+          }
+
+          .stub-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+
+            strong {
+              overflow: hidden;
+              color: var(--bp-ink);
+              font-size: 13px;
+              font-weight: 900;
+              line-height: 1.25;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+
+          .stub-tear {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            font-family: $mono;
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--bp-red);
+            opacity: 0;
+            transform: translateY(4px);
+            transition:
+              opacity 0.25s ease,
+              transform 0.25s ease;
+          }
+        }
+
+        .stub-more {
+          flex: 0 0 46px;
+          display: grid;
+          place-items: center;
+          border: 1px dashed rgba(122, 26, 18, 0.5);
+          border-radius: 3px;
+          font-family: $mono;
+          font-size: 20px;
+          font-weight: 900;
+          color: #7a1a12;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+      }
+
+      .bp-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+
+        .bp-action {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+          padding: 8px 7px;
+          cursor: pointer;
+          text-align: left;
+          color: var(--bp-ink);
+          border: 1px solid rgba(39, 59, 74, 0.3);
+          border-radius: 4px;
           background: linear-gradient(
             180deg,
-            transparent 30%,
-            rgba(18, 10, 6, 0.5) 60%,
-            rgba(18, 10, 6, 0.95) 100%
+            rgba(255, 255, 255, 0.6),
+            rgba(255, 255, 255, 0.25)
           );
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.8),
+            0 2px 4px rgba(90, 60, 20, 0.16);
+          transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease,
+            background 0.25s ease;
+
+          &:hover {
+            transform: translateY(-3px);
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.85),
+              0 7px 12px rgba(90, 60, 20, 0.24);
+          }
+
+          &:active {
+            transform: translateY(0);
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--bp-red);
+            outline-offset: 2px;
+          }
+
+          .action-tool {
+            position: relative;
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 3px;
+            background: linear-gradient(150deg, #40596a, #263b49);
+            color: #f6e7c5;
+            box-shadow:
+              inset 0 1px 0 rgba(255, 255, 255, 0.35),
+              0 2px 3px rgba(0, 0, 0, 0.25);
+
+            svg {
+              width: 18px;
+              height: 18px;
+            }
+          }
+
+          .action-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+
+            strong {
+              font-size: 13px;
+              font-weight: 900;
+              white-space: nowrap;
+            }
+
+            small {
+              font-family: $mono;
+              font-size: 11px;
+              font-weight: 900;
+              letter-spacing: 0.7px;
+              white-space: nowrap;
+              color: rgba(39, 59, 74, 0.72);
+            }
+          }
+
+          &.follow {
+            .punch-body {
+              position: absolute;
+              top: 3px;
+              left: 5px;
+              width: 20px;
+              height: 7px;
+              border-radius: 4px;
+              background: linear-gradient(180deg, #d8dde0, #8f9aa1);
+              box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+            }
+
+            .punch-hole {
+              position: absolute;
+              top: 12px;
+              left: 11px;
+              width: 9px;
+              height: 12px;
+              border-radius: 50% 50% 45% 45%;
+              background: #1f3441;
+              box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+            }
+
+            &.sealed {
+              border-color: rgba(63, 123, 87, 0.65);
+              background: rgba(63, 123, 87, 0.12);
+
+              .action-tool {
+                background: linear-gradient(150deg, #4f8a66, #2f6446);
+              }
+
+              .punch-body {
+                animation: punchDrop 0.35s ease-out;
+              }
+
+              .punch-hole {
+                background: #d8f0df;
+                box-shadow:
+                  0 0 0 2px rgba(63, 123, 87, 0.5),
+                  inset 0 1px 2px rgba(0, 0, 0, 0.5);
+              }
+
+              .action-copy strong,
+              .action-copy small {
+                color: var(--bp-green);
+              }
+            }
+          }
+
+          &.like {
+            &.sealed {
+              border-color: rgba(168, 68, 58, 0.6);
+              background: rgba(168, 68, 58, 0.1);
+
+              .action-tool {
+                background: linear-gradient(150deg, #b95449, #8e3129);
+
+                svg {
+                  color: #fff1d5;
+                  animation: stampPress 0.4s ease-out;
+                }
+              }
+
+              .action-copy strong,
+              .action-copy small {
+                color: var(--bp-red);
+              }
+            }
+          }
+
+          &.view {
+            .action-tool {
+              background: linear-gradient(150deg, #8a6b3e, #5d4727);
+            }
+
+            &:hover .action-tool svg {
+              transform: rotate(8deg) scale(1.1);
+            }
+
+            .action-tool svg {
+              transition: transform 0.25s ease;
+            }
+          }
         }
       }
 
-      .card-content {
-        padding: 20px;
-        position: relative;
+      // 右侧留存副券：撕口 + 条码 + 航班号
+      .bp-stub {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
         z-index: 2;
-        flex: 1;
+        width: 52px;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 0 18px;
+        border-left: 1px dashed rgba(39, 59, 74, 0.35);
+        border-radius: 0 14px 14px 0;
+        background: linear-gradient(180deg, #e6d5b3, #dcc69f);
 
-        .photographer-header {
-          display: flex;
-          gap: 14px;
-          margin-bottom: 14px;
-
-          .avatar-wrapper {
-            position: relative;
-            width: 60px;
-            height: 60px;
-            flex-shrink: 0;
-
-            // LandscapeImage 内部 img 不带本组件 scopeId，class 经 $attrs 落在 img 上
-            :deep(.avatar) {
-              width: 100%;
-              height: 100%;
-              border-radius: 50%;
-              object-fit: cover;
-              border: 2px solid rgba(212, 148, 58, 0.6);
-              box-shadow:
-                0 8px 25px rgba(0, 0, 0, 0.5),
-                0 0 20px rgba(212, 148, 58, 0.15);
-              transition: all 0.4s ease;
-            }
-
-            .avatar-ring {
-              position: absolute;
-              inset: -4px;
-              border: 1px solid rgba(212, 148, 58, 0.3);
-              border-radius: 50%;
-              animation: ringRotate 15s linear infinite;
-            }
-
-            &:hover :deep(.avatar) {
-              transform: scale(1.05);
-              border-color: rgba(212, 148, 58, 1);
-              box-shadow:
-                0 8px 25px rgba(0, 0, 0, 0.5),
-                0 0 30px rgba(212, 148, 58, 0.3);
-            }
-          }
-
-          .photographer-info {
-            flex: 1;
-
-            .name {
-              font-size: 20px;
-              font-weight: 800;
-              background: linear-gradient(
-                135deg,
-                #fff 0%,
-                rgba(255, 200, 120, 1) 100%
-              );
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
-              background-clip: text;
-              margin: 0 0 5px;
-              letter-spacing: -0.3px;
-            }
-
-            .title {
-              font-size: 12px;
-              color: rgba(255, 183, 77, 0.85);
-              margin: 0 0 8px;
-              font-weight: 600;
-              letter-spacing: 0.5px;
-            }
-
-            .specialty-tags {
-              display: flex;
-              gap: 6px;
-              flex-wrap: wrap;
-
-              .tag {
-                padding: 4px 10px;
-                background: linear-gradient(
-                  180deg,
-                  rgba(212, 148, 58, 0.28) 0%,
-                  rgba(180, 100, 30, 0.18) 100%
-                );
-                border: 1px solid rgba(212, 148, 58, 0.4);
-                border-top-color: rgba(255, 183, 77, 0.5);
-                border-bottom-color: rgba(180, 100, 30, 0.25);
-                border-radius: 4px;
-                font-size: 12px;
-                color: rgba(255, 255, 255, 0.9);
-                font-weight: 600;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-                transition: all 0.3s ease;
-                cursor: pointer;
-                box-shadow:
-                  0 2px 6px rgba(0, 0, 0, 0.25),
-                  inset 0 1px 0 rgba(255, 183, 77, 0.2),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-
-                &:nth-child(3n + 1) {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(245, 158, 11, 0.22) 0%,
-                    rgba(217, 119, 6, 0.12) 100%
-                  );
-                  border: 1px solid rgba(245, 158, 11, 0.35);
-                  border-top-color: rgba(251, 191, 36, 0.45);
-                  border-bottom-color: rgba(217, 119, 6, 0.2);
-                  box-shadow:
-                    0 2px 6px rgba(0, 0, 0, 0.25),
-                    inset 0 1px 0 rgba(251, 191, 36, 0.2),
-                    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  color: rgba(251, 191, 36, 0.95);
-
-                  &:hover {
-                    background: linear-gradient(
-                      180deg,
-                      rgba(245, 158, 11, 0.35) 0%,
-                      rgba(217, 119, 6, 0.2) 100%
-                    );
-                    box-shadow:
-                      0 5px 14px rgba(245, 158, 11, 0.25),
-                      inset 0 1px 0 rgba(251, 191, 36, 0.3),
-                      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  }
-                }
-
-                &:nth-child(3n + 2) {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(6, 182, 212, 0.22) 0%,
-                    rgba(8, 145, 178, 0.12) 100%
-                  );
-                  border: 1px solid rgba(6, 182, 212, 0.35);
-                  border-top-color: rgba(34, 211, 238, 0.45);
-                  border-bottom-color: rgba(8, 145, 178, 0.2);
-                  box-shadow:
-                    0 2px 6px rgba(0, 0, 0, 0.25),
-                    inset 0 1px 0 rgba(34, 211, 238, 0.2),
-                    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  color: rgba(34, 211, 238, 0.95);
-
-                  &:hover {
-                    background: linear-gradient(
-                      180deg,
-                      rgba(6, 182, 212, 0.35) 0%,
-                      rgba(8, 145, 178, 0.2) 100%
-                    );
-                    box-shadow:
-                      0 5px 14px rgba(6, 182, 212, 0.25),
-                      inset 0 1px 0 rgba(34, 211, 238, 0.3),
-                      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  }
-                }
-
-                &:nth-child(3n) {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(244, 63, 94, 0.22) 0%,
-                    rgba(225, 29, 72, 0.12) 100%
-                  );
-                  border: 1px solid rgba(244, 63, 94, 0.35);
-                  border-top-color: rgba(251, 113, 133, 0.45);
-                  border-bottom-color: rgba(225, 29, 72, 0.2);
-                  box-shadow:
-                    0 2px 6px rgba(0, 0, 0, 0.25),
-                    inset 0 1px 0 rgba(251, 113, 133, 0.2),
-                    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  color: rgba(251, 113, 133, 0.95);
-
-                  &:hover {
-                    background: linear-gradient(
-                      180deg,
-                      rgba(244, 63, 94, 0.35) 0%,
-                      rgba(225, 29, 72, 0.2) 100%
-                    );
-                    box-shadow:
-                      0 5px 14px rgba(244, 63, 94, 0.25),
-                      inset 0 1px 0 rgba(251, 113, 133, 0.3),
-                      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                  }
-                }
-
-                &:hover {
-                  transform: translateY(-2px);
-                }
-              }
-            }
-          }
+        .stub-notch {
+          position: absolute;
+          left: -6px;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: #15161a;
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
         }
 
-        .bio {
-          font-size: 14px;
-          color: rgba(255, 255, 255, 0.7);
-          line-height: 1.7;
-          margin: 0 0 16px;
-          font-weight: 400;
-          border-left: 2px solid rgba(212, 148, 58, 0.3);
-          padding-left: 10px;
+        .stub-notch.top {
+          top: 38px;
         }
 
-        .stats-row {
-          display: flex;
-          gap: 4px;
-          margin-bottom: 16px;
-
-          .stat {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex: 1;
-            justify-content: center;
-            padding: 6px 4px;
-            background: linear-gradient(
-              180deg,
-              rgba(30, 16, 10, 0.6) 0%,
-              rgba(24, 14, 8, 0.5) 100%
-            );
-            border-radius: 4px;
-            border: 1px solid rgba(212, 148, 58, 0.2);
-            border-top-color: rgba(212, 148, 58, 0.3);
-            border-bottom-color: rgba(180, 100, 30, 0.15);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            box-shadow:
-              0 3px 8px rgba(0, 0, 0, 0.25),
-              inset 0 1px 0 rgba(212, 148, 58, 0.15),
-              inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-
-            &:hover {
-              background: linear-gradient(
-                180deg,
-                rgba(36, 20, 14, 0.7) 0%,
-                rgba(30, 16, 10, 0.6) 100%
-              );
-              border-color: rgba(212, 148, 58, 0.4);
-              border-top-color: rgba(255, 183, 77, 0.5);
-              transform: translateY(-3px);
-              box-shadow:
-                0 8px 18px rgba(0, 0, 0, 0.35),
-                0 0 15px rgba(212, 148, 58, 0.15),
-                inset 0 1px 0 rgba(255, 183, 77, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-            }
-
-            svg {
-              width: 14px;
-              height: 14px;
-            }
-
-            &:nth-child(1) {
-              svg {
-                color: rgba(245, 158, 11, 0.85);
-              }
-
-              .value {
-                background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
-
-            &:nth-child(2) {
-              svg {
-                color: rgba(6, 182, 212, 0.85);
-              }
-
-              .value {
-                background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
-
-            &:nth-child(3) {
-              svg {
-                color: rgba(244, 63, 94, 0.85);
-              }
-
-              .value {
-                background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
-
-            &:nth-child(4) {
-              svg {
-                color: rgba(16, 185, 129, 0.85);
-              }
-
-              .value {
-                background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-              }
-            }
-
-            .value {
-              display: inline;
-              font-size: 13px;
-              font-weight: 800;
-              background: linear-gradient(
-                135deg,
-                #fff 0%,
-                rgba(255, 200, 120, 1) 100%
-              );
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
-              background-clip: text;
-            }
-
-            .label {
-              font-size: 10px;
-              color: rgba(255, 255, 255, 0.5);
-              font-weight: 600;
-              letter-spacing: 0.5px;
-              text-transform: uppercase;
-            }
-          }
+        .stub-notch.bottom {
+          bottom: 38px;
         }
 
-        .works-preview {
+        .stub-vertical {
+          font-family: $mono;
+          font-size: 9px;
+          font-weight: 900;
+          letter-spacing: 2px;
+          color: rgba(39, 59, 74, 0.55);
+          writing-mode: vertical-rl;
+          text-orientation: mixed;
+          transform: rotate(180deg);
+        }
+
+        .stub-barcode {
+          // 纵向条码：横条纹沿竖向堆叠
+          width: 13px;
+          height: 118px;
+          background: repeating-linear-gradient(
+            0deg,
+            var(--bp-ink) 0 2px,
+            transparent 2px 4px,
+            var(--bp-ink) 4px 5px,
+            transparent 5px 8px
+          );
+          opacity: 0.75;
+        }
+
+        .stub-code {
+          font-family: $mono;
+          font-size: 11px;
+          font-weight: 900;
+          color: var(--bp-red);
+        }
+      }
+
+      // ---------- 材质增强：纸张厚度、金属件与票根落差 ----------
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -3px 0 rgba(120, 90, 50, 0.16),
+        0 3px 0 #d8c7a4,
+        0 6px 0 #bfa87d,
+        0 10px 0 rgba(90, 60, 20, 0.18),
+        0 18px 28px rgba(0, 0, 0, 0.38),
+        0 30px 48px rgba(0, 0, 0, 0.28);
+
+      // ▼ 强化样式中的卡片容器 hover 也已移除
+
+      .luggage-tag {
+        border-width: 2px;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -3px 4px rgba(0, 0, 0, 0.45),
+          0 2px 0 #1a2a34,
+          0 6px 0 rgba(18, 30, 38, 0.55),
+          0 12px 18px rgba(0, 0, 0, 0.45);
+
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 3px;
+          border: 1px dashed rgba(255, 255, 255, 0.28);
+          border-radius: 8px 8px 2px 2px;
+          pointer-events: none;
+        }
+
+        .tag-name {
+          font-size: 13px;
+          letter-spacing: 0.3px;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .tag-code {
+          font-size: 10px;
+          color: rgba(255, 255, 255, 0.82);
+        }
+
+        .tag-photo {
+          box-shadow:
+            inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+            0 2px 0 rgba(0, 0, 0, 0.35),
+            0 4px 7px rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      .bp-ticket-title .barcode {
+        filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+      }
+
+      .destination-window {
+        box-shadow:
+          0 0 0 1px rgba(39, 59, 74, 0.35),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+          0 3px 0 #d8c7a4,
+          0 6px 0 rgba(147, 119, 75, 0.28),
+          0 10px 16px rgba(90, 60, 20, 0.22);
+
+        .dest-stamp {
+          position: absolute;
+          right: 8px;
+          bottom: 8px;
+          width: 48px;
+          height: 48px;
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 4px;
-          margin-bottom: 16px;
+          place-content: center;
+          gap: 1px;
+          color: rgba(168, 68, 58, 0.78);
+          text-align: center;
+          border: 2px solid rgba(168, 68, 58, 0.55);
+          border-radius: 50%;
+          opacity: 0.9;
+          transform: rotate(-12deg);
+          box-shadow:
+            inset 0 0 0 1px rgba(168, 68, 58, 0.2),
+            0 1px 2px rgba(90, 40, 30, 0.18);
+          pointer-events: none;
 
-          .preview-item {
-            position: relative;
-            aspect-ratio: 16/10;
-            border-radius: 3px;
-            overflow: hidden;
-            cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            transition: all 0.4s ease;
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px dashed rgba(168, 68, 58, 0.35);
+            border-radius: 50%;
+          }
 
-            // LandscapeImage 内部 img 不带本组件 scopeId，:deep 才能命中
-            :deep(img) {
-              width: 100%;
-              height: 100%;
-              object-fit: cover;
-              transition: transform 0.5s ease;
-              filter: contrast(1.05);
-            }
+          .stamp-ring {
+            font-family: $mono;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1;
+          }
 
-            .preview-overlay {
-              position: absolute;
-              inset: 0;
-              background: rgba(18, 10, 6, 0.75);
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              opacity: 0;
-              transition: opacity 0.4s ease;
-
-              svg {
-                width: 24px;
-                height: 24px;
-                color: rgba(255, 255, 255, 0.8);
-              }
-            }
-
-            &:hover {
-              transform: scale(1.06);
-              border-color: rgba(212, 148, 58, 0.4);
-              z-index: 3;
-
-              :deep(img) {
-                transform: scale(1.12);
-              }
-
-              .preview-overlay {
-                opacity: 1;
-              }
-            }
-
-            &.preview-more {
-              .more-overlay {
-                position: absolute;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.6);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 2;
-
-                .more-count {
-                  font-size: 16px;
-                  font-weight: 700;
-                  color: rgba(255, 255, 255, 0.9);
-                  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                }
-              }
-
-              :deep(img) {
-                filter: blur(1px) brightness(0.5);
-              }
-
-              &:hover {
-                .more-overlay {
-                  background: rgba(0, 0, 0, 0.45);
-
-                  .more-count {
-                    color: rgba(255, 183, 77, 1);
-                  }
-                }
-              }
-            }
+          .stamp-year {
+            font-family: $mono;
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: 1px;
           }
         }
 
-        .card-actions {
-          margin-top: auto;
-          display: flex;
-          gap: 8px;
+        .dest-name {
+          font-size: 14px;
+          font-weight: 900;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.18),
+            0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+      }
 
-          .action-btn {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 11px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border: none;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
+      // field-label：字段标签加深（代表作品 / PHOTOGRAPHER）
+      .route-grid .field-label {
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 1.1px;
+        color: #1d3245;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
 
-            svg {
-              width: 16px;
-              height: 16px;
-            }
+      // ABOUT：横跨 route-grid 两列，填满整行
+      .route-grid .about-row {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px dotted rgba(39, 59, 74, 0.2);
 
-            .like-icon {
-              width: 22px;
-              height: 22px;
-            }
+        .bio-label {
+          display: block;
+          font-family: $mono;
+          font-size: 12px;
+          font-weight: 900;
+          letter-spacing: 1.8px;
+          color: #a8322a;
+        }
 
-            &.follow {
-              background: linear-gradient(
-                180deg,
-                #f59e0b 0%,
-                #d97706 40%,
-                #b45309 100%
-              );
-              color: #fff;
-              box-shadow:
-                0 6px 18px rgba(217, 119, 6, 0.45),
-                0 2px 4px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(255, 255, 255, 0.25),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-              position: relative;
-              overflow: hidden;
+        p {
+          margin: 6px 0 0;
+          font-size: 14px;
+          font-weight: 800;
+          line-height: 1.5;
+          color: #47535e;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+      }
 
-              &::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(
-                  90deg,
-                  transparent 0%,
-                  rgba(255, 255, 255, 0.2) 50%,
-                  transparent 100%
-                );
-                transition: left 0.5s ease;
-              }
+      // 荣誉行：横跨两列，金色奖章风（HONORS 标签 + 奖杯 + 奖项文字）
+      .route-grid .honors-line {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 6px;
 
-              &:hover {
-                transform: translateY(-3px);
-                box-shadow:
-                  0 10px 28px rgba(217, 119, 6, 0.55),
-                  0 4px 8px rgba(0, 0, 0, 0.2),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.3),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+        // 金色火漆印风格的浅金底
+        background: linear-gradient(
+          120deg,
+          rgba(240, 200, 110, 0.16) 0%,
+          rgba(212, 168, 82, 0.1) 100%
+        );
+        border: 1px solid rgba(160, 120, 40, 0.35);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 235, 190, 0.55),
+          inset 0 -1px 0 rgba(120, 90, 40, 0.12),
+          0 1px 2px rgba(90, 60, 20, 0.12);
 
-                &::before {
-                  left: 100%;
-                }
-              }
+        .honors-label {
+          flex-shrink: 0;
+          font-family: $mono;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 1.6px;
+          color: #7a5a28;
+        }
 
-              &.following {
-                background: linear-gradient(
-                  180deg,
-                  rgba(30, 18, 12, 0.9) 0%,
-                  rgba(20, 12, 8, 0.85) 100%
-                );
-                border: 1px solid rgba(212, 148, 58, 0.5);
-                border-top-color: rgba(255, 183, 77, 0.4);
-                box-shadow:
-                  0 3px 8px rgba(0, 0, 0, 0.3),
-                  inset 0 1px 0 rgba(212, 148, 58, 0.15),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                color: rgba(255, 255, 255, 0.8);
+        .honors-icon {
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
 
-                &:hover {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(36, 20, 14, 0.95) 0%,
-                    rgba(30, 16, 10, 0.9) 100%
-                  );
-                  box-shadow:
-                    0 5px 14px rgba(0, 0, 0, 0.35),
-                    inset 0 1px 0 rgba(255, 183, 77, 0.2),
-                    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-                }
-              }
-            }
+          // 黄铜奖章面
+          background: radial-gradient(
+            circle at 38% 32%,
+            #ffe9a8 0%,
+            #d4a852 55%,
+            #7a5a28 100%
+          );
+          border: 1px solid rgba(90, 66, 22, 0.55);
+          box-shadow:
+            inset 0 1px 1px rgba(255, 240, 200, 0.6),
+            inset 0 -1px 1px rgba(60, 42, 10, 0.5),
+            0 1px 2px rgba(70, 50, 15, 0.35);
 
-            &.view {
-              background: linear-gradient(
-                180deg,
-                rgba(30, 18, 12, 0.7) 0%,
-                rgba(20, 12, 8, 0.6) 100%
-              );
-              border: 1px solid rgba(212, 148, 58, 0.35);
-              border-top-color: rgba(255, 183, 77, 0.35);
-              border-bottom-color: rgba(180, 100, 30, 0.2);
-              color: rgba(255, 255, 255, 0.85);
-              box-shadow:
-                0 3px 8px rgba(0, 0, 0, 0.25),
-                inset 0 1px 0 rgba(212, 148, 58, 0.15),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+          svg {
+            width: 13px;
+            height: 13px;
+            color: #4a3208;
+            filter: drop-shadow(0 1px 0 rgba(255, 235, 180, 0.4));
+          }
+        }
 
-              &:hover {
-                background: linear-gradient(
-                  180deg,
-                  rgba(36, 20, 14, 0.9) 0%,
-                  rgba(30, 16, 10, 0.8) 100%
-                );
-                border-color: rgba(212, 148, 58, 0.55);
-                border-top-color: rgba(255, 183, 77, 0.5);
-                transform: translateY(-2px);
-                box-shadow:
-                  0 6px 16px rgba(0, 0, 0, 0.35),
-                  0 0 10px rgba(212, 148, 58, 0.1),
-                  inset 0 1px 0 rgba(255, 183, 77, 0.2),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-              }
-            }
+        .honors-text {
+          min-width: 0;
+          overflow: hidden;
+          font-size: 13px;
+          font-weight: 900;
+          letter-spacing: 0.2px;
+          color: #6b4d18;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+        }
+      }
 
-            &.secondary {
-              background: linear-gradient(
-                180deg,
-                rgba(40, 30, 20, 0.85) 0%,
-                rgba(28, 20, 14, 0.75) 100%
-              );
-              border: 1px solid rgba(212, 148, 58, 0.4);
-              border-top-color: rgba(255, 183, 77, 0.35);
-              border-bottom-color: rgba(160, 100, 40, 0.25);
-              color: rgba(255, 230, 180, 0.9);
-              box-shadow:
-                0 4px 12px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 200, 120, 0.12),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-              position: relative;
-              overflow: hidden;
+      // 名字：最深 + 最大
+      .passenger .passenger-name {
+        font-size: 32px;
+        color: #0a1420;
+        text-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.85),
+          0 2px 2px rgba(0, 0, 0, 0.08);
+      }
 
-              .count {
-                font-size: 13px;
-                font-weight: 700;
-                opacity: 0.95;
-              }
+      // 头衔：大幅加深加大
+      .passenger .passenger-title {
+        font-size: 18px;
+        font-weight: 900;
+        color: #0a1420;
+        letter-spacing: 0.4px;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      }
 
-              svg {
-                stroke: rgba(255, 200, 120, 0.9);
-                transition: all 0.3s ease;
-              }
+      .passenger .pass-tags .pass-tag {
+        padding: 6px 12px;
+        font-size: 16px;
+        font-weight: 900;
+        color: #0a1420;
+        border-color: rgba(10, 20, 32, 0.45);
+        background: linear-gradient(180deg, #fffdf4, rgba(255, 255, 255, 0.48));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 1px 0 rgba(255, 255, 255, 0.8),
+          0 2px 3px rgba(90, 60, 20, 0.12);
+      }
 
-              &::before {
-                content: '';
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                width: 0;
-                height: 0;
-                background: radial-gradient(
-                  circle,
-                  rgba(212, 148, 58, 0.3) 0%,
-                  transparent 70%
-                );
-                transform: translate(-50%, -50%);
-                transition: all 0.4s ease;
-                border-radius: 50%;
-              }
+      // 乘客区底部淡分隔（与 flight-stats 之间）
+      .route-grid::after {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 0;
+        margin-top: 14px;
+        border-top: 1px dotted rgba(39, 59, 74, 0.2);
+        grid-column: 1 / -1;
+      }
 
-              &:hover {
-                background: linear-gradient(
-                  180deg,
-                  rgba(50, 38, 26, 0.95) 0%,
-                  rgba(36, 26, 18, 0.85) 100%
-                );
-                border-color: rgba(255, 183, 77, 0.6);
-                border-top-color: rgba(255, 200, 120, 0.5);
-                transform: translateY(-2px);
-                box-shadow:
-                  0 8px 20px rgba(0, 0, 0, 0.4),
-                  0 0 12px rgba(212, 148, 58, 0.15),
-                  inset 0 1px 0 rgba(255, 200, 120, 0.18),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+      .flight-stats {
+        position: relative;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.58),
+          rgba(244, 232, 207, 0.36)
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.82),
+          inset 0 -1px 0 rgba(90, 60, 20, 0.12),
+          0 2px 0 rgba(120, 90, 50, 0.18),
+          0 5px 9px rgba(90, 60, 20, 0.12);
 
-                svg {
-                  stroke: rgba(255, 220, 160, 1);
-                  transform: scale(1.1);
-                }
+        // stats 与 works-stubs 之间加淡分隔
+        &::after {
+          content: '';
+          display: block;
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -10px;
+          height: 0;
+          border-bottom: 1px dotted rgba(39, 59, 74, 0.2);
+          pointer-events: none;
+        }
+      }
 
-                &::before {
-                  width: 100%;
-                  height: 100%;
-                }
-              }
+      .flight-stats .flight-stat {
+        // 各统计项色系由修饰类注入，数字统一近黑
+        --stat-c: #1d3245;
 
-              &:active {
-                transform: translateY(0);
-                box-shadow:
-                  0 2px 6px rgba(0, 0, 0, 0.3),
-                  inset 0 1px 2px rgba(0, 0, 0, 0.2);
-              }
+        padding: 11px 4px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.32),
+          transparent 70%
+        );
 
-              &.active {
-                background: linear-gradient(
-                  180deg,
-                  rgba(212, 148, 58, 0.5) 0%,
-                  rgba(180, 100, 30, 0.4) 100%
-                );
-                border-color: rgba(255, 183, 77, 0.7);
-                border-top-color: rgba(255, 200, 120, 0.6);
-                color: #fff;
-                box-shadow:
-                  0 6px 18px rgba(217, 119, 6, 0.4),
-                  0 0 15px rgba(212, 148, 58, 0.3),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.2),
-                  inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        &.works {
+          --stat-c: #2b5f8f; // 作品：蓝
+        }
 
-                svg {
-                  stroke: #fff;
-                  fill: rgba(255, 255, 255, 0.3);
-                }
+        &.views {
+          --stat-c: #1e6e5f; // 浏览：青绿
+        }
 
-                &:hover {
-                  background: linear-gradient(
-                    180deg,
-                    rgba(222, 158, 68, 0.6) 0%,
-                    rgba(190, 110, 40, 0.5) 100%
-                  );
-                  box-shadow:
-                    0 10px 28px rgba(217, 119, 6, 0.5),
-                    0 0 20px rgba(212, 148, 58, 0.4),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-                    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-                }
-              }
-            }
+        &.likes {
+          --stat-c: #a8322a; // 点赞：红
+        }
+
+        &.followers {
+          --stat-c: #7a5a28; // 粉丝：金棕
+        }
+
+        // stat-code 英文码与中文同色系
+        .stat-code {
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 1.4px;
+          color: var(--stat-c);
+          opacity: 0.8;
+          margin-bottom: 2px;
+        }
+
+        // stat-label 中文标签
+        .stat-label {
+          font-size: 15px;
+          font-weight: 900;
+          letter-spacing: 0.3px;
+          color: var(--stat-c);
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+          margin-bottom: 3px;
+
+          svg {
+            width: 16px;
+            height: 16px;
+            color: var(--stat-c);
+          }
+        }
+
+        // 数字 → 黑色，字号适度
+        strong {
+          font-size: 20px;
+          font-weight: 900;
+          color: #0a1420;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+      }
+
+      // 作品区标题 → 大幅加深加大
+      .works-stubs .stub-head {
+        font-size: 15px;
+        font-weight: 900;
+        color: #0a1420;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+
+        // 右侧作品数量（XX PHOTOS）→ 加深加大
+        span:nth-child(2) {
+          font-size: 14px;
+          letter-spacing: 1px;
+          color: #0a1420;
+          font-weight: 900;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+      }
+
+      .works-stubs .work-stub {
+        // 高度完全由内容（图片+标题）撑出，不设最小高度
+        height: auto;
+        padding: 6px;
+        background: linear-gradient(
+          165deg,
+          #fff8e8 0%,
+          #f3e4c4 55%,
+          #e7d4af 100%
+        );
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.85),
+          inset 0 -2px 0 rgba(120, 90, 50, 0.12),
+          0 2px 0 rgba(120, 90, 50, 0.22),
+          0 5px 8px rgba(90, 60, 20, 0.18);
+
+        .stub-photo {
+          height: 58px;
+          box-shadow:
+            inset 0 0 0 1px rgba(39, 59, 74, 0.15),
+            0 2px 4px rgba(90, 60, 20, 0.2);
+        }
+
+        // 图片与标题的间距
+        gap: 5px;
+
+        // 标题行（仅剩 title，无日期）
+        .stub-info {
+          gap: 0;
+        }
+
+        // 作品标题 → 适度字号，单行省略
+        .stub-info strong {
+          font-size: 15px;
+          font-weight: 900;
+          line-height: 1.2;
+          color: #0a1420;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        // VIEW 角标 → 装饰性调淡保留
+        .stub-tear {
+          font-size: 9px;
+          font-weight: 900;
+          letter-spacing: 1.8px;
+          color: rgba(39, 59, 74, 0.4);
+        }
+
+        // 撕口虚线装饰（stub-perf 为空 span，仅作装饰）
+        .stub-perf {
+          border-left-color: rgba(39, 59, 74, 0.45);
+
+          &::before,
+          &::after {
+            content: '';
+            position: absolute;
+            left: -3px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f3e4c4;
+            box-shadow: inset 0 1px 1px rgba(90, 60, 20, 0.35);
+          }
+
+          &::before {
+            top: -4px;
+          }
+
+          &::after {
+            bottom: -4px;
+          }
+        }
+      }
+
+      // works-stubs 与 bp-actions 之间加淡分隔
+      .works-stubs {
+        position: relative;
+
+        &::after {
+          content: '';
+          display: block;
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -10px;
+          height: 0;
+          border-bottom: 1px dotted rgba(39, 59, 74, 0.18);
+          pointer-events: none;
+        }
+      }
+
+      // 数据行整体：固定三列等宽，避免挤压
+      .bp-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .bp-actions .bp-action {
+        min-height: 46px;
+        padding: 8px;
+        gap: 8px;
+        border-color: rgba(39, 59, 74, 0.36);
+        background: linear-gradient(180deg, #fffdf4 0%, #f6ead1 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -2px 0 rgba(120, 90, 50, 0.18),
+          0 3px 0 rgba(120, 90, 50, 0.28),
+          0 6px 10px rgba(90, 60, 20, 0.18);
+
+        // 按钮内部 icon 容器：加深、适度大小
+        .action-tool {
+          flex: 0 0 30px;
+          width: 30px;
+          height: 30px;
+          border-radius: 4px;
+
+          // 更深的金属蓝
+          background: linear-gradient(
+            150deg,
+            #2a4258 0%,
+            #1a2d3d 55%,
+            #0e1f2d 100%
+          );
+          color: #f6e7c5;
+          border: 1px solid rgba(10, 20, 30, 0.5);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.25),
+            inset 0 -3px 5px rgba(0, 0, 0, 0.6),
+            0 2px 0 rgba(0, 0, 0, 0.35),
+            0 4px 7px rgba(0, 0, 0, 0.25);
+
+          svg {
+            width: 16px;
+            height: 16px;
+            color: #f8ebcc;
+            filter: drop-shadow(0 1px 0 rgba(255, 230, 180, 0.25));
+          }
+        }
+
+        .action-copy {
+          flex: 1 1 auto;
+          min-width: 0;
+          gap: 3px;
+
+          strong {
+            overflow: hidden;
+            font-size: 15px;
+            font-weight: 900;
+            line-height: 1.15;
+            color: #0a1420;
+            letter-spacing: 0.2px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+          }
+
+          small {
+            overflow: hidden;
+            font-family: $mono;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: 0.8px;
+            color: #2a4258;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        // 查看详情按钮保留棕铜色系（避免被上方统一深蓝覆盖）
+        &.view .action-tool {
+          background: linear-gradient(150deg, #8a6b3e, #5d4727);
+          border-color: rgba(40, 26, 10, 0.5);
+        }
+      }
+
+      .bp-stub {
+        background: linear-gradient(180deg, #ecdcbc 0%, #d8c09a 100%);
+        box-shadow:
+          inset 2px 0 3px rgba(255, 255, 255, 0.45),
+          inset -2px 0 4px rgba(90, 60, 20, 0.18),
+          3px 0 8px rgba(0, 0, 0, 0.12);
+
+        .stub-vertical {
+          font-size: 10px;
+          color: rgba(39, 59, 74, 0.75);
+        }
+
+        .stub-barcode {
+          height: 118px;
+          padding: 3px;
+          background-color: rgba(255, 255, 255, 0.28);
+          box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.4);
+        }
+
+        .stub-code {
+          font-size: 12px;
+          text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+      }
+
+      // 平板
+      @media (max-width: 1200px) {
+        padding: 18px 64px 18px 16px;
+
+        &::before {
+          right: 52px;
+        }
+
+        .bp-stub {
+          width: 52px;
+        }
+
+        .flight-no {
+          margin-right: 64px;
+        }
+
+        .route-grid {
+          gap: 14px;
+        }
+
+        .destination-window {
+          height: 124px;
+        }
+
+        .work-stub {
+          height: 108px;
+
+          .stub-photo {
+            height: 60px;
+          }
+        }
+      }
+
+      // 手机
+      @media (max-width: 768px) {
+        min-height: 0;
+        padding: 14px 46px 14px 12px;
+
+        &::before {
+          top: 10px;
+          right: 38px;
+          bottom: 10px;
+        }
+
+        .bp-stub {
+          width: 38px;
+          padding: 18px 0 14px;
+
+          .stub-vertical {
+            font-size: 8px;
+            letter-spacing: 1px;
+          }
+
+          .stub-barcode {
+            width: 10px;
+            height: 78px;
+          }
+        }
+
+        .tag-string {
+          right: 58px;
+        }
+
+        .luggage-tag {
+          top: -14px;
+          right: 8px;
+          width: 58px;
+          padding: 10px 4px 6px;
+
+          .tag-photo {
+            width: 44px;
+            height: 44px;
+          }
+
+          .tag-name {
+            font-size: 10px;
+          }
+        }
+
+        .bp-header {
+          align-items: flex-start;
+          gap: 6px;
+
+          .brand-text strong {
+            font-size: 13px;
+          }
+
+          .brand-text small {
+            font-size: 9px;
+          }
+
+          .flight-no strong {
+            font-size: 15px;
+          }
+        }
+
+        .bp-ticket-title {
+          padding: 10px 0 12px;
+
+          .ticket-title {
+            font-size: 24px;
+            letter-spacing: 2px;
+          }
+
+          .barcode {
+            width: 74px;
+          }
+        }
+
+        .route-grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .destination-window {
+          height: 130px;
+        }
+
+        .passenger-name {
+          font-size: 21px;
+        }
+
+        .flight-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+
+          .flight-stat:nth-child(2) {
+            border-right: none;
+          }
+
+          .flight-stat:nth-child(-n + 2) {
+            border-bottom: 1px solid var(--bp-line);
+          }
+        }
+
+        .works-stubs {
+          .stub-row {
+            flex-wrap: wrap;
+          }
+
+          .work-stub {
+            flex: 0 0 calc(50% - 3px);
+          }
+
+          .stub-more {
+            flex: 0 0 calc(50% - 5px);
+            min-height: 92px;
+          }
+        }
+
+        .bp-actions {
+          grid-template-columns: 1fr;
+          gap: 7px;
+
+          .bp-action {
+            padding: 7px 8px;
           }
         }
       }
@@ -917,24 +2253,45 @@
   }
 }
 
-@keyframes iconFloat {
+// 打孔器下压：打孔瞬间有短促行程
+@keyframes punchDrop {
   0%,
   100% {
     transform: translateY(0);
   }
 
-  50% {
-    transform: translateY(-8px);
+  45% {
+    transform: translateY(3px);
   }
 }
 
-@keyframes ringRotate {
-  from {
-    transform: rotate(0deg);
+// 橡皮章盖章：先抬起再压回，带轻微歪斜
+@keyframes stampPress {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.25);
   }
 
-  to {
-    transform: rotate(360deg);
+  60% {
+    opacity: 1;
+    transform: rotate(6deg) scale(0.92);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+// 副券被撕动：向外轻拉再回弹
+@keyframes stubTear {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateX(5px) rotate(2deg);
   }
 }
 
@@ -942,9 +2299,13 @@
   .featured-photographers-section {
     padding: 60px 30px;
 
+    .section-header .header-clapper .clapper-body {
+      min-width: 0;
+    }
+
     .featured-grid {
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 30px;
     }
   }
 }
@@ -952,6 +2313,109 @@
 @media (max-width: 768px) {
   .featured-photographers-section {
     padding: 40px 20px;
+
+    .section-header .header-clapper {
+      margin-top: 24px;
+
+      .clapper-stick {
+        height: 24px;
+        margin: 0 4px -2px;
+        background: repeating-linear-gradient(
+          -55deg,
+          #f2f0ea 0 14px,
+          #17181c 14px 28px
+        );
+
+        .hinge {
+          width: 10px;
+          height: 10px;
+
+          &.hinge-l {
+            left: 12px;
+          }
+
+          &.hinge-r {
+            right: 12px;
+          }
+        }
+      }
+
+      .clapper-body {
+        min-width: 0;
+        width: 100%;
+        padding: 14px 16px 13px;
+
+        .clapper-info {
+          flex-wrap: wrap;
+          margin-bottom: 12px;
+
+          .info-cell {
+            min-width: 62px;
+            padding: 5px 9px;
+
+            .info-label {
+              font-size: 9px;
+              letter-spacing: 1px;
+            }
+
+            .info-value {
+              font-size: 13px;
+            }
+
+            &.info-cell-wide {
+              min-width: 100%;
+              border-right: none;
+              border-top: 1px solid rgba(255, 255, 255, 0.14);
+            }
+          }
+        }
+
+        .clapper-inner {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+
+          .section-title {
+            font-size: 29px;
+            gap: 10px;
+            white-space: nowrap;
+
+            .title-icon {
+              width: 36px;
+              height: 36px;
+
+              svg {
+                width: 21px;
+                height: 21px;
+              }
+            }
+          }
+
+          .header-right {
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+
+          .section-desc {
+            font-size: 12px;
+            white-space: normal;
+          }
+        }
+
+        .clapper-footer {
+          margin-top: 12px;
+
+          .footer-code {
+            font-size: 9px;
+            letter-spacing: 0.5px;
+          }
+
+          .footer-mark {
+            font-size: 11px;
+          }
+        }
+      }
+    }
 
     .featured-grid {
       grid-template-columns: 1fr;
@@ -1037,5 +2501,18 @@
 
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-photographers-section {
+    .photographer-card.featured.boarding-pass,
+    .photographer-card.featured .punch-body,
+    .photographer-card.featured .action-tool svg,
+    .photographer-card.featured .stub-tear,
+    .footer-mark {
+      animation: none;
+      transition: none;
+    }
   }
 }

@@ -4,7 +4,7 @@ export {
   formatFileSize,
   parseCount,
 } from './format';
-export { getDifficultyLabel } from './calculation';
+export { getDifficultyLabel, sumWorkViews } from './calculation';
 export {
   guideModeMap,
   guideSeasonMap,

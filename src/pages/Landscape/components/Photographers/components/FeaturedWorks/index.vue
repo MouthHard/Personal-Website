@@ -1,42 +1,119 @@
 <template>
-  <section class="featured-works-section">
+  <section id="photographer-featured-works" class="featured-works-section">
     <div class="section-header">
-      <h2 class="section-title">
-        <span class="title-icon">
-          <ApertureIcon />
-        </span>
-        精选作品
-      </h2>
-      <p class="section-desc">来自优秀摄影师的代表作品</p>
-    </div>
-    <div v-if="featuredWorks.length > 0" class="film-carrier">
-      <div class="film-strip-edge top">
-        <div class="sprocket-row"></div>
-        <div class="edge-code">KODAK SAFETY FILM 5032 ▼</div>
-      </div>
-      <div class="film-body">
-        <button class="scroll-dial left" @click="scrollLeft">
-          <div class="dial-outer">
-            <div class="dial-ring outer-ring"></div>
-            <div class="dial-ring inner-ring"></div>
-            <div class="dial-arrow">
-              <ChevronLeftIcon :stroke-width="3" />
-            </div>
+      <div class="header-polaroid">
+        <span class="polaroid-tack" aria-hidden="true"></span>
+        <div class="polaroid-frame">
+          <div class="polaroid-inner">
+            <h2 class="section-title">
+              <span class="title-icon">
+                <ApertureIcon />
+              </span>
+              精选作品
+            </h2>
+            <p class="section-desc">来自优秀摄影师的代表作品</p>
           </div>
+        </div>
+        <div class="polaroid-caption">
+          <span class="caption-date">Curated with love</span>
+          <span class="caption-scribble" aria-hidden="true">♥</span>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="featuredWorks.length > 0" class="cork-board">
+      <!-- 软木墙四角图钉 -->
+      <span class="board-pin tl" aria-hidden="true"></span>
+      <span class="board-pin tr" aria-hidden="true"></span>
+      <span class="board-pin bl" aria-hidden="true"></span>
+      <span class="board-pin br" aria-hidden="true"></span>
+
+      <!-- 批次指示木牌 -->
+      <div class="batch-plate" aria-live="polite">
+        <span class="plate-label">BATCH</span>
+        <span class="plate-num">
+          {{ String(currentBatch + 1).padStart(2, '0') }} /
+          {{ String(totalBatches).padStart(2, '0') }}
+        </span>
+      </div>
+
+      <div class="board-body">
+        <button
+          class="pushpin-nav left"
+          aria-label="上一批作品"
+          @click="prevBatch"
+        >
+          <span class="pin-head"></span>
+          <span class="pin-needle"></span>
+          <span class="pin-arrow">
+            <ChevronLeftIcon :stroke-width="3" />
+          </span>
         </button>
-        <div ref="scrollContainerRef" class="works-scroll-container">
-          <div class="works-scroll">
-            <div
-              v-for="(work, index) in featuredWorks"
-              :key="work.id || `work-${index}`"
-              class="work-item"
-              :style="{ '--index': index }"
-              @click="$emit('preview', work)"
-            >
-              <div class="film-frame">
-                <div class="frame-edge top-edge"></div>
-                <div class="frame-edge bottom-edge"></div>
-                <div class="film-gate"></div>
+
+        <!-- key 绑定批次号，切换时整批重挂载以重播「钉照片」动画 -->
+        <div :key="currentBatch" class="works-grid">
+          <div
+            v-for="(work, index) in visibleWorks"
+            :key="work.id || `work-${currentBatch}-${index}`"
+            class="work-item"
+            :style="{
+              '--index': index,
+              '--tilt': `${[-2.5, 1.8, -1.2, 2.2, -1.8][index % 5]}deg`,
+            }"
+            @click="$emit('preview', work)"
+          >
+            <!-- 视频：老式电影胶片卡片 -->
+            <div v-if="work.type === 'video'" class="filmstrip">
+              <span class="film-pin" aria-hidden="true"></span>
+
+              <div class="film-body">
+                <!-- 上齿孔带 -->
+                <div class="film-perf film-perf-top" aria-hidden="true"></div>
+
+                <div class="film-frames">
+                  <div class="film-frame film-frame-main">
+                    <LandscapeImage
+                      loading="lazy"
+                      :src="work.image"
+                      :alt="work.title"
+                    />
+                    <span class="film-scratch" aria-hidden="true"></span>
+                    <span class="film-play" aria-hidden="true"></span>
+                    <span class="film-duration">
+                      {{ work.duration || '00:00' }}
+                    </span>
+                  </div>
+                  <div class="film-frame film-frame-sub" aria-hidden="true">
+                    <LandscapeImage loading="lazy" :src="work.image" alt="" />
+                  </div>
+                  <div class="film-frame film-frame-sub" aria-hidden="true">
+                    <LandscapeImage loading="lazy" :src="work.image" alt="" />
+                  </div>
+                </div>
+
+                <!-- 下齿孔带 + 边缘印刷字 -->
+                <div
+                  class="film-perf film-perf-bottom"
+                  aria-hidden="true"
+                ></div>
+                <div class="film-edge-print" aria-hidden="true">
+                  <span>KODAK 400TX</span>
+                  <span>SAFETY FILM</span>
+                  <span>{{ String(currentBatch + 1).padStart(2, '0') }}A</span>
+                </div>
+              </div>
+
+              <div class="film-caption">
+                <span class="film-title">{{ work.title }}</span>
+                <span class="film-reel">▶ {{ work.location || 'MOTION' }}</span>
+              </div>
+            </div>
+
+            <!-- 照片：拍立得卡片 -->
+            <div v-else class="polaroid">
+              <span class="polaroid-pin" aria-hidden="true"></span>
+
+              <div class="polaroid-photo">
                 <LandscapeImage
                   loading="lazy"
                   :src="work.image"
@@ -50,29 +127,28 @@
                   </div>
                 </div>
               </div>
-              <div class="frame-meta">
-                <span class="frame-number">
-                  {{ String(index + 1).padStart(2, '0') }}
+
+              <div class="polaroid-caption">
+                <span class="caption-date">
+                  {{ work.location || 'ON THE ROAD' }}
                 </span>
-                <span class="frame-divider">—</span>
-                <span class="frame-id">A</span>
+                <span class="caption-scribble">&hearts;</span>
               </div>
             </div>
           </div>
         </div>
-        <button class="scroll-dial right" @click="scrollRight">
-          <div class="dial-outer">
-            <div class="dial-ring outer-ring"></div>
-            <div class="dial-ring inner-ring"></div>
-            <div class="dial-arrow">
-              <ChevronRightIcon :stroke-width="3" />
-            </div>
-          </div>
+
+        <button
+          class="pushpin-nav right"
+          aria-label="下一批作品"
+          @click="nextBatch"
+        >
+          <span class="pin-head"></span>
+          <span class="pin-needle"></span>
+          <span class="pin-arrow">
+            <ChevronRightIcon :stroke-width="3" />
+          </span>
         </button>
-      </div>
-      <div class="film-strip-edge bottom">
-        <div class="sprocket-row"></div>
-        <div class="edge-code">▲ 5032 FILM SAFETY KODAK</div>
       </div>
     </div>
 
@@ -87,7 +163,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, onMounted, onUnmounted } from 'vue';
+  import { ref, computed, watch } from 'vue';
 
   import { useLandscapeDataStore } from '@/stores/landscape';
   import { useInteractionStore } from '@/stores/landscape';
@@ -101,11 +177,31 @@
     preview: [work: any];
   }>();
 
+  interface FeaturedWork {
+    id: string;
+    image: string;
+    videoUrl?: string;
+    title: string;
+    author: string;
+    authorId?: string;
+    authorAvatar?: string;
+    location: string;
+    category: string;
+    type: string;
+    duration: string;
+    likes: number;
+    views: number;
+    loves: number;
+    favorites: number;
+    shares: number;
+  }
+
   const interactionStore = useInteractionStore();
   const dataStore = useLandscapeDataStore();
 
-  const featuredWorks = computed(() =>
-    dataStore
+  const featuredWorks = computed<FeaturedWork[]>(() => {
+    // 图片 → 拍立得照片卡片
+    const photos: FeaturedWork[] = dataStore
       .getAllImages()
       .slice(0, 20)
       .map((img) => {
@@ -120,81 +216,95 @@
           location: img.location,
           category: img.category,
           type: 'image',
+          duration: '',
           likes: img.likes,
           views: img.views,
           loves: img.loves,
           favorites: img.favorites || 0,
           shares: img.shares,
         };
-      }),
+      });
+
+    // 视频 → 电影胶片卡片（poster 作封面）
+    const videos: FeaturedWork[] = dataStore
+      .getAllVideos()
+      .slice(0, 8)
+      .map((vid) => {
+        const photographer = dataStore.getPhotographer(vid.authorId || '');
+        return {
+          id: vid.id,
+          image: vid.poster,
+          videoUrl: vid.url,
+          title: vid.title,
+          author: photographer?.name || vid.author || '未知摄影师',
+          authorId: vid.authorId,
+          authorAvatar: photographer?.avatar || vid.authorAvatar,
+          location: vid.location,
+          category: vid.category,
+          type: 'video',
+          duration: vid.duration,
+          likes: vid.likes,
+          views: vid.views,
+          loves: vid.loves,
+          favorites: vid.bookmarks || 0,
+          shares: vid.shares,
+        };
+      });
+
+    // 交错合流：每 3 张图片插入 1 个视频，让每批都能看到视频卡片
+    const merged: FeaturedWork[] = [];
+    let vi = 0;
+    photos.forEach((photo, idx) => {
+      merged.push(photo);
+      if ((idx + 1) % 3 === 0 && vi < videos.length) {
+        merged.push(videos[vi++]);
+      }
+    });
+    while (vi < videos.length) merged.push(videos[vi++]);
+    return merged;
+  });
+
+  // 分批展示：每批固定 4 张，循环切换
+  const BATCH_SIZE = 4;
+  const currentBatch = ref(0);
+  const totalBatches = computed(() =>
+    Math.max(1, Math.ceil(featuredWorks.value.length / BATCH_SIZE)),
+  );
+  const visibleWorks = computed(() =>
+    featuredWorks.value.slice(
+      currentBatch.value * BATCH_SIZE,
+      (currentBatch.value + 1) * BATCH_SIZE,
+    ),
   );
 
-  const scrollContainerRef = ref<HTMLElement | null>(null);
-
-  const getItemStep = () => {
-    const el = scrollContainerRef.value;
-    if (!el) return 346;
-    const firstItem = el.querySelector('.work-item') as HTMLElement;
-    if (!firstItem) return 346;
-    return firstItem.offsetWidth + 6;
+  const prevBatch = () => {
+    currentBatch.value =
+      (currentBatch.value - 1 + totalBatches.value) % totalBatches.value;
+  };
+  const nextBatch = () => {
+    currentBatch.value = (currentBatch.value + 1) % totalBatches.value;
   };
 
-  const scrollLeft = () => {
-    const el = scrollContainerRef.value;
-    if (!el) return;
-    if (el.scrollLeft <= 5) {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
-    } else {
-      el.scrollBy({ left: -getItemStep(), behavior: 'smooth' });
-    }
-  };
-
-  const scrollRight = () => {
-    const el = scrollContainerRef.value;
-    if (!el) return;
-    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 5) {
-      el.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      el.scrollBy({ left: getItemStep(), behavior: 'smooth' });
-    }
-  };
-
-  let scrollRAF: number;
-  let scrollHandler: (() => void) | null = null;
-
-  onMounted(() => {
-    const el = scrollContainerRef.value;
-    if (el) {
-      scrollHandler = () => {
-        cancelAnimationFrame(scrollRAF);
-        scrollRAF = requestAnimationFrame(() => {
-          // 滚动处理
-        });
-      };
-      el.addEventListener('scroll', scrollHandler, { passive: true });
-    }
-
-    interactionStore.registerBatch(
-      featuredWorks.value.map((work) => ({
-        id: work.id,
-        counts: {
-          likes: work.likes || 0,
-          loves: work.loves || 0,
-          favorites: work.favorites || 0,
-          views: work.views || 0,
-          shares: work.shares || 0,
-        },
-      })),
-    );
-  });
-
-  onUnmounted(() => {
-    cancelAnimationFrame(scrollRAF);
-    const el = scrollContainerRef.value;
-    if (el && scrollHandler) {
-      el.removeEventListener('scroll', scrollHandler);
-    }
-  });
+  // 数据异步到达：作品列表就绪后再登记互动基数，避免挂载时为空
+  watch(
+    () => featuredWorks.value.length,
+    () => {
+      if (featuredWorks.value.length === 0) return;
+      interactionStore.registerBatch(
+        featuredWorks.value.map((work) => ({
+          id: work.id,
+          counts: {
+            likes: work.likes || 0,
+            loves: work.loves || 0,
+            favorites: work.favorites || 0,
+            views: work.views || 0,
+            shares: work.shares || 0,
+          },
+        })),
+      );
+    },
+    { immediate: true },
+  );
 </script>
 
 <style scoped lang="scss">
