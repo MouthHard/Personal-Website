@@ -1,0 +1,3917 @@
+/* ============================================================
+   攻略弹窗 —— 探险家摊开的旅行皮箱（全实物化收纳）
+   光照模型：168–172deg 顶部偏左阳光（全模块统一）
+   外壳：牛皮箱壁 / 黄铜包角与合页 / 箱沿凸起按钮 / 皮革中脊
+   左页 = 箱盖内档案：黄铜相框 / 烫金皮牌 / 回形针便签 / 长尾夹申报单
+              翻牌时刻表 / 易碎警示贴 / 打字机计数纸 + 宝石指示灯
+   右页 = 箱内分格：黄铜挂杆行李牌 / 火漆档案袋 / 拉链收纳袋 / 邮票
+              测光表刻度窗 / 缝制织唛 / 海关封条 / 便利贴 / 回形针索引卡
+              珐琅别针 / 暗房底片条
+   ============================================================ */
+
+/* 打开皮箱：箱盖向上翻启感 */
+@keyframes spread-open {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(10deg) translateY(34px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateX(0) translateY(0) scale(1);
+  }
+}
+
+// 箱内皮革压条：微凸皮革隔条 + 马鞍缝线 + 两端黄铜铆钉（子模块之间的立体自然边界）
+@mixin compartment-seam($offset: -33px) {
+  &::before {
+    content: '';
+    position: absolute;
+    top: $offset;
+    right: 2px;
+    left: 2px;
+    z-index: 0;
+    height: 10px;
+    pointer-events: none;
+    background:
+      // 马鞍缝线：压在皮条中线上的一道浅金线迹
+      repeating-linear-gradient(
+          90deg,
+          rgba(250, 226, 178, 0.62) 0 5px,
+          rgba(62, 36, 15, 0.32) 5px 6px,
+          transparent 6px 11px
+        )
+        center / calc(100% - 28px) 1.5px no-repeat,
+      // 皮革圆柱受光：顶缘亮、腹部暖棕、底缘压暗
+      linear-gradient(
+          180deg,
+          #d0a06a 0%,
+          #a87747 22%,
+          #83552f 55%,
+          #57351a 82%,
+          #321c0c 100%
+        );
+    border-radius: 6px;
+    box-shadow:
+      0 1px 0 rgba(255, 247, 222, 0.55),
+      inset 0 2px 0 rgba(255, 232, 184, 0.62),
+      inset 0 -3px 4px rgba(20, 10, 3, 0.62),
+      0 2px 0 rgba(38, 21, 6, 0.62),
+      0 7px 12px -2px rgba(48, 30, 10, 0.45);
+  }
+
+  // 两端黄铜铆钉：略高于皮条，带受光与落影
+  &::after {
+    content: '';
+    position: absolute;
+    top: $offset - 2px;
+    right: 2px;
+    left: 2px;
+    z-index: 1;
+    height: 12px;
+    pointer-events: none;
+    background:
+      radial-gradient(
+          circle 3.8px at 8px 50%,
+          #fff8e2 0 24%,
+          #e2bd70 52%,
+          #8c6828 80%,
+          #48300d 100%
+        )
+        0 0 / 16px 12px no-repeat,
+      radial-gradient(
+          circle 3.8px at calc(100% - 8px) 50%,
+          #fff8e2 0 24%,
+          #e2bd70 52%,
+          #8c6828 80%,
+          #48300d 100%
+        )
+        100% 0 / 16px 12px no-repeat;
+    filter: drop-shadow(0 2px 1px rgba(22, 12, 3, 0.68));
+  }
+}
+
+.journal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px 34px;
+  overflow: hidden;
+  background: radial-gradient(
+    105% 85% at 50% 42%,
+    rgba(46, 30, 12, 0.5) 0%,
+    rgba(16, 10, 4, 0.82) 46%,
+    rgba(6, 4, 2, 0.94) 100%
+  );
+  backdrop-filter: blur(6px) brightness(0.85);
+  -webkit-backdrop-filter: blur(6px) brightness(0.85);
+}
+
+.journal-spread {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  padding: 16px;
+  width: min(1560px, calc(100vw - 64px));
+  height: min(900px, calc(100vh - 88px));
+  background:
+    // 左上斜射阳光
+    linear-gradient(
+      148deg,
+      rgba(255, 238, 196, 0.3) 0%,
+      rgba(255, 230, 180, 0.09) 36%,
+      transparent 60%
+    ),
+    // 皮革粒纹
+    repeating-radial-gradient(
+        circle at 30% 25%,
+        rgba(255, 236, 200, 0.04) 0,
+        rgba(255, 236, 200, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+    repeating-linear-gradient(
+      96deg,
+      rgba(30, 16, 6, 0.08) 0,
+      rgba(30, 16, 6, 0.08) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    linear-gradient(168deg, #95643e 0%, #734a2a 44%, #4e2f18 78%, #2f1a0c 100%);
+  border: 1px solid #1d0f05;
+  border-radius: 16px;
+  box-shadow:
+    0 5px 0 #241207,
+    0 11px 0 #170a03,
+    0 30px 58px rgba(0, 0, 0, 0.72),
+    0 14px 26px rgba(0, 0, 0, 0.55),
+    inset 0 3px 0 rgba(255, 230, 184, 0.52),
+    inset 3px 0 4px rgba(255, 226, 176, 0.26),
+    inset -3px 0 5px rgba(16, 8, 2, 0.58),
+    inset 0 -5px 9px rgba(12, 5, 1, 0.76);
+}
+
+// ===== 箱体外壳装饰层：缝线 / 提手 / 黄铜包角 =====
+.case-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+
+  // 箱壁缝线：绕皮箱一圈
+  .case-stitch {
+    position: absolute;
+    inset: 5px;
+    border: 2px dashed rgba(255, 226, 172, 0.68);
+    border-radius: 11px;
+    box-shadow:
+      inset 0 0 0 1px rgba(28, 14, 4, 0.62),
+      0 0 0 1px rgba(255, 236, 196, 0.14);
+  }
+
+  // 顶部皮革提手（伸出箱沿）
+  .case-handle {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 158px;
+    height: 25px;
+    background: linear-gradient(170deg, #a46f45 0%, #6d4426 55%, #462714 100%);
+    border: 6px solid #42240f;
+    border-bottom: none;
+    border-radius: 62px 62px 0 0;
+    box-shadow:
+      0 -2px 0 rgba(40, 22, 8, 0.35),
+      0 3px 6px rgba(14, 7, 2, 0.55),
+      inset 0 3px 2px rgba(255, 226, 180, 0.64),
+      inset 0 -4px 5px rgba(22, 11, 3, 0.55);
+    transform: translateX(-50%);
+
+    // 提手两端黄铜铆座
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      width: 18px;
+      height: 10px;
+      background: linear-gradient(
+        160deg,
+        #fff1c2 0%,
+        #d2a856 45%,
+        #8a6526 80%,
+        #5a3d12 100%
+      );
+      border: 1px solid #3f2a0a;
+      border-radius: 3px;
+      box-shadow:
+        0 2px 0 #33200a,
+        0 3px 4px rgba(14, 7, 2, 0.55),
+        inset 0 1px 0 rgba(255, 248, 218, 0.75);
+    }
+
+    &::before {
+      left: -7px;
+    }
+
+    &::after {
+      right: -7px;
+    }
+  }
+
+  // 黄铜 L 形包角：臂厚 15px，只包箱壁不压内页
+  .case-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    background:
+      linear-gradient(135deg, rgba(255, 251, 228, 0.62) 0%, transparent 38%),
+      linear-gradient(
+        160deg,
+        #ffefc4 0%,
+        #e0b765 30%,
+        #a67c34 64%,
+        #61451a 100%
+      );
+    clip-path: polygon(0 0, 100% 0, 100% 17px, 17px 17px, 17px 100%, 0 100%);
+    filter: drop-shadow(0 3px 3px rgba(12, 6, 1, 0.68))
+      drop-shadow(0 -1px 0 rgba(255, 240, 200, 0.32));
+
+    // 圆顶铆钉
+    &::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 7px;
+      height: 7px;
+      background: radial-gradient(
+        circle at 34% 28%,
+        #fffbe2 0 28%,
+        #d1a957 58%,
+        #6b4a18 100%
+      );
+      border-radius: 50%;
+      box-shadow:
+        0 1px 0 rgba(36, 21, 5, 0.7),
+        0 2px 2px rgba(20, 10, 2, 0.45);
+    }
+  }
+
+  .cc-tl {
+    top: 0;
+    left: 0;
+  }
+
+  .cc-tr {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  .cc-bl {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  .cc-br {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1, -1);
+  }
+}
+
+/* ===== 箱沿外层凸起小部件：左右翻页 + 合箱搭扣 ===== */
+.case-controls {
+  position: absolute;
+  top: -19px;
+  right: 0;
+  left: 0;
+  z-index: 24;
+  pointer-events: none;
+}
+
+.case-tab {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  background: none;
+  border: none;
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.2s ease;
+
+  &:focus-visible {
+    outline: 2px solid #ffe6b0;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.55) brightness(0.86);
+    opacity: 0.62;
+    transform: none;
+  }
+}
+
+// ===== 左右翻页：牛皮纸行李吊牌（斜切角 + 黄铜鸡眼 + 麻绳圈 + 印刷方向章） =====
+.case-tab.tab-prev,
+.case-tab.tab-next {
+  top: 0;
+  gap: 6px;
+  height: 38px;
+  padding: 0 15px 0 27px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #281704;
+  white-space: nowrap;
+  filter: drop-shadow(0 4px 0 rgba(74, 48, 14, 0.55))
+    drop-shadow(0 9px 8px rgba(14, 8, 2, 0.58));
+  transform-origin: 50% 0;
+
+  .tab-text {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+    text-shadow: 0 1px 0 rgba(255, 251, 236, 0.8);
+  }
+
+  // 圆形印刷方向章 + 米色箭头
+  svg {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 19px;
+    height: 19px;
+    padding: 3px;
+    color: #fff4d8;
+    background: radial-gradient(
+      circle at 34% 26%,
+      #a56e2b 0%,
+      #744816 56%,
+      #3a2207 100%
+    );
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2f1c05,
+      0 3px 3px rgba(20, 10, 2, 0.5),
+      inset 0 1px 0 rgba(255, 240, 200, 0.58);
+  }
+
+  // 吊牌本体：牛皮卡纸 + 外上角斜切 + 黄铜鸡眼
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: polygon(0 9px, 9px 0, 100% 0, 100% 100%, 0 100%);
+    background:
+      radial-gradient(
+        circle at 9px 50%,
+        #241505 0 2.6px,
+        #e9cc8c 3.2px 4.4px,
+        #a6803b 5px 6.1px,
+        rgba(64, 38, 8, 0.5) 6.8px,
+        transparent 7.4px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(120, 86, 40, 0.06) 0 1px,
+        transparent 1px 4px
+      ),
+      linear-gradient(166deg, #fff9e8 0%, #f6e9cb 48%, #e4cfa2 100%);
+    box-shadow:
+      inset 0 0 0 1px #8a682f,
+      inset 0 2px 0 rgba(255, 253, 240, 0.9),
+      inset 0 -3px 0 rgba(86, 56, 18, 0.38);
+  }
+
+  // 从鸡眼探出的麻绳圈
+  &::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 2px;
+    z-index: 1;
+    width: 14px;
+    height: 16px;
+    border: 2px solid #b38d55;
+    border-bottom-color: transparent;
+    border-radius: 50% 50% 42% 42%;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 205, 0.55),
+      0 1px 1px rgba(30, 18, 4, 0.35);
+    transform: rotate(-16deg);
+    pointer-events: none;
+  }
+
+  &:hover:not(:disabled) {
+    z-index: 2;
+    filter: drop-shadow(0 6px 0 rgba(74, 48, 14, 0.55))
+      drop-shadow(0 12px 10px rgba(14, 8, 2, 0.55))
+      drop-shadow(0 0 8px rgba(246, 216, 150, 0.45)) brightness(1.06);
+  }
+
+  &.tab-prev:hover:not(:disabled) {
+    transform: translateY(-3px) rotate(-2.4deg);
+  }
+
+  &.tab-next:hover:not(:disabled) {
+    transform: translateY(-3px) rotate(2.4deg);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(2px) rotate(0deg);
+    filter: drop-shadow(0 1px 0 rgba(74, 48, 14, 0.55))
+      drop-shadow(0 2px 3px rgba(14, 8, 2, 0.5)) brightness(0.94);
+  }
+}
+
+// 左右定位与反向吊牌：独立规则，避免嵌套导致选择器权重虚高、压过移动端覆盖
+.case-tab.tab-prev {
+  left: 46px;
+}
+
+.case-tab.tab-next {
+  right: 108px;
+  padding: 0 27px 0 15px;
+
+  &::before {
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+    background:
+      radial-gradient(
+        circle at calc(100% - 9px) 50%,
+        #241505 0 2.6px,
+        #e9cc8c 3.2px 4.4px,
+        #a6803b 5px 6.1px,
+        rgba(64, 38, 8, 0.5) 6.8px,
+        transparent 7.4px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(120, 86, 40, 0.06) 0 1px,
+        transparent 1px 4px
+      ),
+      linear-gradient(166deg, #fff9e8 0%, #f6e9cb 48%, #e4cfa2 100%);
+  }
+
+  &::after {
+    right: 2px;
+    left: auto;
+    transform: rotate(16deg);
+  }
+}
+
+// ===== 关闭：独立主题「深红火漆封箱印」 =====
+.case-tab.tab-close {
+  top: -7px;
+  right: 40px;
+  width: 48px;
+  height: 48px;
+  background:
+    // 左上蜡面高光
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 198, 168, 0.78) 0 6%,
+      rgba(255, 170, 135, 0.22) 15%,
+      transparent 32%
+    ),
+    // 右下蜡滴积色
+    radial-gradient(
+        circle at 72% 80%,
+        rgba(50, 6, 3, 0.55) 0 12%,
+        transparent 42%
+      ),
+    // 深红火漆本体
+    radial-gradient(
+        circle at 50% 46%,
+        #a52a1a 0%,
+        #7d170d 46%,
+        #560d07 78%,
+        #320503 100%
+      );
+  border-radius: 47% 53% 49% 51% / 52% 46% 54% 48%;
+  box-shadow:
+    inset 0 3px 4px rgba(255, 198, 164, 0.62),
+    inset 2px 0 4px rgba(255, 168, 130, 0.32),
+    inset 0 -5px 8px rgba(40, 4, 2, 0.78),
+    inset -4px 0 6px rgba(40, 4, 2, 0.46),
+    0 4px 0 #360604,
+    0 8px 12px rgba(10, 4, 1, 0.6);
+  filter: drop-shadow(0 5px 6px rgba(18, 6, 2, 0.65));
+  transform: rotate(-6deg);
+
+  // 压印内圈
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1.5px solid rgba(255, 190, 160, 0.4);
+    border-radius: 50%;
+    box-shadow:
+      inset 0 1px 2px rgba(60, 8, 3, 0.55),
+      0 1px 0 rgba(255, 170, 135, 0.3);
+    pointer-events: none;
+  }
+
+  // 凸起压印的 ×
+  svg {
+    position: relative;
+    z-index: 2;
+    width: 17px;
+    height: 17px;
+    color: #ffe2ce;
+    filter: drop-shadow(0 -1px 0 rgba(72, 10, 4, 0.9))
+      drop-shadow(0 1px 0 rgba(255, 190, 160, 0.45));
+    transform: rotate(5deg);
+  }
+
+  &:hover:not(:disabled) {
+    filter: drop-shadow(0 6px 9px rgba(18, 6, 2, 0.62))
+      drop-shadow(0 0 10px rgba(238, 92, 60, 0.6)) brightness(1.09);
+    transform: rotate(0deg) scale(1.07);
+  }
+
+  &:active:not(:disabled) {
+    filter: drop-shadow(0 2px 3px rgba(18, 6, 2, 0.6)) brightness(0.92);
+    transform: rotate(-2deg) translateY(2px) scale(0.93);
+  }
+}
+
+/* ===== 中缝：皮革中脊 + 黄铜合页（flex 文档流项，精确落在两页之间） ===== */
+.spine {
+  position: relative;
+  z-index: 10;
+  flex: 0 0 28px;
+  align-self: stretch;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 13, 4, 0.72) 0%,
+    rgba(126, 86, 44, 0.18) 24%,
+    rgba(240, 204, 148, 0.22) 43%,
+    rgba(28, 15, 5, 0.72) 50%,
+    rgba(240, 204, 148, 0.22) 57%,
+    rgba(126, 86, 44, 0.18) 76%,
+    rgba(24, 13, 4, 0.72) 100%
+  );
+
+  // 中脊深色压缝
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 2px;
+    background: linear-gradient(
+      180deg,
+      rgba(30, 18, 6, 0.5),
+      rgba(30, 18, 6, 0.25)
+    );
+  }
+
+  // 压痕高光
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 3px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 248, 225, 0.25),
+      rgba(255, 248, 225, 0.08)
+    );
+  }
+
+  // 黄铜合页（上下各一，钉在中脊上）
+  .case-hinge {
+    position: absolute;
+    left: 50%;
+    width: 24px;
+    height: 58px;
+    background: linear-gradient(
+      90deg,
+      #5e4318 0%,
+      #d9b167 24%,
+      #fff0c4 48%,
+      #c0984a 72%,
+      #4f3710 100%
+    );
+    border: 1px solid #382607;
+    border-radius: 4px;
+    box-shadow:
+      0 3px 0 #2a1a05,
+      0 6px 8px rgba(16, 8, 2, 0.58),
+      inset 0 1px 0 rgba(255, 249, 226, 0.85),
+      inset 0 -2px 2px rgba(70, 46, 10, 0.55);
+    transform: translateX(-50%);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: radial-gradient(
+        circle at 35% 30%,
+        #fff8e2 0 28%,
+        #c19b4e 62%,
+        #4c380d 100%
+      );
+      border-radius: 50%;
+      box-shadow: 0 1px 0 rgba(26, 14, 3, 0.65);
+      transform: translateX(-50%);
+    }
+
+    &::before {
+      top: 7px;
+    }
+
+    &::after {
+      bottom: 7px;
+    }
+  }
+
+  .ch-top {
+    top: 66px;
+  }
+
+  .ch-bottom {
+    bottom: 66px;
+  }
+}
+
+/* ===== 箱内帆布内衬 ===== */
+.page {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: linear-gradient(168deg, #fffaf0 0%, #f4ead4 55%, #e7d8b9 100%);
+  box-shadow:
+    inset 0 4px 11px rgba(48, 28, 8, 0.34),
+    inset 0 -2px 7px rgba(48, 28, 8, 0.2);
+}
+
+// 帆布内衬肌理：经纬织纹 + 暗角 + 旧渍
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 30% 22% at 82% 92%,
+      rgba(120, 85, 30, 0.1) 0 55%,
+      transparent 100%
+    ),
+    radial-gradient(
+      115% 105% at 45% 30%,
+      transparent 55%,
+      rgba(88, 68, 32, 0.16) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 65, 30, 0.025) 0,
+      rgba(90, 65, 30, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(90, 65, 30, 0.025) 0,
+      rgba(90, 65, 30, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+/* ===== 左页：箱盖内个人档案（独立滚动） ===== */
+.page-left {
+  position: relative;
+  display: flex;
+  flex: 1 1 50%;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px 0 0 8px;
+  box-shadow:
+    inset -14px 0 22px -14px rgba(45, 33, 12, 0.35),
+    inset 0 3px 9px rgba(48, 28, 8, 0.22);
+
+  // 左页仅保留封面 / 标题 / 铭牌 / 便签，独立滚动
+  .left-scroll {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 28px 32px 16px;
+    overflow: hidden auto;
+
+    > :not(.paper-grain) {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(88, 68, 32, 0.08);
+      border-radius: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(122, 95, 45, 0.45);
+      border-radius: 5px;
+
+      &:hover {
+        background: rgba(122, 95, 45, 0.65);
+      }
+    }
+  }
+
+  // 底部交互牌固定在左页最下沿，不随内容滚动，渐变底衬遮住下方卷动内容
+  .left-dock {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+    padding: 12px 32px 20px;
+    background: linear-gradient(
+      180deg,
+      rgba(226, 213, 181, 0) 0%,
+      rgba(224, 210, 177, 0.94) 12px,
+      #dccba6 100%
+    );
+    box-shadow:
+      0 -8px 14px -10px rgba(48, 28, 8, 0.4),
+      inset 0 1px 0 rgba(255, 252, 240, 0.55);
+  }
+
+  /* ===== 实物 1：黄铜斜切桌面相框 + 玻璃反光 ===== */
+  .photo-pasted {
+    position: relative;
+    padding: 6px;
+    background:
+      linear-gradient(135deg, rgba(255, 252, 234, 0.6) 0%, transparent 36%),
+      linear-gradient(
+        168deg,
+        #faebc0 0%,
+        #dcb56b 24%,
+        #a17a36 60%,
+        #5f4214 100%
+      );
+    border: 1px solid #3d2908;
+    border-radius: 5px;
+    box-shadow:
+      inset 0 2px 1px rgba(255, 252, 232, 0.95),
+      inset 0 -3px 4px rgba(40, 24, 4, 0.68),
+      0 3px 0 #48300d,
+      0 6px 0 rgba(42, 25, 6, 0.55),
+      4px 12px 18px rgba(22, 12, 3, 0.52);
+    transform: rotate(-0.5deg);
+
+    // 内圈卡纸衬边
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      background: linear-gradient(168deg, #fffdf5 0%, #eadfc3 100%);
+      border: 1px solid rgba(84, 60, 24, 0.5);
+      box-shadow:
+        inset 0 2px 5px rgba(40, 24, 6, 0.32),
+        0 1px 0 rgba(255, 250, 232, 0.5);
+      pointer-events: none;
+    }
+
+    // 相框玻璃斜向反光
+    .frame-glass {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(
+        128deg,
+        rgba(255, 255, 255, 0.27) 0 11%,
+        transparent 11.5% 37%,
+        rgba(255, 255, 255, 0.1) 37.5% 43%,
+        transparent 43.5%
+      );
+    }
+
+    // 相框：确定高度供 .is-scene > img 绝对铺满
+    .photo-frame {
+      position: relative;
+      z-index: 1;
+      height: 250px;
+      margin: 9px;
+      overflow: hidden;
+      background: #2c261c;
+      box-shadow:
+        0 2px 0 rgba(36, 22, 6, 0.6),
+        0 4px 8px rgba(26, 14, 3, 0.55),
+        inset 0 0 0 1px rgba(255, 248, 225, 0.4),
+        inset 0 2px 6px rgba(16, 8, 2, 0.5);
+    }
+
+    // 无缩略图时的纯 CSS 风景相纸兜底（山脊 + 火山湖 + 日光）
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(
+          ellipse 24% 16% at 48% 26%,
+          rgba(255, 248, 220, 0.95) 0%,
+          rgba(255, 228, 165, 0.4) 45%,
+          transparent 100%
+        ),
+        radial-gradient(
+          ellipse 33% 18% at 48% 70%,
+          #59a9db 0 46%,
+          #2b72a4 74%,
+          transparent 100%
+        ),
+        linear-gradient(
+          168deg,
+          rgba(126, 158, 162, 0.45) 0 22%,
+          transparent 23%
+        ),
+        linear-gradient(
+          172deg,
+          transparent 0 24%,
+          #5a6b4a 24% 44%,
+          transparent 45%
+        ),
+        linear-gradient(
+          168deg,
+          #e2ebe6 0%,
+          #b3c9bf 30%,
+          #7d9678 60%,
+          #3b4c33 100%
+        );
+
+      // 远山与湖岸层叠
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 32% 0 0;
+        background:
+          radial-gradient(
+            ellipse 46% 26% at 50% 34%,
+            transparent 0 58%,
+            #45573b 59% 100%
+          ),
+          radial-gradient(
+            ellipse 42% 24% at 50% 44%,
+            transparent 0 64%,
+            rgba(38, 51, 32, 0.85) 65% 100%
+          );
+      }
+
+      // 湖面日光倒影
+      &::after {
+        content: '';
+        position: absolute;
+        top: 56%;
+        left: 44%;
+        width: 12%;
+        height: 22%;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 244, 205, 0.65),
+          transparent
+        );
+        filter: blur(3px);
+      }
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        168deg,
+        rgba(255, 240, 200, 0.08) 0%,
+        rgba(20, 14, 4, 0.18) 100%
+      );
+    }
+
+    // 黄铜 L 形相角：咬住相纸四角，不遮照片主体
+    .photo-clip {
+      position: absolute;
+      z-index: 4;
+      width: 19px;
+      height: 19px;
+      background: linear-gradient(
+        168deg,
+        #fff4cc 0%,
+        #dcb468 42%,
+        #8f6b2a 100%
+      );
+      clip-path: polygon(0 0, 100% 0, 100% 34%, 34% 34%, 34% 100%, 0 100%);
+      filter: drop-shadow(0 2px 0 rgba(50, 32, 8, 0.6))
+        drop-shadow(0 3px 3px rgba(20, 10, 2, 0.5));
+    }
+
+    .pc-tl {
+      top: 2px;
+      left: 2px;
+    }
+
+    .pc-tr {
+      top: 2px;
+      right: 2px;
+      transform: scaleX(-1);
+    }
+
+    .pc-bl {
+      bottom: 2px;
+      left: 2px;
+      transform: scaleY(-1);
+    }
+
+    .pc-br {
+      right: 2px;
+      bottom: 2px;
+      transform: scale(-1, -1);
+    }
+  }
+
+  /* ===== 实物 2：烫金压印皮革标题牌 ===== */
+  .title-plaque {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 20px;
+    padding: 12px 24px;
+    background:
+      linear-gradient(168deg, rgba(255, 232, 185, 0.24), transparent 54%),
+      linear-gradient(170deg, #4d2b14 0%, #301809 56%, #160a03 100%);
+    border: 1px solid #1d0d05;
+    border-radius: 7px;
+    box-shadow:
+      0 4px 0 #150903,
+      0 7px 0 #3b250d,
+      3px 12px 15px rgba(22, 11, 2, 0.5),
+      inset 0 0 0 1px rgba(255, 226, 172, 0.34),
+      inset 0 2px 0 rgba(255, 232, 186, 0.66),
+      inset 0 -3px 0 rgba(10, 4, 1, 0.78);
+
+    // 两端黄铜铆钉
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(
+        circle at 32% 26%,
+        #fffbe6 0 26%,
+        #c9a150 62%,
+        #5a3d12 100%
+      );
+      border-radius: 50%;
+      transform: translateY(-50%);
+      box-shadow:
+        0 2px 0 #261705,
+        0 3px 3px rgba(16, 8, 2, 0.55),
+        inset 0 1px 0 rgba(255, 250, 228, 0.7);
+    }
+
+    &::before {
+      left: 6px;
+    }
+
+    &::after {
+      right: 6px;
+    }
+
+    .title-icon {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 37px;
+      height: 37px;
+      background:
+        radial-gradient(circle at 32% 26%, #fff8dc 0 18%, transparent 44%),
+        radial-gradient(
+          circle at 50% 55%,
+          #e6c176 0%,
+          #c19849 46%,
+          #74521c 100%
+        );
+      border: 1px solid #3f2a08;
+      border-radius: 50%;
+      box-shadow:
+        0 2px 0 #332107,
+        0 4px 5px rgba(12, 6, 1, 0.58),
+        inset 0 1px 1px rgba(255, 250, 228, 0.9),
+        inset 0 -2px 2px rgba(70, 46, 10, 0.55);
+
+      svg {
+        width: 19px;
+        height: 19px;
+        color: #3a2708;
+      }
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #fffaf0;
+      letter-spacing: 0.6px;
+      text-shadow:
+        0 1px 0 rgba(10, 5, 1, 0.95),
+        0 2px 4px rgba(0, 0, 0, 0.55),
+        0 -1px 0 rgba(255, 242, 204, 0.26);
+    }
+  }
+
+  /* 行程类别铭牌：多彩珐琅宝石立体小牌（五色轮换 + 黄铜包边） */
+  .guide-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 16px;
+    padding: 2px 0 5px 4px;
+  }
+
+  .guide-badge {
+    --badge-hi: #f2604f;
+    --badge-mid: #b52a20;
+    --badge-deep: #61100c;
+    --badge-edge: #350604;
+    --badge-rim: #ffd489;
+
+    position: relative;
+    padding: 7px 15px 7px 27px;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.6px;
+    color: #fffdf4;
+    background:
+      radial-gradient(
+        ellipse 60% 46% at 30% 20%,
+        rgba(255, 255, 255, 0.58) 0,
+        rgba(255, 255, 255, 0.12) 42%,
+        transparent 72%
+      ),
+      linear-gradient(
+        168deg,
+        var(--badge-hi) 0%,
+        var(--badge-mid) 48%,
+        var(--badge-deep) 100%
+      );
+    border: 1px solid var(--badge-edge);
+    border-radius: 7px;
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--badge-rim) 72%, #5a3d0d),
+      0 3px 0 var(--badge-deep),
+      0 5px 0 var(--badge-edge),
+      2px 8px 9px rgba(32, 16, 4, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.68),
+      inset 0 -2px 0 rgba(22, 6, 2, 0.55);
+    text-shadow:
+      0 1px 0 rgba(30, 6, 2, 0.78),
+      0 0 7px rgba(255, 228, 190, 0.26);
+
+    // 左侧黄铜镶座小宝石
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 9px;
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(
+        circle at 34% 28%,
+        #fffef5 0 20%,
+        var(--badge-rim) 44%,
+        color-mix(in srgb, var(--badge-rim) 58%, #2a1402) 100%
+      );
+      border: 1px solid rgba(40, 18, 2, 0.6);
+      border-radius: 50%;
+      box-shadow:
+        0 1px 0 rgba(20, 8, 2, 0.66),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      transform: translateY(-50%);
+    }
+
+    &:nth-child(6n + 2) {
+      --badge-hi: #ffd273;
+      --badge-mid: #d98f1c;
+      --badge-deep: #7c4506;
+      --badge-edge: #442302;
+      --badge-rim: #fff0c2;
+
+      color: #2a1502;
+      text-shadow: 0 1px 0 rgba(255, 244, 208, 0.62);
+    }
+
+    &:nth-child(6n + 3) {
+      --badge-hi: #4fd3a2;
+      --badge-mid: #178462;
+      --badge-deep: #0a4634;
+      --badge-edge: #04271b;
+      --badge-rim: #ddfff2;
+    }
+
+    &:nth-child(6n + 4) {
+      --badge-hi: #5fa4f5;
+      --badge-mid: #2358b0;
+      --badge-deep: #0f2b60;
+      --badge-edge: #071634;
+      --badge-rim: #e2f0ff;
+    }
+
+    &:nth-child(6n + 5) {
+      --badge-hi: #bd83f5;
+      --badge-mid: #6d38a8;
+      --badge-deep: #381b61;
+      --badge-edge: #1d0c36;
+      --badge-rim: #f4e4ff;
+    }
+
+    &:nth-child(6n) {
+      --badge-hi: #52c4d4;
+      --badge-mid: #177e8e;
+      --badge-deep: #09404a;
+      --badge-edge: #04252c;
+      --badge-rim: #e0fbff;
+    }
+  }
+
+  /* ===== 实物 3：回形针别住的横线便签 ===== */
+  .page-summary {
+    position: relative;
+    margin: 20px 0 0 6px;
+    padding: 14px 17px;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.8;
+    color: #281e0d;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 20px,
+        rgba(90, 130, 180, 0.22) 20px 21px
+      ),
+      linear-gradient(172deg, #fffefa 0%, #fbf3de 55%, #f1e4c4 100%);
+    border: 1px solid rgba(120, 92, 42, 0.48);
+    border-radius: 3px;
+    box-shadow:
+      0 2px 0 rgba(158, 128, 72, 0.48),
+      0 4px 0 -1px rgba(120, 92, 44, 0.3),
+      4px 10px 15px rgba(46, 30, 8, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 0 14px rgba(190, 156, 96, 0.12);
+    transform: rotate(0.6deg);
+
+    // 银色回形针，卡在便签上沿
+    &::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      right: 12px;
+      width: 10px;
+      height: 20px;
+      border: 2px solid #a9b3b9;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+        0 1px 0 rgba(90, 100, 108, 0.55),
+        0 3px 4px rgba(30, 20, 5, 0.4);
+      transform: rotate(8deg);
+    }
+  }
+
+  /* ===== 实物 7：老式打字机滚筒计数纸 + 复古仪表盘玻璃宝石指示灯 ===== */
+  .stats-plate {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: stretch;
+    padding: 17px 18px 15px;
+    background:
+      // 左上斜射阳光
+      linear-gradient(
+        148deg,
+        rgba(255, 236, 190, 0.26) 0%,
+        rgba(255, 233, 185, 0.05) 34%,
+        transparent 56%
+      ),
+      // 烤漆细粒纹
+      repeating-radial-gradient(
+          circle at 30% 25%,
+          rgba(255, 255, 255, 0.035) 0 1px,
+          transparent 1px 4px
+        ),
+      // 打字机墨绿烤漆机身
+      linear-gradient(168deg, #203128 0%, #101d16 46%, #050b07 100%);
+    border: 1px solid #0c120d;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 2px #d3ac60,
+      0 0 0 4px #46300c,
+      0 5px 0 4px #221305,
+      0 12px 18px 3px rgba(20, 12, 3, 0.55),
+      inset 0 2px 2px rgba(255, 246, 214, 0.42),
+      inset 0 -4px 8px rgba(4, 8, 6, 0.75);
+
+    // 两端固定黄铜螺钉
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      width: 8px;
+      height: 8px;
+      background:
+        linear-gradient(
+          135deg,
+          transparent 42%,
+          rgba(48, 30, 6, 0.85) 42% 58%,
+          transparent 58%
+        ),
+        radial-gradient(
+          circle at 34% 28%,
+          #fff3c6 0 24%,
+          #c9a257 54%,
+          #6f511e 94%
+        );
+      border: 1px solid #35250a;
+      border-radius: 50%;
+      box-shadow:
+        0 2px 0 #1d1204,
+        0 3px 3px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 248, 220, 0.7);
+      transform: translateY(-50%);
+    }
+
+    &::before {
+      left: 4px;
+    }
+
+    &::after {
+      right: 4px;
+    }
+
+    .stat-cell {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+      background: none;
+      border: none;
+      transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.16s ease;
+
+      & + .stat-cell {
+        border-left: 1px solid rgba(220, 192, 136, 0.26);
+      }
+    }
+
+    // 浏览数：从打字机橡胶滚筒里探出的计数纸页
+    .stat-view {
+      position: relative;
+      box-sizing: border-box;
+      padding: 17px 8px 9px;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0 15px,
+          rgba(64, 96, 138, 0.13) 15px 16px
+        ),
+        linear-gradient(176deg, #fffaf0 0%, #f0e4ca 100%);
+      border: 1px solid #9d8250;
+      border-radius: 3px;
+      box-shadow:
+        inset 0 2px 5px rgba(35, 24, 8, 0.25),
+        0 2px 0 #8f7748,
+        0 4px 0 rgba(62, 46, 18, 0.45),
+        2px 7px 9px rgba(4, 8, 5, 0.5);
+
+      // 压住纸页上沿的黑色橡胶滚筒
+      &::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        right: -3px;
+        left: -3px;
+        height: 9px;
+        background: linear-gradient(
+          180deg,
+          #55554f 0%,
+          #2a2a26 42%,
+          #141412 100%
+        );
+        border-radius: 5px;
+        box-shadow:
+          0 2px 3px rgba(0, 0, 0, 0.5),
+          inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      }
+
+      // 纸页右下角微卷
+      &::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 9px;
+        height: 9px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 252, 240, 0.9) 0 46%,
+          rgba(120, 96, 52, 0.35) 50%,
+          #d8c49a 100%
+        );
+        border-radius: 2px 0;
+        box-shadow: -1px -1px 2px rgba(60, 42, 16, 0.18);
+        pointer-events: none;
+      }
+
+      .stat-val {
+        font-family: 'Courier New', 'SF Mono', Monaco, monospace;
+        font-size: 20px;
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.4px;
+        color: #16325a;
+        text-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.75),
+          0 0 1px rgba(22, 50, 90, 0.35);
+      }
+
+      .stat-label {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        color: #4a3512;
+      }
+    }
+
+    .stat-action {
+      --lamp: #d39a2a;
+
+      position: relative;
+      cursor: pointer;
+      border-radius: 8px;
+      transform: translateY(0);
+
+      // 复古仪表盘黄铜灯座：滚花铜圈 + 斜射高光
+      &::before {
+        content: '';
+        position: absolute;
+        top: 1px;
+        left: 50%;
+        z-index: 0;
+        width: 46px;
+        height: 46px;
+        background:
+          repeating-conic-gradient(
+            from 0deg,
+            rgba(255, 246, 214, 0.34) 0deg 2.5deg,
+            rgba(36, 24, 5, 0.38) 2.5deg 5deg
+          ),
+          conic-gradient(
+            from 205deg,
+            #6b4e1b 0deg,
+            #e2c27c 42deg,
+            #9a7730 90deg,
+            #f4dda2 132deg,
+            #7c5c22 186deg,
+            #d5b066 236deg,
+            #6f521d 288deg,
+            #e8ca86 330deg,
+            #6b4e1b 360deg
+          );
+        border: 1px solid #33230a;
+        border-radius: 50%;
+        box-shadow:
+          0 3px 0 #362407,
+          0 5px 7px rgba(0, 0, 0, 0.58),
+          inset 0 1px 1px rgba(255, 246, 212, 0.65),
+          inset 0 -3px 4px rgba(38, 24, 5, 0.7);
+        transform: translateX(-50%);
+        transition:
+          box-shadow 0.2s ease,
+          transform 0.12s ease;
+        pointer-events: none;
+      }
+
+      // 玻璃宝石灯罩：未点亮时为深色烟熏玻璃
+      svg {
+        position: relative;
+        z-index: 1;
+        display: block;
+        box-sizing: border-box;
+        width: 36px;
+        height: 36px;
+        margin: 7px 0 3px;
+        padding: 7px;
+        color: color-mix(in srgb, var(--lamp) 58%, #fff4d6);
+        background:
+          radial-gradient(
+            circle at 31% 23%,
+            rgba(255, 255, 255, 0.92) 0 5%,
+            rgba(255, 255, 255, 0.3) 11%,
+            transparent 26%
+          ),
+          radial-gradient(
+            circle at 74% 80%,
+            rgba(255, 242, 206, 0.26) 0 5%,
+            transparent 20%
+          ),
+          radial-gradient(
+            circle at 50% 55%,
+            color-mix(in srgb, var(--lamp) 42%, #0a0f0b) 0%,
+            color-mix(in srgb, var(--lamp) 20%, #0d120e) 46%,
+            #0a0d0a 82%
+          );
+        border: 1.5px solid #1c1303;
+        border-radius: 50%;
+        box-shadow:
+          inset 0 3px 6px rgba(0, 0, 0, 0.78),
+          inset 0 -2px 3px rgba(255, 244, 208, 0.2),
+          inset 0 0 10px color-mix(in srgb, var(--lamp) 30%, transparent),
+          0 2px 3px rgba(0, 0, 0, 0.6);
+        transition:
+          background 0.2s ease,
+          box-shadow 0.2s ease,
+          color 0.2s ease,
+          transform 0.12s ease;
+      }
+
+      &:hover:not(.active) {
+        background: rgba(255, 244, 214, 0.06);
+        transform: translateY(-2px);
+
+        &::before {
+          transform: translate(-50%, -1px);
+          box-shadow:
+            0 4px 8px rgba(0, 0, 0, 0.5),
+            inset 0 1px 1px rgba(255, 246, 212, 0.6),
+            inset 0 -2px 3px rgba(38, 24, 5, 0.65);
+        }
+
+        svg {
+          color: color-mix(in srgb, var(--lamp) 64%, #fff5d8);
+          box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.65),
+            inset 0 -2px 3px rgba(255, 244, 208, 0.24),
+            inset 0 0 12px color-mix(in srgb, var(--lamp) 52%, transparent),
+            0 3px 4px rgba(0, 0, 0, 0.55);
+          transform: translateY(-2px);
+        }
+      }
+
+      &:active {
+        transform: translateY(1px);
+
+        &::before {
+          transform: translate(-50%, 1px);
+        }
+
+        svg {
+          box-shadow:
+            inset 0 2px 5px rgba(0, 0, 0, 0.82),
+            inset 0 0 8px color-mix(in srgb, var(--lamp) 36%, transparent);
+          transform: translateY(1px);
+        }
+      }
+
+      // active：灯芯点亮，玻璃宝石透出暖光并在面板上晕开
+      &.active {
+        svg {
+          color: #fffdf0;
+          background:
+            radial-gradient(
+              circle at 31% 23%,
+              rgba(255, 255, 255, 0.96) 0 6%,
+              rgba(255, 255, 255, 0.5) 12%,
+              transparent 28%
+            ),
+            radial-gradient(
+              circle at 50% 55%,
+              #fff8e4 0%,
+              color-mix(in srgb, var(--lamp) 72%, #fff) 24%,
+              var(--lamp) 56%,
+              color-mix(in srgb, var(--lamp) 58%, #000) 100%
+            );
+          box-shadow:
+            inset 0 1px 2px rgba(255, 255, 255, 0.8),
+            inset 0 -2px 4px color-mix(in srgb, var(--lamp) 55%, #000),
+            0 0 9px 1px color-mix(in srgb, var(--lamp) 72%, transparent),
+            0 0 20px 5px color-mix(in srgb, var(--lamp) 42%, transparent);
+          transform: translateY(1px);
+        }
+
+        &::before {
+          transform: translate(-50%, 1px);
+          box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.55),
+            0 0 12px color-mix(in srgb, var(--lamp) 45%, transparent),
+            inset 0 1px 1px rgba(255, 246, 212, 0.6),
+            inset 0 -2px 3px rgba(38, 24, 5, 0.6);
+        }
+
+        .stat-val {
+          color: #fff8e0;
+          text-shadow:
+            0 0 8px color-mix(in srgb, var(--lamp) 65%, transparent),
+            0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .stat-label {
+          color: color-mix(in srgb, var(--lamp) 42%, #fff2d2);
+          text-shadow: 0 0 6px color-mix(in srgb, var(--lamp) 45%, transparent);
+        }
+
+        &:hover svg {
+          filter: brightness(1.06);
+          transform: translateY(0);
+        }
+      }
+
+      &.like-action {
+        --lamp: #3a7bd5;
+      }
+
+      &.love-action {
+        --lamp: #cf3f2f;
+      }
+
+      &.collect-action {
+        --lamp: #d9a326;
+      }
+
+      &.share-action {
+        --lamp: #24997a;
+      }
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff8e6;
+      text-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.7),
+        0 2px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #f2e3c0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+  }
+}
+
+/* ===== 从左页移入右页：基本档案 / 行程路线 / 注意事项 ===== */
+
+/* ===== 实物 4：长尾夹夹住的航运托运申报单 ===== */
+.meta-list {
+  position: relative;
+  margin-top: 12px;
+  padding: 22px 18px 18px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 25px,
+      rgba(60, 100, 150, 0.16) 25px 26px
+    ),
+    linear-gradient(168deg, #fffefa 0%, #faf3e3 58%, #f2e6cc 100%);
+  border: 1px solid #9a7d49;
+  border-radius: 3px;
+  box-shadow:
+    0 3px 0 #d2c09b,
+    0 5px 0 rgba(122, 94, 44, 0.4),
+    3px 10px 15px rgba(42, 26, 8, 0.26),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(170, 138, 82, 0.2);
+
+  // 左侧红蓝双色印刷边线
+  &::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: 3px;
+    background: linear-gradient(180deg, #9e3d2c 0 50%, #2c5a94 50% 100%);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  // 明细虚线内框
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px dashed rgba(120, 95, 45, 0.28);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  // 黑钢长尾夹 + 钢丝双耳
+  .doc-clip {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    z-index: 3;
+    width: 52px;
+    height: 15px;
+    background: linear-gradient(168deg, #6a757c 0%, #343b40 52%, #14181b 100%);
+    border: 1px solid #0e1113;
+    border-radius: 4px 4px 2px 2px;
+    box-shadow:
+      0 3px 0 #0d1012,
+      0 6px 8px rgba(16, 10, 3, 0.55),
+      inset 0 2px 0 rgba(255, 255, 255, 0.55);
+    transform: translateX(-50%);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      width: 12px;
+      height: 10px;
+      border: 2px solid #b8c1c6;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+
+    &::before {
+      left: 4px;
+      transform: rotate(-18deg);
+    }
+
+    &::after {
+      right: 4px;
+      transform: rotate(18deg);
+    }
+  }
+
+  // 红色「已查验」圆形墨印，压在右下角边缘不遮文字
+  .customs-seal {
+    position: absolute;
+    right: -6px;
+    bottom: -7px;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    border: 2px solid rgba(158, 61, 44, 0.78);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(158, 61, 44, 0.1) 0 55%,
+      transparent 56%
+    );
+    box-shadow:
+      inset 0 0 0 2px rgba(158, 61, 44, 0.32),
+      0 1px 2px rgba(60, 26, 12, 0.25);
+    transform: rotate(-14deg);
+    pointer-events: none;
+
+    &::after {
+      content: '★';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: rgba(158, 61, 44, 0.8);
+    }
+  }
+
+  .meta-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 0 10px 4px;
+    font-size: 15px;
+    line-height: 1.7;
+
+    & + .meta-line {
+      border-top: 1px dashed rgba(60, 100, 150, 0.22);
+    }
+  }
+
+  .meta-label {
+    flex-shrink: 0;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #16457d;
+  }
+
+  .meta-value {
+    font-weight: 600;
+    color: #20190d;
+  }
+}
+
+/* ===== 实物 5：老式火车站翻牌时刻表（Split-flap 行程牌） ===== */
+.route-block {
+  margin: 34px 0 28px;
+
+  // 深色金属翻牌板 + 黄铜镶边 + 四角铆钉 + 玻璃反光
+  .route-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 17px 19px;
+    background:
+      linear-gradient(
+        132deg,
+        rgba(255, 240, 200, 0.14) 0%,
+        rgba(255, 240, 200, 0.03) 26%,
+        transparent 46%
+      ),
+      repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.028) 0 1px,
+        transparent 1px 4px
+      ),
+      linear-gradient(168deg, #2a231b 0%, #14110d 45%, #070605 100%);
+    border: 1px solid #060504;
+    border-radius: 9px;
+    box-shadow:
+      0 0 0 2px #d0a65a,
+      0 0 0 4px #49310d,
+      0 5px 0 4px #1d1104,
+      0 12px 18px 3px rgba(24, 14, 4, 0.52),
+      inset 0 3px 5px rgba(0, 0, 0, 0.72),
+      inset 0 -2px 0 rgba(255, 226, 170, 0.2);
+
+    // 四角黄铜铆钉
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      z-index: 2;
+      background:
+        radial-gradient(
+            circle 2px at 2px 2px,
+            #f3dfab 0 30%,
+            #b58d48 65%,
+            #5e4415 100%
+          )
+          0 0 / 4px 4px no-repeat,
+        radial-gradient(
+            circle 2px at calc(100% - 2px) 2px,
+            #f3dfab 0 30%,
+            #b58d48 65%,
+            #5e4415 100%
+          )
+          100% 0 / 4px 4px no-repeat,
+        radial-gradient(
+            circle 2px at 2px calc(100% - 2px),
+            #f3dfab 0 30%,
+            #b58d48 65%,
+            #5e4415 100%
+          )
+          0 100% / 4px 4px no-repeat,
+        radial-gradient(
+            circle 2px at calc(100% - 2px) calc(100% - 2px),
+            #f3dfab 0 30%,
+            #b58d48 65%,
+            #5e4415 100%
+          )
+          100% 100% / 4px 4px no-repeat;
+      pointer-events: none;
+    }
+
+    // 面板玻璃斜向反光
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      background:
+        linear-gradient(
+          118deg,
+          rgba(255, 248, 226, 0.16) 0%,
+          rgba(255, 248, 226, 0.04) 18%,
+          transparent 19.5%
+        ),
+        linear-gradient(
+          300deg,
+          transparent 76%,
+          rgba(255, 236, 196, 0.06) 84%,
+          transparent 90%
+        );
+      pointer-events: none;
+    }
+  }
+
+  // 嵌在面板右上框沿的小黄铜指南针
+  .map-compass {
+    position: absolute;
+    top: -10px;
+    right: 12px;
+    z-index: 3;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #3f2a08;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 34% 28%,
+      #fffbe4 0 16%,
+      #e2be74 42%,
+      #9b7532 72%,
+      #533a10 100%
+    );
+    box-shadow:
+      0 2px 0 #332106,
+      0 4px 6px rgba(16, 9, 2, 0.6),
+      inset 0 1px 1px rgba(255, 248, 220, 0.85);
+    pointer-events: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background:
+        conic-gradient(
+          from 0deg,
+          rgba(158, 61, 44, 0.72) 0 45deg,
+          transparent 45deg 135deg,
+          rgba(44, 90, 148, 0.6) 135deg 225deg,
+          transparent 225deg 315deg,
+          rgba(158, 61, 44, 0.72) 315deg 360deg
+        ),
+        radial-gradient(circle, #fcf5e1 0 58%, #e6d4ac 100%);
+      box-shadow: inset 0 1px 2px rgba(40, 24, 6, 0.4);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background:
+        linear-gradient(
+          0deg,
+          transparent 46%,
+          rgba(60, 42, 16, 0.55) 46% 54%,
+          transparent 54%
+        ),
+        linear-gradient(
+          90deg,
+          transparent 46%,
+          rgba(60, 42, 16, 0.55) 46% 54%,
+          transparent 54%
+        );
+    }
+  }
+
+  // 单块翻牌：上下两片折页在中线咬合，两侧带转轴铆点
+  .route-point {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 16px;
+    background:
+      radial-gradient(
+          circle 1.6px at 5px 50%,
+          rgba(240, 216, 160, 0.7) 0 60%,
+          rgba(60, 44, 18, 0.9) 100%
+        )
+        left center / 10px 100% no-repeat,
+      radial-gradient(
+          circle 1.6px at calc(100% - 5px) 50%,
+          rgba(240, 216, 160, 0.7) 0 60%,
+          rgba(60, 44, 18, 0.9) 100%
+        )
+        right center / 10px 100% no-repeat,
+      linear-gradient(180deg, rgba(255, 246, 224, 0.05) 0%, transparent 45%),
+      linear-gradient(
+        180deg,
+        #2a241d 0%,
+        #1e1914 48.6%,
+        #080706 48.6% 50.6%,
+        #191510 50.6%,
+        #110e0b 100%
+      );
+    border: 1px solid #050403;
+    border-radius: 5px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 238, 205, 0.16),
+      inset 0 -3px 5px rgba(0, 0, 0, 0.55),
+      0 2px 0 #050403,
+      0 5px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  // 琥珀色翻牌序号：中间一道折页压缝
+  .route-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #170d01;
+    background:
+      linear-gradient(180deg, rgba(255, 252, 232, 0.78) 0%, transparent 45%),
+      linear-gradient(
+        180deg,
+        #fff0c8 0%,
+        #eccb82 48.4%,
+        #6a4c1a 48.4% 50.4%,
+        #cba052 50.4%,
+        #a67c34 100%
+      );
+    border: 1px solid #3f2b09;
+    border-radius: 5px;
+    box-shadow:
+      0 3px 0 #332207,
+      0 5px 6px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 252, 232, 0.9),
+      inset 0 -2px 3px rgba(70, 46, 12, 0.5);
+    text-shadow: 0 1px 0 rgba(255, 245, 210, 0.5);
+  }
+
+  .route-text {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+    color: #fffaf0;
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.9),
+      0 2px 3px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* ===== 实物 6：红白斜纹「易碎」警示胶贴 ===== */
+.warning-card {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 30px 0;
+  padding: 20px 15px 14px;
+  background: linear-gradient(172deg, #fffefb 0%, #fdf1e4 55%, #f8e0ca 100%);
+  border: 1px solid #8c3322;
+  border-radius: 5px;
+  box-shadow:
+    0 3px 0 #cfa983,
+    0 5px 0 rgba(124, 66, 38, 0.42),
+    3px 10px 15px rgba(60, 25, 12, 0.3),
+    inset 0 2px 0 rgba(255, 252, 244, 0.96),
+    inset 0 -2px 0 rgba(158, 92, 60, 0.2);
+
+  // 顶部红白警示斜纹
+  .warning-stripe {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+      115deg,
+      #9a311f 0 8px,
+      #f8ebd6 8px 16px
+    );
+    border-radius: 4px 4px 0 0;
+    box-shadow:
+      inset 0 -1px 0 rgba(90, 32, 20, 0.45),
+      0 2px 2px rgba(90, 32, 20, 0.2);
+  }
+
+  // 警示贴虚线内框
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px 3px 3px;
+    border: 1px dashed rgba(158, 61, 44, 0.45);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: #9e3d2c;
+  }
+
+  .warning-title {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #5c1b12;
+  }
+
+  .warning-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .warning-text {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.85;
+    color: #4d1b10;
+  }
+}
+
+/* ===== 右页：箱内分格（独立滚动） ===== */
+.page-right {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(172deg, #faf4e6 0%, #f0e6d0 55%, #e4d7bb 100%);
+  box-shadow:
+    inset 14px 0 22px -14px rgba(45, 33, 12, 0.3),
+    inset 0 3px 9px rgba(48, 28, 8, 0.2);
+}
+
+.right-scroll {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 28px 32px 26px;
+  overflow: hidden auto;
+
+  // 每个收纳格之间统一留白，并以箱格缝线 / 书页压痕作不显眼的分界
+  > div + div:not(.page-foot) {
+    position: relative;
+    margin-top: 58px;
+
+    @include compartment-seam(-33px);
+  }
+
+  // 从左页移入的三块：与右页统一格间距，标题与内容贴紧
+  > .overview-archive .meta-list {
+    margin-top: 0;
+  }
+
+  > .route-block,
+  > .warning-card {
+    margin: 0;
+  }
+
+  > .page-foot {
+    margin-top: 54px;
+  }
+
+  &::-webkit-scrollbar {
+    width: 9px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(88, 68, 32, 0.08);
+    border-radius: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(122, 95, 45, 0.45);
+    border-radius: 5px;
+
+    &:hover {
+      background: rgba(122, 95, 45, 0.65);
+    }
+  }
+}
+
+/* ===== 实物 8：黄铜镶边皮革铭牌（整体包裹图标 + 标题） ===== */
+.block-head {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 8px 24px 8px 10px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #fffaf0;
+  background:
+    linear-gradient(168deg, rgba(255, 232, 182, 0.24), transparent 55%),
+    linear-gradient(170deg, #4d2b13 0%, #301708 56%, #170a03 100%);
+  border: 1px solid #1d0d05;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px #d6b064,
+    0 0 0 4px #4a320d,
+    0 5px 0 4px #1d1104,
+    3px 10px 14px 2px rgba(32, 18, 4, 0.46),
+    inset 0 0 0 1px rgba(255, 228, 174, 0.32),
+    inset 0 2px 0 rgba(255, 232, 184, 0.66),
+    inset 0 -3px 0 rgba(10, 4, 1, 0.75);
+  text-shadow:
+    0 1px 0 rgba(10, 5, 1, 0.95),
+    0 2px 3px rgba(0, 0, 0, 0.45),
+    0 -1px 0 rgba(255, 240, 200, 0.24);
+
+  // 铭牌右端黄铜一字螺钉
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    background:
+      linear-gradient(
+        135deg,
+        transparent 42%,
+        rgba(44, 28, 6, 0.85) 42% 58%,
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 34% 28%,
+        #fff9e2 0 26%,
+        #cfa758 60%,
+        #5a3e12 100%
+      );
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2b1b05,
+      0 3px 3px rgba(12, 6, 1, 0.6),
+      inset 0 1px 0 rgba(255, 250, 228, 0.75);
+    transform: translateY(-50%);
+  }
+
+  // 圆形黄铜徽章座：包裹图标
+  .head-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background:
+      radial-gradient(circle at 32% 26%, #fff9e0 0 18%, transparent 44%),
+      radial-gradient(circle at 50% 56%, #e7c377 0%, #c39a4b 46%, #74531c 100%);
+    border: 1px solid #3d2908;
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2f1e05,
+      0 4px 5px rgba(12, 6, 1, 0.55),
+      inset 0 1px 1px rgba(255, 252, 232, 0.92),
+      inset 0 -2px 2px rgba(70, 46, 10, 0.55);
+
+    svg {
+      width: 17px;
+      height: 17px;
+      color: #2e1e04;
+      filter: drop-shadow(0 1px 0 rgba(255, 244, 210, 0.28));
+    }
+  }
+}
+
+// 档案袋内的章节铭牌：贴合袋口留白
+.section-block .block-head {
+  margin: 8px 0 20px;
+}
+
+// 易碎警示贴上的暗红珐琅标题铭牌
+.warning-head {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 6px 21px 6px 8px;
+  font-size: 15px;
+  color: #fff6ec;
+  background:
+    linear-gradient(168deg, rgba(255, 216, 186, 0.2), transparent 55%),
+    linear-gradient(170deg, #641d12 0%, #3e0f08 58%, #230703 100%);
+  box-shadow:
+    0 0 0 2px #d6b064,
+    0 0 0 4px #63231a,
+    0 4px 0 4px #240a06,
+    2px 8px 10px rgba(48, 18, 9, 0.42),
+    inset 0 2px 0 rgba(255, 224, 200, 0.42),
+    inset 0 -2px 0 rgba(14, 4, 2, 0.65);
+
+  .head-icon {
+    width: 24px;
+    height: 24px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+/* ===== 实物 9：黄铜挂杆 + 穿绳行李挂牌 ===== */
+.info-rack {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  margin-top: 0;
+}
+
+.rack-row {
+  position: relative;
+  padding-top: 20px;
+
+  // 黄铜横杆与两端铆座
+  .rack-bar {
+    position: absolute;
+    top: 7px;
+    right: 0;
+    left: 0;
+    height: 5px;
+    background: linear-gradient(180deg, #f6e5b4 0%, #c8a259 45%, #7c5a22 100%);
+    border: 1px solid #4d350e;
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(40, 24, 6, 0.35);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(
+        circle at 34% 28%,
+        #fff3cf 0 28%,
+        #a8843e 65%,
+        #4c380d 100%
+      );
+      border-radius: 50%;
+    }
+
+    &::before {
+      left: -2px;
+    }
+
+    &::after {
+      right: -2px;
+    }
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.info-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px 11px 36px;
+  background: linear-gradient(168deg, #fffdf5 0%, #f2e5c6 100%);
+  border: 1px solid #9a7b48;
+  border-radius: 2px 2px 12px 12px;
+  box-shadow:
+    2px 3px 7px rgba(45, 28, 8, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  // 挂到黄铜横杆的麻绳
+  &::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 26px;
+    width: 2px;
+    height: 17px;
+    background: linear-gradient(90deg, #b99a67, #e3caa0, #8a6a3c);
+    box-shadow: 1px 0 0 rgba(40, 24, 6, 0.25);
+    transform: rotate(-6deg);
+    transform-origin: bottom;
+  }
+
+  // 黄铜鸡眼孔
+  &::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 21px;
+    width: 9px;
+    height: 9px;
+    background: #e2d3b0;
+    border: 2px solid #a8843e;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 1px 2px rgba(30, 18, 4, 0.55),
+      0 1px 0 rgba(255, 246, 214, 0.7);
+  }
+
+  .info-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: radial-gradient(
+      circle at 34% 28%,
+      #f6e7b6 0 22%,
+      #c9a760 50%,
+      #8a682a 90%
+    );
+    border: 1px solid #52390f;
+    border-radius: 50%;
+    box-shadow:
+      1px 1px 2px rgba(30, 20, 5, 0.4),
+      inset 0 1px 1px rgba(255, 246, 214, 0.6);
+
+    svg {
+      width: 13px;
+      height: 13px;
+      color: #3d2a08;
+    }
+  }
+
+  .info-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #5e4114;
+  }
+
+  .info-value {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #241a0c;
+  }
+}
+
+/* ===== 实物 10：牛皮纸档案袋 + 火漆封印 ===== */
+.section-block {
+  position: relative;
+  padding: 24px 16px 13px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 95, 45, 0.05) 0,
+      rgba(120, 95, 45, 0.05) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(168deg, #fbf0d4 0%, #eed8a9 58%, #dfc28d 100%);
+  border: 1px solid #86653a;
+  border-radius: 3px 3px 8px 8px;
+  box-shadow:
+    0 3px 0 #cdb07a,
+    0 5px 0 rgba(112, 84, 38, 0.42),
+    3px 10px 14px rgba(50, 36, 12, 0.3),
+    inset 0 2px 0 rgba(255, 252, 236, 0.9),
+    inset 0 -4px 8px rgba(90, 62, 24, 0.16);
+
+  // 牛皮纸三角封口折片 + 折痕阴影
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 19px;
+    background: linear-gradient(168deg, #fdf2d8 0%, #e6c992 55%, #d2ae6d 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(0 2px 2px rgba(60, 42, 12, 0.34));
+    pointer-events: none;
+  }
+
+  & + .section-block {
+    margin-top: 26px;
+  }
+
+  // 暗红火漆封印（压在袋口折角上，不遮正文）
+  .env-seal {
+    position: absolute;
+    top: 1px;
+    right: 10px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    background: radial-gradient(
+      circle at 34% 28%,
+      #e07a62 0 24%,
+      #b7432e 58%,
+      #6d2115 100%
+    );
+    border: 1px solid #56160d;
+    border-radius: 48% 52% 46% 54% / 52% 46% 54% 48%;
+    box-shadow:
+      0 3px 0 #54160d,
+      0 5px 7px rgba(34, 12, 5, 0.52),
+      inset 0 2px 1px rgba(255, 226, 206, 0.68),
+      inset 0 -2px 2px rgba(80, 16, 10, 0.58);
+    transform: rotate(-8deg);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(255, 225, 205, 0.45);
+      border-radius: 50%;
+    }
+  }
+
+  .section-items {
+    margin: 0;
+    padding-left: 20px;
+
+    li {
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.9;
+      color: #241a0c;
+
+      &::marker {
+        color: #7a5214;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+/* ===== 实物 11：透明拉链收纳袋 ===== */
+.equipments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.equipment-card {
+  position: relative;
+  padding: 20px 15px 14px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 65, 30, 0.03) 0,
+      rgba(90, 65, 30, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      168deg,
+      rgba(255, 253, 244, 0.9) 0%,
+      rgba(242, 232, 208, 0.78) 100%
+    );
+  border: 1px solid rgba(120, 95, 45, 0.45);
+  border-radius: 4px 4px 7px 7px;
+  box-shadow:
+    1px 3px 6px rgba(55, 42, 15, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(90, 68, 30, 0.12);
+
+  // 顶部金属拉链齿
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 7px;
+    left: 7px;
+    height: 7px;
+    background:
+      repeating-linear-gradient(90deg, #d9bb78 0 2px, #6b4e1e 2px 4px),
+      linear-gradient(180deg, #f2dfab, #8a682a);
+    border: 1px solid #5c4014;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.8);
+  }
+
+  .zip-pull {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    z-index: 2;
+    width: 12px;
+    height: 10px;
+    background: linear-gradient(168deg, #f5e3b5 0%, #b89048 60%, #6b4e1e 100%);
+    border: 1px solid #4d350e;
+    border-radius: 2px 2px 5px 5px;
+    box-shadow: 0 1px 2px rgba(40, 24, 6, 0.5);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 3px;
+      width: 4px;
+      height: 8px;
+      background: linear-gradient(180deg, #e8cf92, #8a682a);
+      border: 1px solid #4d350e;
+      border-radius: 0 0 3px 3px;
+    }
+  }
+
+  .equipment-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    padding: 0 18px 5px 0;
+    border-bottom: 1px dashed rgba(120, 95, 45, 0.3);
+
+    .equipment-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(
+        circle at 34% 28%,
+        #f6e7b6 0 24%,
+        #c9a760 52%,
+        #8a682a 90%
+      );
+      border: 1px solid #52390f;
+      border-radius: 50%;
+
+      svg {
+        width: 12px;
+        height: 12px;
+        color: #3d2a08;
+      }
+    }
+
+    .equipment-title-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: #3a2809;
+    }
+  }
+
+  .equipment-items {
+    margin: 0;
+    padding-left: 18px;
+
+    li {
+      margin-bottom: 5px;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: #241a0c;
+
+      &::marker {
+        color: #a9822e;
+      }
+    }
+  }
+}
+
+/* ===== 核心亮点：复古行李箱旅行贴纸（模切白边 + 目的地邮戳 + 胶带角） ===== */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+  padding: 7px 6px 10px;
+}
+
+.highlight-card {
+  --sticker-hi: 122, 52, 20;
+  --sticker-mid: 88, 32, 11;
+  --sticker-deep: 56, 16, 5;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 12px 26px 12px 54px;
+  overflow: hidden;
+  border: 1px solid rgba(58, 36, 12, 0.62);
+  border-radius: 5px;
+  background:
+    radial-gradient(
+      circle at 30% 26%,
+      rgba(255, 248, 220, 0.22) 0 0.8px,
+      transparent 1.2px
+    ),
+    linear-gradient(150deg, rgba(255, 246, 216, 0.24), transparent 46%),
+    radial-gradient(
+      circle at 80% 115%,
+      rgba(0, 0, 0, 0.42) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      168deg,
+      rgb(var(--sticker-hi)) 0%,
+      rgb(var(--sticker-mid)) 55%,
+      rgb(var(--sticker-deep)) 100%
+    );
+  background-size:
+    6px 6px,
+    auto,
+    auto,
+    auto;
+  box-shadow:
+    0 0 0 4px #fffaf0,
+    0 0 0 5.5px rgba(96, 68, 28, 0.55),
+    0 3px 0 5.5px rgba(66, 40, 12, 0.45),
+    3px 9px 12px -2px rgba(40, 23, 5, 0.55),
+    inset 0 2px 0 rgba(255, 248, 220, 0.6),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.32),
+    inset 0 0 12px rgba(0, 0, 0, 0.2);
+  color: #fffbf2;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(10, 4, 1, 0.85);
+  transform: rotate(-1deg);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+
+  // 左侧目的地圆形邮戳：虚线齿环 + 落日小圆
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    border: 2px dotted rgba(255, 246, 220, 0.95);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 70% 30%, #ffe9a8 0 13%, transparent 14%),
+      linear-gradient(135deg, transparent 56%, rgba(255, 242, 210, 0.92) 56%) 0
+        100% / 64% 56% no-repeat,
+      linear-gradient(225deg, transparent 56%, rgba(255, 242, 210, 0.78) 56%)
+        100% 100% / 64% 56% no-repeat;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 242, 210, 0.36),
+      0 1px 2px rgba(0, 0, 0, 0.35);
+    transform: translateY(-50%);
+  }
+
+  // 右上角斜贴的半透明封箱胶带（不压正文）
+  &::after {
+    content: '';
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 48px;
+    height: 14px;
+    border-top: 1px solid rgba(128, 90, 34, 0.4);
+    border-bottom: 1px solid rgba(128, 90, 34, 0.4);
+    background: linear-gradient(
+      180deg,
+      rgba(244, 218, 160, 0.88),
+      rgba(210, 175, 108, 0.78)
+    );
+    box-shadow:
+      0 2px 3px rgba(46, 28, 8, 0.32),
+      inset 0 1px 0 rgba(255, 250, 230, 0.5);
+    transform: rotate(32deg);
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: rotate(0deg) translateY(-3px);
+    filter: brightness(1.06);
+  }
+
+  &:nth-child(5n + 2) {
+    --sticker-hi: 20, 78, 60;
+    --sticker-mid: 10, 54, 41;
+    --sticker-deep: 4, 34, 26;
+  }
+
+  &:nth-child(5n + 3) {
+    --sticker-hi: 100, 26, 34;
+    --sticker-mid: 70, 14, 23;
+    --sticker-deep: 42, 6, 12;
+  }
+
+  &:nth-child(5n + 4) {
+    --sticker-hi: 28, 54, 112;
+    --sticker-mid: 15, 34, 80;
+    --sticker-deep: 6, 18, 48;
+  }
+
+  &:nth-child(5n) {
+    --sticker-hi: 100, 70, 14;
+    --sticker-mid: 72, 46, 8;
+    --sticker-deep: 44, 26, 4;
+  }
+
+  &:nth-child(2n) {
+    transform: rotate(0.9deg);
+
+    &:hover {
+      transform: rotate(0deg) translateY(-3px);
+    }
+  }
+
+  &:nth-child(4n + 3) {
+    transform: rotate(-0.4deg);
+  }
+}
+
+/* ===== 门票与预约：皮革票夹 + 错落插放的打孔票根 ===== */
+.shoot-info {
+  position: relative;
+  padding: 21px 19px 20px;
+  border: 1px solid #130702;
+  border-radius: 11px;
+  background:
+    radial-gradient(
+      circle at 16% 28%,
+      rgba(255, 228, 180, 0.12) 0 0.7px,
+      transparent 1.2px
+    ),
+    linear-gradient(155deg, rgba(255, 236, 196, 0.2), transparent 44%),
+    linear-gradient(160deg, #5d3317 0%, #391a0a 55%, #1b0a03 100%);
+  background-size:
+    8px 8px,
+    auto,
+    auto;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 188, 0.58),
+    inset 0 -3px 0 rgba(12, 5, 1, 0.85),
+    inset 0 0 0 1px rgba(255, 214, 156, 0.12),
+    0 3px 0 #110502,
+    0 6px 0 1px rgba(82, 56, 22, 0.55),
+    0 12px 16px -6px rgba(36, 20, 5, 0.6);
+
+  // 票夹内圈手缝明线
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed rgba(255, 232, 190, 0.58);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+
+  // 右上角黄铜四合按扣
+  &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 11px;
+    width: 16px;
+    height: 16px;
+    background:
+      radial-gradient(circle at 32% 26%, #fffbe6 0 18%, transparent 44%),
+      radial-gradient(circle at 50% 55%, #e7c074 0%, #bd9347 48%, #644616 100%);
+    border: 1px solid #352207;
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2c1c05,
+      0 4px 5px rgba(14, 7, 2, 0.62),
+      inset 0 1px 0 rgba(255, 250, 228, 0.8);
+  }
+
+  .ticket-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ticket-stub {
+    position: relative;
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+    padding: 10px 18px 10px 10px;
+    border: 1px solid #8f7040;
+    border-radius: 4px;
+    background:
+      radial-gradient(circle 3px at 100% 8px, #2a1206 0 98%, transparent 100%)
+        right top / 6px 16px repeat-y,
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 22px,
+        rgba(140, 100, 40, 0.08) 22px 23px
+      ),
+      linear-gradient(168deg, #fffef8 0%, #f6e8c8 55%, #ecd9b0 100%);
+    box-shadow:
+      0 2px 0 #cdb78a,
+      0 4px 0 rgba(112, 84, 40, 0.42),
+      2px 8px 10px rgba(18, 8, 2, 0.42),
+      inset 0 2px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -2px 0 rgba(164, 126, 66, 0.3);
+    transform: rotate(-0.6deg);
+
+    // 左侧圆形打孔：露出票夹深革色
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 48px;
+      z-index: 1;
+      box-sizing: border-box;
+      width: 11px;
+      height: 11px;
+      background: #2a1206;
+      border-radius: 50%;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(150, 114, 62, 0.5);
+      transform: translateY(-50%);
+    }
+
+    // 打孔右侧竖向撕口虚线
+    &::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 64px;
+      border-left: 1px dashed rgba(122, 86, 38, 0.62);
+    }
+
+    &:nth-child(even) {
+      margin-right: 22px;
+      margin-left: 14px;
+      transform: rotate(0.9deg) translateY(-1px);
+    }
+
+    &:nth-child(odd) {
+      margin-right: 8px;
+      transform: rotate(-0.8deg);
+    }
+
+    .stub-no {
+      grid-row: 1 / 3;
+      justify-self: start;
+      box-sizing: border-box;
+      width: 34px;
+      padding: 3px 0;
+      color: #5e3a10;
+      font-family: 'Courier New', 'SF Mono', Monaco, monospace;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-align: center;
+      background: rgba(120, 86, 38, 0.1);
+      border: 1px solid rgba(120, 86, 38, 0.28);
+      border-radius: 3px;
+      box-shadow: inset 0 1px 2px rgba(90, 60, 24, 0.18);
+    }
+
+    .param-label {
+      grid-column: 2;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #6d4214;
+    }
+
+    .param-value {
+      grid-column: 2;
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #221708;
+    }
+  }
+}
+
+/* ===== 行李清单：缝线皮革装备分装牌（黄铜铆钉 + 压印标题条） ===== */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 19px 16px;
+}
+
+.gear-tag {
+  position: relative;
+  display: block;
+  padding: 16px 16px 14px 26px;
+  overflow: hidden;
+  border: 1px solid #140601;
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      circle at 24% 32%,
+      rgba(255, 230, 190, 0.14) 0 0.7px,
+      transparent 1.2px
+    ),
+    radial-gradient(
+      circle at 72% 70%,
+      rgba(0, 0, 0, 0.22) 0 0.7px,
+      transparent 1.2px
+    ),
+    linear-gradient(152deg, rgba(255, 238, 200, 0.26) 0 12%, transparent 42%),
+    linear-gradient(160deg, #663215 0%, #401b0b 48%, #200b03 100%);
+  background-size:
+    7px 7px,
+    9px 9px,
+    auto,
+    auto;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 238, 200, 0.62),
+    inset 0 -3px 0 rgba(14, 5, 1, 0.82),
+    inset 0 0 0 1px rgba(255, 214, 152, 0.14),
+    0 4px 0 #150602,
+    0 7px 0 1px rgba(108, 72, 30, 0.48),
+    0 12px 14px -6px rgba(32, 18, 5, 0.62);
+  color: #fffbf0;
+
+  // 内圈手缝明线
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1.5px dashed rgba(255, 236, 196, 0.68);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  // 左上角黄铜一字铆钉
+  &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 10px;
+    height: 10px;
+    background:
+      linear-gradient(
+        135deg,
+        transparent 42%,
+        rgba(44, 26, 6, 0.85) 42% 58%,
+        transparent 58%
+      ),
+      radial-gradient(circle at 32% 26%, #fff9e2 0, #c89f50 55%, #52360e 100%);
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #261404,
+      0 3px 3px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 250, 228, 0.7);
+  }
+
+  .gear-title {
+    display: block;
+    margin-bottom: 10px;
+    padding: 5px 10px 6px;
+    border: 1px solid rgba(250, 226, 182, 0.42);
+    border-radius: 4px;
+    background: linear-gradient(
+      180deg,
+      rgba(24, 9, 2, 0.9),
+      rgba(10, 3, 1, 0.72)
+    );
+    box-shadow:
+      inset 0 2px 3px rgba(0, 0, 0, 0.6),
+      0 1px 0 rgba(255, 228, 180, 0.2);
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #fff3d6;
+    text-shadow:
+      0 1px 0 rgba(8, 3, 1, 0.95),
+      0 -1px 0 rgba(255, 232, 186, 0.2);
+  }
+
+  .gear-items {
+    margin: 0;
+    padding-left: 16px;
+
+    li {
+      margin-bottom: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.75;
+      color: #fff8ea;
+      text-shadow: 0 1px 1px rgba(18, 7, 2, 0.6);
+
+      &::marker {
+        color: #f0d08c;
+      }
+    }
+  }
+}
+
+/* ===== 安全提醒：户外急救安全卡（白十字徽标 + 压凹行线 + 铜气眼） ===== */
+.safety-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.safety-item {
+  position: relative;
+  padding: 17px 20px 17px 56px;
+  border: 1px solid #041b15;
+  border-radius: 8px;
+  background:
+    linear-gradient(104deg, rgba(255, 255, 255, 0.2) 0 14%, transparent 42%),
+    linear-gradient(168deg, #124438 0%, #0a2e25 58%, #031712 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(235, 255, 246, 0.44),
+    inset 0 -4px 0 rgba(2, 16, 12, 0.72),
+    0 4px 0 #02120d,
+    0 7px 0 1px rgba(196, 160, 90, 0.3),
+    0 11px 14px -6px rgba(12, 38, 30, 0.58);
+  color: #fff;
+
+  // 左侧白十字急救徽标
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 29px;
+    height: 29px;
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    border-radius: 6px;
+    background:
+      linear-gradient(#fffef8, #fffef8) center / 15px 5px no-repeat,
+      linear-gradient(#fffef8, #fffef8) center / 5px 15px no-repeat,
+      linear-gradient(160deg, #e56752 0%, #c34734 55%, #8c281c 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -2px 2px rgba(70, 14, 8, 0.55),
+      0 2px 0 #6a1e13,
+      0 5px 6px rgba(4, 22, 18, 0.62);
+    transform: translateY(-50%);
+  }
+
+  // 右上黄铜气眼
+  &::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #e2bb66;
+    border-radius: 50%;
+    background: radial-gradient(circle, #031712 0 40%, #e8c474 44% 100%);
+    box-shadow:
+      0 1px 0 #1a0a02,
+      0 2px 3px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 244, 214, 0.5);
+  }
+
+  .safety-title {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #ffeaa8;
+    text-shadow: 0 1px 1px rgba(4, 20, 16, 0.8);
+  }
+
+  .safety-content {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.8;
+    color: #f8fffc;
+    text-shadow: 0 1px 1px rgba(4, 20, 16, 0.65);
+  }
+
+  &.danger {
+    border-color: #240804;
+    background:
+      linear-gradient(
+          115deg,
+          rgba(255, 214, 150, 0.46) 0 6px,
+          transparent 6px 12px
+        )
+        top / 100% 3px no-repeat,
+      linear-gradient(104deg, rgba(255, 255, 255, 0.2) 0 14%, transparent 42%),
+      linear-gradient(168deg, #6b2113 0%, #451209 58%, #250804 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 238, 224, 0.44),
+      inset 0 -4px 0 rgba(26, 6, 3, 0.72),
+      0 4px 0 #1b0502,
+      0 7px 0 1px rgba(190, 142, 82, 0.28),
+      0 11px 14px -6px rgba(46, 15, 9, 0.55);
+  }
+}
+
+/* ===== 实物 16：卷角黄色便利贴 ===== */
+.tips-list {
+  position: relative;
+  margin: 0;
+  padding: 12px 14px 12px 28px;
+  background: linear-gradient(168deg, #fffbd6 0%, #f8ecaa 100%);
+  border: 1px solid rgba(168, 138, 54, 0.55);
+  border-radius: 3px 3px 13px;
+  box-shadow:
+    0 3px 0 #d2b455,
+    0 6px 0 rgba(120, 94, 36, 0.45),
+    3px 10px 14px rgba(48, 34, 10, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.88);
+
+  // 右下卷角
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(
+      135deg,
+      transparent 48%,
+      #d9c47a 50%,
+      #c9b064 100%
+    );
+    border-radius: 0 0 10px;
+    box-shadow: -1px -1px 2px rgba(80, 60, 20, 0.2);
+  }
+
+  li {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.9;
+    color: #2b210e;
+
+    &::marker {
+      color: #7a5a12;
+    }
+  }
+}
+
+/* ===== 避坑备忘：麻绳悬挂的硬卡警示吊牌（黄铜气眼 + 警示斜纹） ===== */
+.guide-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px 2px 3px;
+}
+
+.tip-card {
+  --tag-band: 176, 128, 44;
+  --tag-edge: 122, 84, 22;
+  --tag-seal: 148, 104, 30;
+
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 20px 50px 18px 16px;
+  border: 1px solid rgba(96, 66, 26, 0.72);
+  border-radius: 4px 11px 11px;
+  background:
+    repeating-linear-gradient(
+        135deg,
+        rgb(var(--tag-band)) 0 8px,
+        rgba(255, 248, 228, 0.94) 8px 16px
+      )
+      top / 100% 8px no-repeat,
+    linear-gradient(168deg, #fffefa 0%, #f9efd9 55%, #efe0c0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 0 rgba(154, 120, 62, 0.34),
+    0 3px 0 rgba(158, 124, 66, 0.5),
+    0 5px 0 rgba(108, 78, 34, 0.34),
+    3px 10px 13px -4px rgba(42, 26, 6, 0.5);
+
+  // 吊牌气眼上方伸出的短麻绳头
+  &::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 24px;
+    width: 4px;
+    height: 18px;
+    background: linear-gradient(90deg, #8f6936, #e4c896 52%, #7e5a2c);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 0 rgba(46, 30, 8, 0.45),
+      1px 0 0 rgba(255, 236, 196, 0.25);
+  }
+
+  // 黄铜气眼
+  &::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    right: 19px;
+    box-sizing: border-box;
+    width: 15px;
+    height: 15px;
+    background:
+      radial-gradient(circle at 32% 26%, #fffbe6 0 18%, transparent 44%),
+      radial-gradient(circle, #3a2608 0 28%, #dfb867 32% 68%, #6a4a17 100%);
+    border: 1px solid #3e2908;
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2c1c05,
+      0 3px 4px rgba(30, 16, 3, 0.55),
+      inset 0 1px 0 rgba(255, 248, 220, 0.75);
+  }
+
+  &.tip-warning {
+    --tag-band: 178, 66, 46;
+    --tag-edge: 132, 38, 22;
+    --tag-seal: 150, 46, 30;
+
+    border-color: rgba(150, 62, 42, 0.68);
+    background:
+      repeating-linear-gradient(
+          135deg,
+          rgb(var(--tag-band)) 0 8px,
+          rgba(255, 248, 228, 0.94) 8px 16px
+        )
+        top / 100% 8px no-repeat,
+      linear-gradient(168deg, #fffbf5 0%, #f6e4d2 100%);
+  }
+
+  &.tip-tip {
+    --tag-band: 42, 130, 104;
+    --tag-edge: 20, 88, 68;
+    --tag-seal: 28, 106, 82;
+
+    border-color: rgba(42, 118, 94, 0.62);
+    background:
+      repeating-linear-gradient(
+          135deg,
+          rgb(var(--tag-band)) 0 8px,
+          rgba(255, 248, 228, 0.94) 8px 16px
+        )
+        top / 100% 8px no-repeat,
+      linear-gradient(168deg, #fbfefb 0%, #e8f2e9 100%);
+  }
+
+  .tip-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-top: 1px;
+    background:
+      radial-gradient(circle at 32% 26%, #fff9e0 0 18%, transparent 44%),
+      radial-gradient(circle at 50% 56%, #e7c377 0%, #c39a4b 46%, #74531c 100%);
+    border: 1px solid #3d2908;
+    border-radius: 50%;
+    box-shadow:
+      0 2px 0 #2f1e05,
+      0 4px 5px rgba(12, 6, 1, 0.5),
+      inset 0 1px 1px rgba(255, 252, 232, 0.92),
+      inset 0 -2px 2px rgba(70, 46, 10, 0.55);
+
+    svg {
+      width: 14px;
+      height: 14px;
+      color: rgb(var(--tag-seal));
+    }
+  }
+
+  .tip-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #241808;
+  }
+
+  .tip-text {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.8;
+    color: #35270e;
+  }
+}
+
+/* ===== 实物 18：金属镶边珐琅别针 ===== */
+.recommended-gear-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+.recommended-gear-tag {
+  position: relative;
+  padding: 8px 16px 8px 22px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0c3b32;
+  background: linear-gradient(168deg, #effaf5 0%, #c9e6db 100%);
+  border: 2px solid #b89452;
+  border-radius: 999px;
+  box-shadow:
+    0 2px 4px rgba(30, 60, 50, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(20, 80, 65, 0.2);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 7px;
+    width: 7px;
+    height: 7px;
+    background: radial-gradient(
+      circle at 34% 28%,
+      #fff3cf 0,
+      #a8843e 65%,
+      #4c380d 100%
+    );
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* ===== 美食推荐：木框小黑板菜单（粉笔字 + 手绘编号圈） ===== */
+.post-processing-list {
+  position: relative;
+  counter-reset: dish;
+  margin: 0;
+  padding: 22px 26px 20px 24px;
+  list-style: none;
+  border: 8px solid #68401d;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      ellipse 80% 55% at 28% 10%,
+      rgba(255, 255, 255, 0.06),
+      transparent 72%
+    ),
+    repeating-linear-gradient(
+      102deg,
+      transparent 0 40px,
+      rgba(255, 255, 255, 0.018) 40px 41px
+    ),
+    linear-gradient(168deg, #1a2a24 0%, #0e1915 58%, #050b09 100%);
+  box-shadow:
+    0 0 0 1px #2c1807,
+    0 4px 0 #38200e,
+    0 6px 0 #1f1106,
+    inset 0 0 0 2px #d39c5c,
+    inset 0 0 0 4px #6b4321,
+    inset 0 0 0 6px #2f1b0c,
+    inset 0 14px 26px rgba(0, 0, 0, 0.44),
+    2px 12px 18px -6px rgba(36, 20, 5, 0.62);
+
+  // 木框四角黄铜钉
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    background:
+      radial-gradient(
+          circle 3px at 10px 10px,
+          #fff3c8 0 40%,
+          #d0a559 70%,
+          #5c3e12 100%
+        )
+        top left / 20px 20px no-repeat,
+      radial-gradient(
+          circle 3px at 10px 10px,
+          #fff3c8 0 40%,
+          #d0a559 70%,
+          #5c3e12 100%
+        )
+        top right / 20px 20px no-repeat,
+      radial-gradient(
+          circle 3px at 10px 10px,
+          #fff3c8 0 40%,
+          #d0a559 70%,
+          #5c3e12 100%
+        )
+        bottom left / 20px 20px no-repeat,
+      radial-gradient(
+          circle 3px at 10px 10px,
+          #fff3c8 0 40%,
+          #d0a559 70%,
+          #5c3e12 100%
+        )
+        bottom right / 20px 20px no-repeat;
+    pointer-events: none;
+  }
+
+  // 右上角粉笔手绘「招牌」标识
+  &::after {
+    content: '★ 招牌';
+    position: absolute;
+    top: 12px;
+    right: 17px;
+    color: rgba(252, 244, 216, 0.92);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow:
+      0 0 2px rgba(255, 255, 255, 0.4),
+      0 1px 1px rgba(0, 0, 0, 0.6);
+    transform: rotate(-7deg);
+    pointer-events: none;
+  }
+
+  li {
+    position: relative;
+    margin-bottom: 16px;
+    padding: 0 6px 12px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.85;
+    color: #fcf8ec;
+    text-shadow:
+      0 0 1px rgba(255, 255, 255, 0.32),
+      0 1px 1px rgba(0, 0, 0, 0.55);
+
+    &:first-child {
+      padding-right: 74px;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    // 粉笔手绘编号圈
+    &::before {
+      counter-increment: dish;
+      content: counter(dish);
+      position: absolute;
+      top: 1px;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid rgba(248, 240, 214, 0.82);
+      border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+      background: rgba(255, 250, 230, 0.08);
+      box-shadow:
+        inset 0 0 4px rgba(255, 250, 230, 0.14),
+        0 1px 0 rgba(0, 0, 0, 0.45);
+      color: #fbf0c8;
+      font-size: 12px;
+      font-weight: 900;
+      transform: rotate(-6deg);
+    }
+
+    // 粉笔虚线分隔
+    &::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 32px;
+      border-bottom: 1px dashed rgba(242, 234, 206, 0.28);
+    }
+  }
+}
+
+// 箱底压印收尾条
+.page-foot {
+  display: table;
+  margin: 36px auto 8px;
+  padding: 9px 28px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-align: center;
+  color: #4f3916;
+  background: linear-gradient(168deg, #fffefa 0%, #f6ebcf 55%, #e9d7ad 100%);
+  border: 1px dashed rgba(108, 82, 38, 0.6);
+  border-radius: 4px;
+  box-shadow:
+    0 2px 0 rgba(160, 126, 68, 0.5),
+    0 4px 0 rgba(110, 80, 36, 0.26),
+    1px 7px 10px rgba(48, 32, 10, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* ===== 富文本正文（兼容早期攻略数据） ===== */
+.rich-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #241a0c;
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 12px;
+    padding-left: 22px;
+  }
+
+  h3,
+  h4,
+  h5 {
+    margin: 16px 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #6b2a1c;
+  }
+}
+
+/* ===== 出行方式票根： perforated ticket ===== */
+.mode-pass {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 18px;
+  background: linear-gradient(168deg, #fbf3dc 0%, #e8d7ae 100%);
+  border: 1px solid #9a7b48;
+  border-radius: 4px;
+  box-shadow:
+    2px 3px 7px rgba(45, 28, 8, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    background: #e9dcb8;
+    border: 1px solid #9a7b48;
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  &::before {
+    left: -7px;
+  }
+
+  &::after {
+    right: -7px;
+  }
+
+  .pass-stamp {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: #6b2a1c;
+    background: radial-gradient(
+      circle at 34% 28%,
+      #fff3cf,
+      #d5b475 70%,
+      #a58244
+    );
+    border: 1px solid #795922;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 0 rgba(255, 250, 225, 0.8);
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .pass-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pass-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #5c2c1a;
+
+    span {
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a6a3c;
+    }
+  }
+
+  .pass-points {
+    margin: 0;
+    padding-left: 20px;
+
+    li {
+      margin-bottom: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.65;
+      color: #3a3222;
+
+      &::marker {
+        color: #9e3d2c;
+      }
+    }
+  }
+}
+
+/* ===== 攻略标签：麻绳吊牌 ===== */
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.tag-ticket {
+  position: relative;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5c3c1e;
+  background: linear-gradient(168deg, #fbf1d4, #e7d3a6);
+  border: 1px solid #a58148;
+  border-radius: 2px 2px 8px;
+  box-shadow: 1px 2px 4px rgba(45, 28, 8, 0.2);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    width: 5px;
+    height: 5px;
+    background: radial-gradient(circle, #fff3cf 30%, #8a6a3c 100%);
+    border-radius: 50%;
+  }
+}
+
+/* ===== 过渡动画 ===== */
+.journal-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.journal-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.journal-enter-from,
+.journal-leave-to {
+  opacity: 0;
+}
+
+.journal-enter-active .journal-spread {
+  animation: spread-open 0.42s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ===== 动效兜底 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .journal-overlay,
+  .journal-spread,
+  .case-tab,
+  .stats-plate .stat-action,
+  .stats-plate .stat-action::before,
+  .stats-plate .stat-action svg {
+    transition: none;
+    animation: none;
+  }
+
+  .journal-enter-active .journal-spread {
+    animation: none;
+  }
+}
+
+/* ===== 小屏：双格改上下堆叠 ===== */
+@media (max-width: 900px) {
+  .journal-overlay {
+    padding: 34px 14px 20px;
+  }
+
+  .journal-spread {
+    flex-direction: column;
+    padding: 12px;
+    width: calc(100vw - 28px);
+    height: calc(100vh - 60px);
+    max-height: calc(100vh - 60px);
+  }
+
+  .spine {
+    display: none;
+  }
+
+  .case-controls {
+    top: -16px;
+  }
+
+  .case-tab {
+    &.tab-prev {
+      left: 20px;
+    }
+
+    &.tab-next {
+      right: auto;
+      left: 138px;
+    }
+
+    &.tab-prev,
+    &.tab-next {
+      gap: 3px;
+      height: 32px;
+      padding: 0 10px 0 22px;
+      font-size: 11.5px;
+      letter-spacing: 0.2px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        padding: 2.5px;
+      }
+
+      &::after {
+        top: -8px;
+        width: 12px;
+        height: 14px;
+      }
+    }
+
+    &.tab-next {
+      padding: 0 22px 0 10px;
+
+      &::after {
+        right: 3px;
+      }
+    }
+
+    &.tab-close {
+      top: -3px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+  }
+
+  .page-left {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 46%;
+    box-shadow: inset 0 -14px 22px -14px rgba(45, 33, 12, 0.35);
+
+    .left-scroll {
+      padding: 18px 20px 10px;
+
+      .photo-frame {
+        height: 132px;
+      }
+    }
+
+    .left-dock {
+      padding: 8px 20px 12px;
+    }
+  }
+
+  .page-right {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .right-scroll {
+    padding: 22px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .case-shell .case-handle {
+    display: none;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== 矮屏桌面：压缩左页纵向占用，避免主内容被挤出 ===== */
+@media (max-height: 820px) and (min-width: 901px) {
+  .journal-spread {
+    padding: 14px;
+  }
+
+  .page-left .left-scroll {
+    padding-top: 18px;
+    padding-bottom: 10px;
+  }
+
+  .page-left .photo-pasted .photo-frame {
+    height: 190px;
+  }
+
+  .page-left .title-plaque {
+    margin-top: 12px;
+    padding: 9px 20px;
+  }
+
+  .page-left .page-title {
+    font-size: 19px;
+  }
+
+  .page-left .page-summary {
+    margin-top: 12px;
+    padding: 9px 13px;
+    font-size: 13.5px;
+    line-height: 1.58;
+  }
+
+  .page-left .left-dock {
+    padding: 9px 32px 13px;
+  }
+
+  .page-left .stats-plate {
+    padding: 12px 16px 10px;
+  }
+
+  .right-scroll {
+    padding-top: 24px;
+    padding-bottom: 22px;
+  }
+}
+
+/* ===== 更矮的桌面视窗：进一步压缩封面，保证左页信息完整露出 ===== */
+@media (max-height: 740px) and (min-width: 901px) {
+  .page-left .photo-pasted .photo-frame {
+    height: 160px;
+  }
+
+  .page-left .page-title {
+    font-size: 18px;
+  }
+
+  .page-left .page-summary {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ===== 极窄屏：翻页吊牌切换为纯箭头小牌，避免与合箱印重叠 ===== */
+@media (max-width: 380px) {
+  .case-tab.tab-prev,
+  .case-tab.tab-next {
+    gap: 0;
+    padding-right: 9px;
+
+    .tab-text {
+      display: none;
+    }
+  }
+
+  .case-tab.tab-next {
+    left: 76px;
+    padding-right: 20px;
+    padding-left: 9px;
+  }
+}

@@ -1,7 +1,6 @@
 import type { InteractionItem } from '@/typesOfPages/landscape/common';
 import type { GlobalPhotographerWork } from '@/typesOfPages/landscape/data';
 import {
-  IMAGE_DEFAULTS,
   VIDEO_DEFAULTS,
   GUIDE_DEFAULTS,
   DATE_DEFAULTS,
@@ -63,9 +62,9 @@ export function convertWorkToInteractionItem(
       ...baseItem,
       difficulty: GUIDE_DEFAULTS.difficulty,
       ratingCount: GUIDE_DEFAULTS.ratingCount,
-      readTime: '15',
+      readTime: GUIDE_DEFAULTS.readTime,
       saves: baseItem.favorites || 0,
-      comments: 100,
+      comments: 0,
       isEditorPick: true,
       season: GUIDE_DEFAULTS.season,
       transport: GUIDE_DEFAULTS.transport,
@@ -75,16 +74,6 @@ export function convertWorkToInteractionItem(
       accommodation: GUIDE_DEFAULTS.accommodation,
       language: GUIDE_DEFAULTS.language,
       warnings: GUIDE_DEFAULTS.warnings,
-      shootTime: GUIDE_DEFAULTS.shootTime,
-      shootParams: [
-        { label: '相机', value: IMAGE_DEFAULTS.camera },
-        { label: '镜头', value: IMAGE_DEFAULTS.lens },
-        { label: 'ISO', value: String(IMAGE_DEFAULTS.iso) },
-      ],
-      gears: GUIDE_DEFAULTS.gears,
-      safety: GUIDE_DEFAULTS.safety,
-      altitude: GUIDE_DEFAULTS.altitude,
-      temperature: GUIDE_DEFAULTS.temperature,
       tips: GUIDE_DEFAULTS.tips,
     };
   }

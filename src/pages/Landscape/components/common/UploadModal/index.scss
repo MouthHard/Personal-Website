@@ -1,384 +1,2811 @@
-$blue: #3b82f6;
-$sky: #0ea5e9;
-$sky-light: #7dd3fc;
-$amber: #f59e0b;
-$amber-light: #fde68a;
-$transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+// ============================================================
+// UploadModal · 拼贴手账页（Scrapbook Zine）
+// 一次只装订 1 件作品；所有文字与图标统一深色高对比、字号放大
+// 外壳 = 牛皮纸活页手账 + 金属装订环；页面 = 方格手账纸
+// 左栏 = 和纸胶带 + 回形针拍立得 + 黄色便签
+// 右栏 = 蓝/薄荷/薰衣草/蜜桃/奶油五色便签 + 彩色贴纸标签
+// 底部 = 纸质贴纸提示 + 缝线装订按钮
+// 确认闸口 = 最后一页：确认装订（航空贴纸封缄 + 拍立得 + 白色核对卡片）
+// ============================================================
+
+$ink: #2b2621;
+$ink-mid: #443c34;
+$ink-red: #a3382d;
+$kraft: #c4a882;
+$cream: #fdf8f0;
+$linen: #f0e6d6;
+$butter: #f2d06b;
+$sky: #a8c8e8;
+$mint: #b5cdb6;
+$lav: #c9b8d9;
+$peach: #f5b895;
+$rose: #e7a8b1;
+$tape: rgb(255 232 140 / 72%);
+$shadow-ink: rgb(58 53 48 / 20%);
+$font-hand: 'Patrick Hand', 'Segoe Print', 'Microsoft YaHei', sans-serif;
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+
+// 弹窗经 Teleport 挂载到 body，样式自包含盒模型，避免依赖全局 reset
+.modal-overlay,
+.confirm-overlay,
+.modal-overlay *,
+.confirm-overlay *,
+.modal-overlay *::before,
+.confirm-overlay *::before,
+.modal-overlay *::after,
+.confirm-overlay *::after {
+  box-sizing: border-box;
+}
+
+.modal-overlay,
+.confirm-overlay {
+  font-family: $font-hand;
+  color: $ink;
+}
+
+// ---------- 遮罩：书桌 ----------
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(16px);
   z-index: 2100;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 14px;
+  background:
+    radial-gradient(
+      1000px 680px at 50% 20%,
+      rgb(68 60 52 / 55%),
+      transparent 70%
+    ),
+    rgb(20 18 16 / 84%);
+  backdrop-filter: blur(10px);
+}
 
-  .upload-modal {
-    background: linear-gradient(
+// ---------- 牛皮纸活页手账外壳 ----------
+
+.upload-modal {
+  position: relative;
+  display: flex;
+  width: min(1320px, 100%);
+  height: min(1040px, calc(100dvh - 28px));
+  min-height: 620px;
+  padding: 18px 20px 18px 66px;
+  border: 2px solid #8b6f4e;
+  border-radius: 8px;
+  background-color: $kraft;
+  background-image:
+    linear-gradient(
       145deg,
-      rgba(15, 18, 25, 0.98) 0%,
-      rgba(10, 12, 18, 0.99) 100%
+      rgb(255 244 220 / 34%) 0%,
+      transparent 38%,
+      rgb(92 58 26 / 18%) 100%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgb(90 60 30 / 4%) 0 3px,
+      transparent 3px 7px
+    ),
+    $grain;
+  box-shadow:
+    inset 0 2px 0 rgb(255 240 210 / 55%),
+    inset 0 -4px 0 rgb(90 60 30 / 22%),
+    inset 2px 0 0 rgb(255 238 205 / 25%),
+    10px 12px 0 #977950,
+    18px 22px 0 rgb(0 0 0 / 44%),
+    0 34px 70px rgb(0 0 0 / 55%),
+    0 0 0 6px #a98b64;
+
+  // 手工缝线：沿封面内圈压出一圈虚线车缝
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8px 8px 8px 54px;
+    border: 1.5px dashed rgb(92 62 32 / 34%);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  // 书脊压痕：装订环一侧的凹槽与高光
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 48px;
+    width: 10px;
+    background: linear-gradient(
+      90deg,
+      rgb(80 52 24 / 24%),
+      rgb(255 240 210 / 24%) 45%,
+      rgb(80 52 24 / 16%)
     );
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
-    max-width: 580px;
-    width: 100%;
-    padding: 2.5rem;
-    position: relative;
-    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
+.book-rings {
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 14px;
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.book-ring {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border: 6px solid #cfcac0;
+  border-top-color: #faf8f2;
+  border-bottom-color: #8a8478;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f7f4ec 0%, #d3cec2 42%, #928c7e 100%);
+  box-shadow:
+    4px 6px 7px rgb(0 0 0 / 44%),
+    inset 0 2px 2px rgb(255 255 255 / 95%),
+    inset 0 -3px 3px rgb(0 0 0 / 26%);
+
+  // 装订环背后的打孔阴影
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: -10px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #4a3520, #25180c);
     box-shadow:
-      0 24px 80px rgba(0, 0, 0, 0.6),
-      0 8px 32px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      inset 0 2px 4px rgb(0 0 0 / 55%),
+      0 1px 0 rgb(255 240 210 / 40%);
+  }
 
-    .modal-bg-decoration {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-
-      .glow-orb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(60px);
-        opacity: 0.15;
-      }
-
-      .orb-1 {
-        width: 200px;
-        height: 200px;
-        background: $sky;
-        top: -60px;
-        right: -40px;
-        animation: orb-float-1 8s ease-in-out infinite;
-      }
-
-      .orb-2 {
-        width: 160px;
-        height: 160px;
-        background: $amber;
-        bottom: -50px;
-        left: -30px;
-        animation: orb-float-2 10s ease-in-out infinite;
-      }
-
-      .orb-3 {
-        width: 120px;
-        height: 120px;
-        background: $blue;
-        top: 40%;
-        left: 60%;
-        opacity: 0.08;
-        animation: orb-float-3 12s ease-in-out infinite;
-      }
-
-      .grid-pattern {
-        position: absolute;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-        background-size: 32px 32px;
-        mask-image: radial-gradient(
-          ellipse at center,
-          black 30%,
-          transparent 75%
-        );
-      }
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 1.2rem;
-      right: 1.2rem;
-      width: 38px;
-      height: 38px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: $transition;
-      z-index: 10;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.25);
-        transform: rotate(90deg);
-      }
-
-      svg {
-        width: 18px;
-        height: 18px;
-        color: rgba(255, 255, 255, 0.7);
-      }
-    }
-
-    .modal-header {
-      text-align: center;
-      margin-bottom: 2rem;
-      position: relative;
-      z-index: 2;
-
-      .header-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 14px;
-        background: linear-gradient(135deg, rgba($sky, 0.15), rgba($blue, 0.1));
-        border: 1px solid rgba($sky-light, 0.25);
-        border-radius: 20px;
-        margin-bottom: 1rem;
-
-        svg {
-          width: 14px;
-          height: 14px;
-          color: $sky-light;
-        }
-
-        span {
-          font-size: 0.72rem;
-          font-weight: 600;
-          color: $sky-light;
-          letter-spacing: 0.05em;
-        }
-      }
-
-      .upload-title {
-        font-size: 1.6rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #fff 0%, $sky-light 100%);
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.5rem;
-        letter-spacing: 0.02em;
-      }
-
-      .upload-subtitle {
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.5);
-        line-height: 1.5;
-        max-width: 380px;
-        margin: 0 auto;
-      }
-    }
-
-    .upload-area {
-      border: 2px dashed rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 2.5rem 2rem;
-      text-align: center;
-      cursor: pointer;
-      transition: $transition;
-      position: relative;
-      background: rgba(255, 255, 255, 0.02);
-      z-index: 2;
-
-      &:hover {
-        border-color: rgba($sky, 0.4);
-        background: rgba($sky, 0.04);
-
-        .upload-icon {
-          .icon-pulse {
-            opacity: 1;
-            transform: scale(1.3);
-          }
-        }
-
-        .upload-area-glow {
-          opacity: 1;
-        }
-      }
-
-      .upload-area-glow {
-        position: absolute;
-        inset: -1px;
-        border-radius: 18px;
-        background: linear-gradient(
-          135deg,
-          rgba($sky, 0.08),
-          rgba($amber, 0.06)
-        );
-        opacity: 0;
-        transition: opacity 0.4s ease;
-        pointer-events: none;
-      }
-
-      input[type='file'] {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        cursor: pointer;
-      }
-
-      .upload-icon {
-        width: 72px;
-        height: 72px;
-        margin: 0 auto 1.2rem;
-        position: relative;
-        background: linear-gradient(135deg, $sky 0%, $blue 100%);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow:
-          0 8px 24px rgba($sky, 0.3),
-          0 4px 12px rgba($blue, 0.2),
-          inset 0 2px 0 rgba(255, 255, 255, 0.2);
-
-        .icon-ring {
-          position: absolute;
-          inset: -6px;
-          border: 1.5px solid rgba($sky-light, 0.3);
-          border-radius: 50%;
-          animation: ring-rotate 8s linear infinite;
-        }
-
-        .icon-pulse {
-          position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          background: linear-gradient(135deg, $sky, $blue);
-          opacity: 0;
-          transform: scale(1);
-          transition: $transition;
-          filter: blur(8px);
-        }
-
-        svg {
-          width: 34px;
-          height: 34px;
-          color: white;
-          position: relative;
-          z-index: 2;
-        }
-      }
-
-      .upload-text {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: rgba(255, 255, 255, 0.9);
-        margin-bottom: 0.4rem;
-      }
-
-      .upload-hint {
-        font-size: 0.78rem;
-        color: rgba(255, 255, 255, 0.4);
-        margin-bottom: 1rem;
-      }
-
-      .format-badges {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-
-        .format-badge {
-          padding: 4px 12px;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 6px;
-          font-size: 0.72rem;
-          font-weight: 700;
-          color: rgba(255, 255, 255, 0.7);
-          letter-spacing: 0.05em;
-
-          &.video {
-            background: rgba($amber, 0.1);
-            border-color: rgba($amber, 0.25);
-            color: $amber-light;
-          }
-        }
-      }
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: center;
-      gap: 1.5rem;
-      margin-top: 1.8rem;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 2;
-
-      .footer-item {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 0.72rem;
-        color: rgba(255, 255, 255, 0.35);
-
-        svg {
-          width: 13px;
-          height: 13px;
-          color: rgba($sky-light, 0.6);
-        }
-      }
-    }
+  // 金属高光条
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 8px;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    opacity: 0.9;
   }
 }
 
-@keyframes orb-float-1 {
-  0%,
-  100% {
-    transform: translate(0, 0);
+.page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px;
+  border: 1px solid #e0d5c3;
+  border-radius: 3px;
+  background-color: $cream;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgb(255 255 255 / 55%) 0%,
+      transparent 45%,
+      rgb(196 168 130 / 12%) 100%
+    ),
+    linear-gradient(rgb(107 141 174 / 18%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(107 141 174 / 18%) 1px, transparent 1px), $grain;
+  background-size:
+    auto,
+    26px 26px,
+    26px 26px,
+    auto;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    2px 3px 0 #fffaf0,
+    4px 5px 0 #d9ccb8,
+    6px 8px 0 #b79a72,
+    8px 11px 0 rgb(139 111 78 / 34%),
+    0 16px 32px rgb(60 42 20 / 32%),
+    inset 20px 0 28px -18px rgb(90 60 30 / 48%);
+}
+
+.page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 54px;
+  width: 2px;
+  background: rgb(213 145 154 / 45%);
+}
+
+.native-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---------- 页眉 ----------
+
+.modal-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0 18px 18px;
+  margin-bottom: 22px;
+  border-bottom: 2px dashed #cbbba6;
+}
+
+.header-badge {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 2px solid $ink;
+  background: linear-gradient(180deg, #f8dc84, $butter);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 70%),
+    4px 5px 0 rgb(58 53 48 / 28%),
+    0 10px 16px rgb(60 42 20 / 18%);
+  font-size: 16px;
+  font-weight: 800;
+  color: $ink;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+}
+
+.header-badge__scissors {
+  margin-left: 4px;
+}
+
+.title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.upload-title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: 0.02em;
+  color: $ink;
+}
+
+.upload-title__cut {
+  display: inline-block;
+  padding: 0 9px;
+  margin-right: 4px;
+  background: $ink;
+  color: $cream;
+  transform: rotate(-2deg);
+}
+
+.upload-subtitle {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: $ink-mid;
+}
+
+.mode-switch {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 2px solid $ink;
+  background: linear-gradient(180deg, #fff, #f4f1ea);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    4px 5px 0 rgb(58 53 48 / 30%),
+    0 8px 14px rgb(60 42 20 / 16%);
+  font: 800 16px $font-hand;
+  color: $ink;
+  cursor: pointer;
+  transform: rotate(2deg);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: $ink;
   }
 
-  50% {
-    transform: translate(-20px, 15px);
+  &.active {
+    background: linear-gradient(180deg, #bcd8f2, $sky);
+    transform: rotate(-2deg) translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 85%),
+      4px 6px 0 rgb(58 53 48 / 32%),
+      0 10px 16px rgb(60 42 20 / 18%);
+  }
+
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -2px) rotate(-2deg);
+  }
+
+  &:disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+    box-shadow: 2px 2px 0 rgb(58 53 48 / 20%);
   }
 }
 
-@keyframes orb-float-2 {
-  0%,
-  100% {
-    transform: translate(0, 0);
+.modal-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid $ink;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f2c3ca, $rose);
+  box-shadow:
+    inset 0 2px 2px rgb(255 255 255 / 70%),
+    3px 5px 0 rgb(58 53 48 / 32%),
+    0 8px 14px rgb(60 42 20 / 18%);
+  color: $ink;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    color: $ink;
   }
 
-  50% {
-    transform: translate(15px, -20px);
+  &:hover {
+    transform: translate(-2px, -2px) rotate(-8deg);
   }
 }
 
-@keyframes orb-float-3 {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
+// ---------- 主体两栏 ----------
 
-  33% {
-    transform: translate(-15px, 10px);
-  }
+.modal-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(370px, 450px) 1fr;
+  gap: 28px;
+  align-items: start;
+  padding: 0 4px 12px 18px;
+  overflow: hidden;
+}
 
-  66% {
-    transform: translate(10px, -15px);
+.media-pane {
+  position: relative;
+  align-self: start;
+  padding: 12px;
+  overflow: visible;
+}
+
+// ---------- 拍立得 ----------
+
+.polaroid {
+  position: relative;
+  padding: 16px 16px 56px;
+  border-radius: 2px;
+  background-color: #fff;
+  background-image:
+    linear-gradient(160deg, #fff 0%, #fff 55%, #f5f1e9 100%), $grain;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 3px rgb(90 70 45 / 8%),
+    3px 5px 0 rgb(58 53 48 / 15%),
+    9px 15px 26px rgb(60 42 20 / 32%),
+    0 2px 5px rgb(0 0 0 / 18%);
+  transform: rotate(-2.2deg);
+
+  // 相纸表面光泽膜：斜向高光 + 照片窗内阴影
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 16px 16px 56px;
+    border-radius: 1px;
+    background: linear-gradient(
+      118deg,
+      rgb(255 255 255 / 22%) 0%,
+      rgb(255 255 255 / 4%) 32%,
+      transparent 48%,
+      rgb(0 0 0 / 6%) 100%
+    );
+    box-shadow: inset 0 0 0 1px rgb(58 42 24 / 12%);
+    pointer-events: none;
   }
 }
 
-@keyframes ring-rotate {
-  to {
-    transform: rotate(360deg);
+.polaroid-img,
+.polaroid-video,
+.dropzone {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 42vh, 450px);
+  border: 1px solid #e0d9ce;
+  box-shadow: inset 0 2px 8px rgb(60 42 20 / 14%);
+  object-fit: cover;
+}
+
+.polaroid-video {
+  background: #201d1a;
+}
+
+.polaroid-caption {
+  position: absolute;
+  right: 22px;
+  bottom: 14px;
+  left: 22px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: $ink;
+  transform: rotate(-1deg);
+}
+
+.caption-main {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption-date {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: $ink-mid;
+}
+
+// 和纸胶带：半透明纸纤维 + 斜向折痕 + 手撕锯齿口 + 右端翘角
+.washi {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(1px 4px 3px rgb(60 42 20 / 32%))
+    drop-shadow(3px 8px 8px rgb(60 42 20 / 14%));
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: $tape;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(255 255 255 / 58%) 0%,
+        rgb(255 255 255 / 14%) 18%,
+        transparent 38%,
+        rgb(255 255 255 / 20%) 52%,
+        transparent 64%,
+        rgb(108 66 28 / 24%) 100%
+      ),
+      linear-gradient(
+        104deg,
+        transparent 0 32%,
+        rgb(255 255 255 / 30%) 33% 37%,
+        rgb(126 76 40 / 14%) 38% 40%,
+        transparent 41% 68%,
+        rgb(255 255 255 / 22%) 69% 73%,
+        transparent 74%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgb(198 108 122 / 52%) 0 2px,
+        rgb(224 146 156 / 30%) 2px 9px,
+        rgb(255 240 224 / 22%) 9px 10px,
+        rgb(230 160 168 / 28%) 10px 16px
+      ),
+      repeating-linear-gradient(
+        2deg,
+        rgb(255 255 255 / 16%) 0 1px,
+        transparent 1px 4px
+      ),
+      $grain;
+    clip-path: polygon(
+      0% 14%,
+      2% 2%,
+      5% 12%,
+      8% 0%,
+      11% 10%,
+      15% 3%,
+      18% 12%,
+      96% 0%,
+      100% 12%,
+      97% 26%,
+      100% 42%,
+      97% 58%,
+      100% 74%,
+      97% 88%,
+      100% 100%,
+      4% 100%,
+      0% 88%,
+      3% 74%,
+      0% 58%,
+      3% 42%,
+      0% 26%
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 45%),
+      inset 0 -2px 3px rgb(90 52 22 / 22%);
+  }
+
+  // 右端微微翘起：露出和纸背面的浅色卷角
+  &::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -2px;
+    width: 24px;
+    height: 19px;
+    background: linear-gradient(
+      132deg,
+      rgb(255 250 236 / 95%) 0%,
+      rgb(244 226 202 / 92%) 46%,
+      rgb(204 168 128 / 88%) 100%
+    );
+    clip-path: polygon(100% 0, 100% 100%, 0 100%, 34% 46%);
+    filter: drop-shadow(-2px 2px 2px rgb(60 42 20 / 34%));
+    opacity: 0.94;
+    transform: rotate(-2deg);
   }
 }
+
+.washi--top {
+  top: -5px;
+  left: calc(50% - 68px);
+  width: 136px;
+  height: 34px;
+  transform: rotate(-5deg);
+}
+
+// 照片角贴：薄荷绿半透明纸角，斜扣相纸右下角，带折痕反光与纤维纹
+.photo-corner {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  z-index: 3;
+  width: 62px;
+  height: 62px;
+  pointer-events: none;
+  filter: drop-shadow(-2px -2px 2px rgb(60 42 20 / 26%))
+    drop-shadow(2px 4px 5px rgb(60 42 20 / 24%));
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(140 196 164 / 82%);
+    background-image:
+      linear-gradient(
+        135deg,
+        rgb(255 255 255 / 64%) 0%,
+        rgb(255 255 255 / 10%) 24%,
+        transparent 44%,
+        rgb(38 82 54 / 24%) 100%
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgb(255 255 255 / 22%) 0 4px,
+        transparent 4px 9px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgb(44 92 62 / 12%) 0 1px,
+        transparent 1px 5px
+      ),
+      $grain;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  // 斜边压出的折痕：亮边 + 暗沟 + 细缝线
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        135deg,
+        transparent 0 55%,
+        rgb(255 255 255 / 62%) 56% 58%,
+        rgb(34 76 48 / 28%) 58.6% 61%,
+        rgb(255 255 255 / 30%) 61.6% 63%,
+        transparent 63.6%
+      ),
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 9px,
+        rgb(255 255 255 / 42%) 9px 12px,
+        transparent 12px 15px
+      );
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+}
+
+// 黄铜回形针：双 U 形金属丝 + 镜面高光 + 末端收口
+.paper-clip {
+  position: absolute;
+  top: 0;
+  right: 36px;
+  z-index: 3;
+  width: 18px;
+  height: 58px;
+  border: 3.5px solid #b4883f;
+  border-radius: 11px;
+  background: linear-gradient(
+    118deg,
+    rgb(255 250 226 / 62%) 0%,
+    rgb(255 244 206 / 20%) 26%,
+    transparent 48%,
+    rgb(86 56 18 / 26%) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 242 200 / 75%),
+    inset 2px 3px 4px rgb(255 236 176 / 50%),
+    inset -2px -3px 4px rgb(80 50 12 / 48%),
+    1px 2px 2px rgb(0 0 0 / 32%),
+    3px 5px 7px rgb(0 0 0 / 34%),
+    5px 9px 12px rgb(60 42 20 / 20%);
+  transform: rotate(11deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 2px;
+    width: 6px;
+    height: 35px;
+    border: 2.5px solid #a47a35;
+    border-top-color: #ddb96f;
+    border-left-color: #d6b165;
+    border-radius: 7px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 240 196 / 36%),
+      inset 1px 2px 2px rgb(255 236 176 / 45%),
+      1px 2px 3px rgb(0 0 0 / 28%);
+  }
+
+  // 金属丝镜面扫光：斜向亮带划过整圈
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 10px;
+    background: linear-gradient(
+      116deg,
+      transparent 0 10%,
+      rgb(255 252 236 / 88%) 17% 24%,
+      rgb(255 246 214 / 22%) 30%,
+      transparent 42% 66%,
+      rgb(255 255 255 / 42%) 82% 88%,
+      transparent 94%
+    );
+    pointer-events: none;
+  }
+}
+
+// ---------- 空态拍立得 ----------
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border: 3px dashed #9fb6cb;
+  background-color: #fbf9f4;
+  background-image:
+    linear-gradient(rgb(107 141 174 / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(107 141 174 / 12%) 1px, transparent 1px);
+  background-size: 26px 26px;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $ink;
+    background-color: #f4f8fb;
+    outline: none;
+  }
+}
+
+.dropzone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 2px solid $ink;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #d6e7d7, $mint);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 80%),
+    4px 6px 0 rgb(58 53 48 / 26%),
+    0 12px 18px rgb(60 42 20 / 16%);
+
+  svg {
+    width: 36px;
+    height: 36px;
+    color: $ink;
+  }
+}
+
+.dropzone-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.dropzone-hint {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: $ink-mid;
+}
+
+.format-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.format-badge {
+  padding: 5px 12px;
+  border: 1.5px solid $ink;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #cfe6fb, #a8c8e8 65%, #8fb6dd);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 70%),
+    3px 4px 0 rgb(58 53 48 / 24%),
+    0 6px 10px rgb(60 42 20 / 12%);
+  font-size: 14px;
+  font-weight: 800;
+  color: $ink;
+
+  &--mint {
+    background: linear-gradient(155deg, #d6e9d7, #b5cdb6 65%, #9ebca0);
+  }
+
+  &--butter {
+    background: linear-gradient(155deg, #fce8a6, #f2d06b 65%, #e2b94e);
+  }
+}
+
+.paste-hint {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: $ink-mid;
+}
+
+.drop-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 3px dashed $ink;
+  border-radius: 4px;
+  background: rgb(242 208 107 / 88%);
+  font-size: 22px;
+  font-weight: 800;
+  color: $ink;
+
+  svg {
+    width: 48px;
+    height: 48px;
+    color: $ink;
+  }
+}
+
+// ---------- 黄色便签（规则长方形） ----------
+
+.left-note {
+  position: relative;
+  isolation: isolate;
+  max-width: 350px;
+  padding: 16px 20px;
+  margin-top: 46px;
+  font-size: 15px;
+  color: $ink;
+  transform: rotate(1.5deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid rgb(58 53 48 / 28%);
+    background-image:
+      linear-gradient(
+        150deg,
+        rgb(255 255 255 / 36%) 0%,
+        transparent 44%,
+        rgb(120 80 30 / 12%) 100%
+      ),
+      linear-gradient(145deg, #fce8a6 0%, $butter 55%, #e5bc4f 100%), $grain;
+    filter: drop-shadow(4px 6px 0 rgb(58 53 48 / 22%))
+      drop-shadow(0 10px 16px rgb(60 42 20 / 16%));
+  }
+}
+
+// 红色塑料图钉：圆顶球头（高光 + 反光 + 颈部压环）+ 锥形银针 + 接触投影
+.red-pushpin {
+  position: absolute;
+  top: -17px;
+  left: 22px;
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 33% 26%,
+      #fff 0 4%,
+      rgb(255 255 255 / 72%) 9%,
+      transparent 22%
+    ),
+    radial-gradient(
+      circle at 68% 74%,
+      rgb(255 150 120 / 55%) 0 10%,
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at 40% 32%,
+      #ff9a85 0%,
+      #ef5a45 38%,
+      #c03020 70%,
+      #7f160e 100%
+    );
+  box-shadow:
+    inset 0 2px 2px rgb(255 255 255 / 62%),
+    inset 0 -5px 7px rgb(72 8 4 / 62%),
+    inset -3px -2px 5px rgb(72 8 4 / 38%),
+    inset 2px 2px 3px rgb(255 200 180 / 34%),
+    0 0 0 1px rgb(104 22 12 / 55%),
+    1px 3px 0 #8a1d13,
+    4px 8px 10px rgb(40 15 5 / 52%);
+  transform: rotate(-6deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    left: 12px;
+    width: 4px;
+    height: 17px;
+    background: linear-gradient(
+      90deg,
+      #555a60 0%,
+      #b9c0c8 24%,
+      #fff 48%,
+      #d3d8de 62%,
+      #8b929a 84%,
+      #4c5157 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 68% 100%, 32% 100%);
+    box-shadow: 2px 2px 3px rgb(0 0 0 / 30%);
+    transform: rotate(6deg);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 38px;
+    left: 4px;
+    width: 18px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(40 25 12 / 40%) 0%,
+      transparent 72%
+    );
+    transform: rotate(-12deg);
+  }
+}
+
+.left-note__title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.left-note__meta {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: $ink-mid;
+}
+
+.left-note__actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.paper-link {
+  padding: 0 0 1px;
+  border: none;
+  border-bottom: 2px solid $ink;
+  background: transparent;
+  font: 800 15px $font-hand;
+  color: $ink;
+  cursor: pointer;
+
+  &:hover {
+    border-bottom-style: dashed;
+  }
+}
+
+// ---------- 右栏彩色便签 ----------
+
+.form-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  min-width: 0;
+  max-height: 100%;
+  padding: 10px 10px 34px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b79a72 transparent;
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px 20px;
+}
+
+.note {
+  position: relative;
+  isolation: isolate;
+  padding: 16px 20px;
+
+  --note-bg: #fff;
+  --note-lift: 4px 6px 0 rgb(58 53 48 / 22%);
+
+  // 便签纸片本体：规则长方形，用 drop-shadow 投出立体硬影与柔影
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid rgb(58 53 48 / 26%);
+    background-image:
+      linear-gradient(
+        150deg,
+        rgb(255 255 255 / 34%) 0%,
+        transparent 42%,
+        rgb(70 48 24 / 10%) 100%
+      ),
+      var(--note-bg), $grain;
+    filter: drop-shadow(var(--note-lift))
+      drop-shadow(0 10px 16px rgb(60 42 20 / 15%));
+  }
+
+  &.is-invalid::before {
+    border: 2px solid $ink-red;
+  }
+
+  > label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 16px;
+    font-weight: 800;
+    color: $ink;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-bottom: 2px dashed rgb(43 38 33 / 50%);
+    background: rgb(255 255 255 / 78%);
+    box-shadow:
+      inset 0 2px 5px rgb(58 53 48 / 10%),
+      0 1px 0 rgb(255 255 255 / 65%);
+    font: 700 17px $font-hand;
+    color: $ink;
+    outline: none;
+
+    &::placeholder {
+      color: #665d53;
+      font-weight: 600;
+    }
+
+    &:focus {
+      border-bottom-color: $ink;
+      background: rgb(255 255 255 / 95%);
+      box-shadow: inset 0 2px 6px rgb(58 53 48 / 14%);
+    }
+  }
+
+  textarea {
+    display: block;
+    height: 76px;
+    resize: none;
+    line-height: 1.5;
+  }
+
+  select {
+    padding-right: 34px;
+    appearance: none;
+    cursor: pointer;
+  }
+}
+
+.note--sky {
+  --note-bg: linear-gradient(145deg, #cfe6fb 0%, #a8c8e8 56%, #8fb6dd 100%);
+  --note-lift: 5px 7px 0 rgb(58 53 48 / 22%);
+
+  transform: rotate(-0.6deg);
+}
+
+.note--mint {
+  --note-bg: linear-gradient(145deg, #d6e9d7 0%, #b5cdb6 58%, #9ebca0 100%);
+  --note-lift: 3px 5px 0 rgb(58 53 48 / 20%);
+
+  transform: rotate(0.5deg);
+}
+
+.note--lav {
+  --note-bg: linear-gradient(145deg, #e0d2eb 0%, #c9b8d9 56%, #b39ecd 100%);
+  --note-lift: 6px 8px 0 rgb(58 53 48 / 24%);
+
+  transform: rotate(-0.4deg);
+}
+
+.note--peach {
+  --note-bg: linear-gradient(145deg, #ffd8be 0%, #f5b895 56%, #e8a47e 100%);
+  --note-lift: 4px 7px 0 rgb(58 53 48 / 22%);
+
+  transform: rotate(0.7deg);
+}
+
+.note--cream {
+  --note-bg: linear-gradient(145deg, #fffdf6 0%, #fff7e6 60%, #f4e6ca 100%);
+  --note-lift: 3px 5px 0 rgb(58 53 48 / 18%);
+
+  transform: rotate(-0.3deg);
+}
+
+// ---------- 各便签的固定纸张小物件：形态/材质/颜色互不重复 ----------
+
+.note-clip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+
+// 1. 银色订书钉（标题便签左上角）：拱形钢钉横梁 + 两根穿透纸面的钉脚
+.note-clip--staple {
+  top: 3px;
+  left: 10px;
+  width: 48px;
+  height: 8px;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 96%) 0%,
+    rgb(230 236 242 / 94%) 20%,
+    rgb(166 176 186 / 96%) 50%,
+    rgb(96 105 115 / 96%) 78%,
+    rgb(52 58 66 / 96%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 1px 0 0 rgb(255 255 255 / 62%),
+    inset -1px 0 0 rgb(36 42 48 / 52%),
+    0 1px 0 rgb(28 32 36 / 62%),
+    1px 3px 4px rgb(0 0 0 / 34%),
+    3px 6px 8px rgb(60 42 20 / 16%);
+  transform: rotate(-11deg);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    z-index: -1;
+    width: 4px;
+    height: 10px;
+    background: linear-gradient(
+      90deg,
+      #f4f7fa 0%,
+      #b8c0c9 40%,
+      #6c757f 76%,
+      #3f464e 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    box-shadow: 1px 2px 2px rgb(0 0 0 / 32%);
+  }
+
+  &::before {
+    left: 2px;
+    transform: rotate(8deg);
+  }
+
+  &::after {
+    right: 2px;
+    transform: rotate(-6deg);
+  }
+}
+
+// 2. 哑黑燕尾夹（分类便签顶部）：烤漆倒梯形夹身 + 前后双提手 + 卷边高光
+.note-clip--binder {
+  top: -24px;
+  left: 50%;
+  width: 52px;
+  height: 38px;
+  filter: drop-shadow(2px 5px 5px rgb(0 0 0 / 40%))
+    drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+  transform: translateX(-50%) rotate(-2deg);
+
+  // 夹身：顶沿卷边 + 侧壁烤漆拉丝 + 底部收暗
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    z-index: 1;
+    width: 44px;
+    height: 26px;
+    background:
+      linear-gradient(
+        180deg,
+        rgb(255 255 255 / 34%) 0%,
+        rgb(255 255 255 / 12%) 7%,
+        transparent 13%,
+        transparent 74%,
+        rgb(0 0 0 / 55%) 100%
+      ),
+      linear-gradient(
+        90deg,
+        #17191c 0%,
+        #3a3f47 18%,
+        #2b3037 42%,
+        #1a1c20 72%,
+        #0c0d0f 100%
+      );
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+    box-shadow:
+      inset 0 2px 3px rgb(0 0 0 / 55%),
+      inset 2px 0 3px rgb(255 255 255 / 13%),
+      inset -2px 0 3px rgb(0 0 0 / 45%);
+  }
+
+  // 后侧提手（暗一档，被前环压住）
+  > i {
+    position: absolute;
+    top: 4px;
+    left: 14px;
+    z-index: 1;
+    width: 24px;
+    height: 15px;
+    border: 1.5px solid #7c858f;
+    border-bottom: none;
+    border-radius: 12px 12px 2px 2px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  }
+
+  // 前侧银色提手：圆钢丝 + 顶部受光 + 底部压影
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10px;
+    z-index: 2;
+    width: 32px;
+    height: 22px;
+    border: 2.5px solid #c3cad2;
+    border-bottom: none;
+    border-radius: 16px 16px 3px 3px;
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 56%) 0%,
+      rgb(255 255 255 / 12%) 38%,
+      rgb(122 132 144 / 26%) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 1px 0 0 rgb(255 255 255 / 50%),
+      inset -1px 0 0 rgb(64 72 82 / 45%),
+      0 2px 3px rgb(0 0 0 / 36%);
+  }
+}
+
+// 3. 琥珀透明树脂按钉（地点便签右上角）：水晶球头（折射内环 + 反光月牙）+ 锥形银针
+.note-clip--resin {
+  top: -16px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(118 70 18 / 58%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      #fff 0 4%,
+      rgb(255 255 255 / 78%) 8%,
+      transparent 22%
+    ),
+    radial-gradient(
+      circle at 68% 72%,
+      rgb(255 216 136 / 62%) 0 10%,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 42% 36%,
+      #ffe2a2 0%,
+      #f0ad4a 32%,
+      #c77922 62%,
+      #8a4c10 86%,
+      #5c2f08 100%
+    );
+  box-shadow:
+    inset 0 2px 3px rgb(255 250 226 / 82%),
+    inset 0 -4px 6px rgb(92 44 6 / 58%),
+    inset -3px -2px 5px rgb(92 44 6 / 35%),
+    0 0 0 1px rgb(120 72 20 / 55%),
+    1px 2px 0 #9c5b16,
+    3px 7px 9px rgb(60 42 20 / 44%),
+    0 0 14px rgb(255 190 90 / 22%);
+  transform: rotate(5deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    left: 13px;
+    width: 4px;
+    height: 15px;
+    background: linear-gradient(
+      90deg,
+      #555a60 0%,
+      #b9c0c8 24%,
+      #fff 48%,
+      #d3d8de 62%,
+      #8b929a 84%,
+      #4c5157 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 68% 100%, 32% 100%);
+    box-shadow: 2px 2px 3px rgb(0 0 0 / 30%);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background:
+      linear-gradient(
+        145deg,
+        transparent 52%,
+        rgb(255 255 255 / 44%) 58%,
+        transparent 65%
+      ),
+      radial-gradient(
+        circle at 34% 30%,
+        transparent 0 40%,
+        rgb(255 246 214 / 34%) 44% 48%,
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 66% 72%,
+        rgb(255 222 152 / 28%),
+        transparent 56%
+      );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 226 160 / 44%),
+      inset 0 -2px 4px rgb(110 55 8 / 32%);
+  }
+}
+
+// 4. 天蓝圆点胶贴（标签便签右上角）：半透明胶质圆片 + 弧形高光 + 虚线压痕
+.note-clip--dot {
+  top: -15px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(42 100 156 / 55%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgb(255 255 255 / 94%) 0 6%,
+      rgb(255 255 255 / 44%) 12%,
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 66% 74%,
+      rgb(44 110 174 / 40%) 0 12%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 46% 40%,
+      rgb(180 224 252 / 92%) 0%,
+      rgb(112 180 232 / 90%) 48%,
+      rgb(66 134 196 / 90%) 82%,
+      rgb(40 96 158 / 94%) 100%
+    );
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 78%),
+    inset 0 -4px 5px rgb(22 74 126 / 48%),
+    0 0 0 1px rgb(48 108 164 / 40%),
+    1px 2px 0 rgb(72 134 192 / 72%),
+    3px 6px 8px rgb(30 60 100 / 36%);
+  transform: rotate(7deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 18px;
+    height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgb(255 255 255 / 88%), transparent);
+    transform: rotate(-22deg);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed rgb(255 255 255 / 72%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(40 96 158 / 16%);
+  }
+}
+
+// 5. 红铜安全别针（描述便签顶部）：金属丝扣身 + 左端回卷弹簧圈 + 右端扣帽 + 内穿针杆
+.note-clip--pin {
+  top: -13px;
+  left: 50%;
+  width: 68px;
+  height: 20px;
+  filter: drop-shadow(2px 4px 4px rgb(60 42 20 / 32%))
+    drop-shadow(0 1px 1px rgb(60 42 20 / 26%));
+  transform: translateX(-50%) rotate(-4deg);
+
+  // 扣身：用遮罩只留 3px 金属丝边框的圆角胶囊环（上亮下暗的金属受光）
+  > i:first-child {
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(
+      180deg,
+      #fff1e0 0%,
+      #efc39b 18%,
+      #c27f4d 42%,
+      #874622 62%,
+      #dda274 82%,
+      #7c3f1d 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  // 内穿针杆：金属细杆，一端没入弹簧圈、一端扣进扣帽
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    left: 5px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      #fff5e6 0%,
+      #e9b98c 34%,
+      #a9683a 64%,
+      #6f3a1a 100%
+    );
+    box-shadow: 0 1px 1px rgb(58 30 10 / 40%);
+    transform: translateY(-50%);
+  }
+
+  // 左端回卷弹簧圈：同心绕丝环
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 50%,
+      #4d2a12 0 15%,
+      #e3ab7d 19% 30%,
+      #8a4b24 33% 45%,
+      #f8d4b2 48% 60%,
+      #9c592d 63% 76%,
+      #5f3216 80% 100%
+    );
+    box-shadow:
+      inset 0 1px 1px rgb(255 236 218 / 68%),
+      inset 0 -2px 2px rgb(52 26 8 / 58%),
+      0 1px 2px rgb(52 26 8 / 35%);
+    transform: translateY(-50%);
+  }
+
+  // 右端扣帽：圆角金属帽 + 扣槽 + 顶面高光
+  > i:last-child {
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    width: 22px;
+    height: 17px;
+    border-radius: 5px 9px 9px 5px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 56%,
+        rgb(62 32 10 / 58%) 58% 68%,
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        #fff3e2 0%,
+        #e9b98c 24%,
+        #b06c3c 54%,
+        #7a3e1c 78%,
+        #d6996a 100%
+      );
+    box-shadow:
+      inset 0 1px 0 rgb(255 250 240 / 82%),
+      inset 0 -2px 2px rgb(52 26 8 / 55%),
+      1px 2px 2px rgb(52 26 8 / 32%);
+    transform: translateY(-50%);
+  }
+}
+
+// 6. 浅木色木夹子（拍摄日期便签顶部）：双片木夹身（木纹 + 中缝）+ 双螺旋钢弹簧
+.note-clip--peg {
+  top: -32px;
+  left: 50%;
+  width: 28px;
+  height: 46px;
+  filter: drop-shadow(2px 5px 6px rgb(60 42 20 / 36%))
+    drop-shadow(0 1px 1px rgb(60 42 20 / 24%));
+  transform: translateX(-50%) rotate(-7deg);
+
+  // 两片木夹身：浅木纹 + 中缝暗线 + 侧缘受光/背光
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(112 74 38 / 58%);
+    border-radius: 4px 4px 5px 5px;
+    background:
+      linear-gradient(
+        90deg,
+        rgb(255 248 228 / 58%) 0%,
+        rgb(255 248 228 / 10%) 16%,
+        transparent 34%,
+        rgb(84 48 16 / 28%) 49%,
+        rgb(255 244 216 / 24%) 51%,
+        transparent 64%,
+        rgb(78 42 12 / 38%) 100%
+      ),
+      repeating-linear-gradient(
+        88deg,
+        rgb(128 82 36 / 16%) 0 1.5px,
+        transparent 1.5px 5px,
+        rgb(110 68 28 / 9%) 5px 6px,
+        transparent 6px 11px
+      ),
+      linear-gradient(
+        180deg,
+        #f2d8ab 0%,
+        #e4c08c 34%,
+        #cfa46d 68%,
+        #a97c4a 100%
+      );
+    box-shadow:
+      inset 0 1px 0 rgb(255 248 226 / 78%),
+      inset 1px 0 0 rgb(255 246 220 / 45%),
+      inset -2px 0 0 rgb(86 50 18 / 32%),
+      inset 0 -2px 3px rgb(86 50 18 / 30%);
+  }
+
+  // 右片木夹：略提亮形成两片夹口的错位层次
+  > i {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 48%;
+    border-radius: 0 3px 4px 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0 18%,
+      rgb(255 248 226 / 24%) 24%,
+      transparent 42%,
+      rgb(70 38 10 / 18%) 100%
+    );
+    pointer-events: none;
+  }
+
+  // 金属弹簧：双螺旋线圈 + 横杆 + 投影
+  &::after {
+    content: '';
+    position: absolute;
+    top: 19px;
+    left: -5px;
+    width: 38px;
+    height: 13px;
+    border-radius: 7px;
+    background:
+      radial-gradient(
+        circle at 22% 50%,
+        #4f555d 0 18%,
+        #dfe4e9 20% 36%,
+        #9aa2ab 38% 54%,
+        #626a73 56% 62%,
+        transparent 64%
+      ),
+      radial-gradient(
+        circle at 78% 50%,
+        #4f555d 0 18%,
+        #dfe4e9 20% 36%,
+        #9aa2ab 38% 54%,
+        #626a73 56% 62%,
+        transparent 64%
+      ),
+      linear-gradient(
+        180deg,
+        #fafbfc 0%,
+        #cfd5db 40%,
+        #8b939c 78%,
+        #5e666e 100%
+      );
+    box-shadow:
+      0 2px 3px rgb(40 24 8 / 40%),
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgb(60 66 74 / 55%);
+  }
+}
+
+// 7. 靛蓝火漆封印（器材便签右上角）：不规则蜡体 + 下垂双燕尾缎带 + 浮雕星徽压印
+.note-clip--wax {
+  top: -19px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(2px 5px 6px rgb(20 12 44 / 44%))
+    drop-shadow(0 1px 1px rgb(20 12 44 / 30%));
+  transform: rotate(-9deg);
+
+  // 垂下的双燕尾缎带
+  > i {
+    position: absolute;
+    top: 22px;
+    left: 7px;
+    z-index: 1;
+    width: 22px;
+    height: 27px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 46%,
+        rgb(10 6 30 / 58%) 48% 52%,
+        transparent 54%
+      ),
+      linear-gradient(
+        100deg,
+        #5d52a8 0%,
+        #3c337c 42%,
+        #2b245f 62%,
+        #483e90 100%
+      );
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      76% 80%,
+      50% 100%,
+      24% 80%,
+      0 100%
+    );
+    filter: drop-shadow(1px 2px 2px rgb(10 6 26 / 36%));
+  }
+
+  // 蜡体：不规则圆边 + 边缘流动高光 + 底部沉积暗影
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 1px solid rgb(28 20 72 / 58%);
+    border-radius: 46% 54% 49% 51% / 52% 47% 53% 48%;
+    background:
+      radial-gradient(
+        circle at 30% 26%,
+        rgb(255 255 255 / 46%) 0 7%,
+        transparent 28%
+      ),
+      radial-gradient(
+        circle at 70% 72%,
+        rgb(16 10 44 / 55%) 0 18%,
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 44% 38%,
+        #7c70c4 0%,
+        #5a4da0 38%,
+        #3d337c 68%,
+        #251e57 100%
+      );
+    box-shadow:
+      inset 0 2px 3px rgb(226 218 255 / 48%),
+      inset 0 -4px 6px rgb(18 10 50 / 62%),
+      inset -3px -2px 5px rgb(18 10 50 / 40%),
+      0 0 0 1px rgb(30 22 74 / 60%),
+      1px 3px 0 rgb(30 22 68 / 70%),
+      3px 6px 9px rgb(20 12 44 / 48%);
+  }
+
+  // 中央压印：内凹圆环 + 浮雕星徽
+  &::after {
+    content: '✦';
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 4px;
+    z-index: 3;
+    border: 1.5px solid rgb(216 206 255 / 40%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 36% 30%,
+      #9085d4 0%,
+      #6559ab 48%,
+      #463c88 100%
+    );
+    box-shadow:
+      inset 0 2px 3px rgb(20 12 50 / 55%),
+      inset 0 -1px 0 rgb(226 218 255 / 32%),
+      0 1px 0 rgb(226 218 255 / 22%);
+    font-size: 16px;
+    line-height: 1;
+    color: #e8deff;
+    text-shadow:
+      0 1px 1px #1c1448,
+      0 -1px 0 rgb(255 255 255 / 30%);
+  }
+}
+
+.input-wrap,
+.select-wrap,
+.textarea-wrap {
+  position: relative;
+}
+
+.input-wrap input,
+.textarea-wrap textarea {
+  padding-right: 58px;
+}
+
+.select-caret {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 19px;
+  height: 19px;
+  color: $ink;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.char-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: $ink-mid;
+  pointer-events: none;
+}
+
+.char-count--area {
+  bottom: 8px;
+}
+
+.required-star,
+.label-hint,
+.optional-tag {
+  font-style: normal;
+}
+
+.required-star {
+  color: $ink-red;
+  font-weight: 900;
+}
+
+.label-hint {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $ink-mid;
+}
+
+.optional-tag {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $ink-mid;
+}
+
+.error-text {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: $ink-red;
+}
+
+// 地名库未匹配时的软提醒：不阻断发布，但提醒复核
+.warning-text {
+  margin: 6px 0 0;
+  padding: 5px 8px;
+  border-left: 3px solid #b7791f;
+  background: rgb(255 248 220 / 85%);
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b4710;
+}
+
+// ---------- 彩色贴纸标签 ----------
+
+.tag-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 3px 0;
+}
+
+.tag-editor input {
+  flex: 1;
+  min-width: 120px;
+  width: auto !important;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 2px solid #fff;
+  border-radius: 14px 16px 13px 17px;
+  outline: 1px solid rgb(43 38 33 / 35%);
+  background: linear-gradient(180deg, #f1c1c8, $rose);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 70%),
+    3px 4px 0 rgb(58 53 48 / 28%),
+    0 7px 10px rgb(60 42 20 / 12%);
+  font-size: 15px;
+  font-weight: 800;
+  color: $ink;
+  white-space: nowrap;
+
+  &--0 {
+    background: linear-gradient(145deg, #f6ccd2, #e7a8b1 65%, #d8949f);
+    transform: rotate(-3deg);
+  }
+
+  &--1 {
+    background: linear-gradient(145deg, #cfe6fb, #a8c8e8 65%, #93b7de);
+    transform: rotate(2deg);
+  }
+
+  &--2 {
+    background: linear-gradient(145deg, #fbe6a1, #f2d06b 65%, #e2b94e);
+    transform: rotate(-2deg);
+  }
+
+  &--3 {
+    background: linear-gradient(145deg, #fff, #f2ece0);
+    transform: rotate(3deg);
+  }
+}
+
+.tag-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: $ink;
+  cursor: pointer;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: $ink;
+  }
+}
+
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tag-suggest {
+  padding: 4px 11px;
+  border: 1.5px dashed rgb(43 38 33 / 50%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 78%);
+  box-shadow: 2px 3px 0 rgb(58 53 48 / 16%);
+  font: 800 14px $font-hand;
+  color: $ink;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    transform 0.14s ease;
+
+  &:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+}
+
+// ---------- 原创声明 ----------
+
+.agree-row {
+  &.is-invalid {
+    padding: 8px 12px;
+    border: 2px solid $ink-red;
+    background: #fff2ee;
+  }
+}
+
+.agree-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: $ink;
+  cursor: pointer;
+
+  > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.agree-box {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid $ink;
+  border-radius: 6px 8px 6px 9px;
+  background: $mint;
+  box-shadow: 2px 2px 0 rgb(58 53 48 / 25%);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $ink;
+    opacity: 0;
+  }
+}
+
+.agree-label > input:checked + .agree-box svg {
+  opacity: 1;
+}
+
+.agree-label > input:focus-visible + .agree-box {
+  outline: 2px solid $ink;
+  outline-offset: 2px;
+}
+
+.agree-text {
+  line-height: 1.45;
+}
+
+// ---------- 页脚 ----------
+
+.modal-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 2px;
+  margin-top: 12px;
+  border-top: 2px dashed #cbbba6;
+}
+
+.footer-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid $ink;
+  box-shadow: 2px 3px 0 rgb(58 53 48 / 20%);
+  font-size: 15px;
+  font-weight: 800;
+  color: $ink;
+  transform: rotate(-2deg);
+
+  svg {
+    width: 17px;
+    height: 17px;
+    color: $ink;
+  }
+
+  &--mint {
+    background: $mint;
+  }
+
+  &--butter {
+    background: $butter;
+  }
+}
+
+.page-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: $ink-mid;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.upload-btn,
+.confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 26px;
+  border: 2px solid $ink;
+  background: linear-gradient(180deg, #fff 0%, #f7f3ea 58%, #e9e2d5 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    5px 6px 0 rgb(58 53 48 / 42%),
+    0 12px 18px rgb(60 42 20 / 20%);
+  font: 800 17px $font-hand;
+  color: $ink;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+
+  svg {
+    width: 19px;
+    height: 19px;
+    color: $ink;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translate(-2px, -3px) rotate(-1deg);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      7px 9px 0 rgb(58 53 48 / 42%),
+      0 16px 22px rgb(60 42 20 / 24%);
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 rgb(58 53 48 / 42%);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.upload-btn--primary,
+.confirm-btn--seal {
+  padding: 13px 32px;
+  background: linear-gradient(180deg, #f8d5db 0%, #e7a8b1 56%, #d6919c 100%);
+  font-size: 19px;
+  transform: rotate(-1.5deg);
+
+  &:hover:not(:disabled) {
+    transform: translate(-2px, -3px) rotate(-1deg);
+  }
+}
+
+.publish-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// ---------- 成功扉页 ----------
+
+.success-pane {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 30px 20px;
+  text-align: center;
+
+  .modal-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+
+.success-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border: 2px solid $ink;
+  border-radius: 50%;
+  background: $mint;
+  box-shadow: 4px 5px 0 rgb(58 53 48 / 22%);
+
+  svg {
+    width: 46px;
+    height: 46px;
+    color: $ink;
+  }
+}
+
+.success-title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  color: $ink;
+}
+
+.success-desc {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: $ink-mid;
+
+  strong {
+    color: $ink-red;
+    font-size: 24px;
+  }
+}
+
+.success-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 22px;
+  margin: 6px 0;
+  border: 4px double $ink-red;
+  border-radius: 6px;
+  color: $ink-red;
+  transform: rotate(-7deg);
+}
+
+.success-stamp__main {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.success-stamp__sub {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.success-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+// ---------- 最后一页：确认装订 ----------
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgb(20 18 16 / 72%);
+  backdrop-filter: blur(5px);
+}
+
+.confirm-letter {
+  position: relative;
+  width: min(940px, 100%);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 2px solid #8b6f4e;
+  border-radius: 6px;
+  background-image:
+    linear-gradient(
+      145deg,
+      rgb(255 255 255 / 55%) 0%,
+      transparent 45%,
+      rgb(120 80 40 / 12%) 100%
+    ),
+    linear-gradient(180deg, #f8f0e4, $linen), $grain;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    10px 12px 0 #a98b64,
+    18px 22px 0 rgb(0 0 0 / 45%),
+    0 32px 64px rgb(0 0 0 / 50%);
+}
+
+.confirm-sticker {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  z-index: 3;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 102px;
+  border: 2px dashed #fff;
+  outline: 1px solid $ink;
+  background-image:
+    linear-gradient(
+      145deg,
+      rgb(255 255 255 / 42%) 0%,
+      transparent 42%,
+      rgb(118 58 68 / 16%) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 14%) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(148 66 78 / 8%) 0 1px,
+      transparent 1px 5px
+    ),
+    linear-gradient(160deg, #f9d8de, #e9abb4 60%, #d6919d), $grain;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 72%),
+    inset 0 -3px 4px rgb(120 52 64 / 28%),
+    3px 5px 0 rgb(58 53 48 / 32%),
+    0 10px 16px rgb(60 42 20 / 22%);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  color: $ink;
+  transform: rotate(9deg);
+
+  // 内层航空信封斜纹边框
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border: 2px solid rgb(163 56 45 / 52%);
+    background: repeating-linear-gradient(
+      45deg,
+      transparent 0 12px,
+      rgb(163 56 45 / 13%) 12px 16px,
+      transparent 16px 28px,
+      rgb(44 90 150 / 12%) 28px 32px
+    );
+    pointer-events: none;
+  }
+
+  // 右下角翘起的贴纸背胶卷角
+  &::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(
+      135deg,
+      rgb(255 250 246 / 95%) 0%,
+      rgb(238 210 214 / 92%) 48%,
+      rgb(190 140 148 / 90%) 100%
+    );
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    filter: drop-shadow(-2px -2px 2px rgb(60 42 20 / 30%));
+  }
+}
+
+.confirm-header {
+  padding-right: 110px;
+}
+
+.confirm-title {
+  margin: 0 0 6px;
+  font-size: 36px;
+  font-weight: 800;
+  color: $ink;
+  transform: rotate(-1deg);
+}
+
+.confirm-subtitle {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 700;
+  color: $ink-mid;
+}
+
+.confirm-content {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.confirm-polaroid {
+  position: relative;
+  padding: 12px 12px 42px;
+  background: linear-gradient(180deg, #fff, #fbfaf6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    3px 5px 0 rgb(58 53 48 / 14%),
+    9px 14px 24px rgb(60 42 20 / 32%);
+  transform: rotate(-3deg);
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: 270px;
+    border: 1px solid #e8e3da;
+    object-fit: cover;
+    background: #201d1a;
+  }
+}
+
+// 蓝白格纹布胶带（确认页拍立得）：布纤维 + 格纹 + 折痕 + 手撕锯齿
+.fabric-tape {
+  position: absolute;
+  top: -12px;
+  left: calc(50% - 50px);
+  z-index: 4;
+  width: 100px;
+  height: 30px;
+  pointer-events: none;
+  filter: drop-shadow(1px 4px 3px rgb(60 42 20 / 34%))
+    drop-shadow(2px 7px 8px rgb(60 42 20 / 16%));
+  transform: rotate(-5deg);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(224 236 250 / 92%);
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(255 255 255 / 64%) 0%,
+        rgb(255 255 255 / 12%) 16%,
+        transparent 34%,
+        rgb(255 255 255 / 20%) 50%,
+        transparent 64%,
+        rgb(40 70 110 / 24%) 100%
+      ),
+      linear-gradient(
+        102deg,
+        transparent 0 30%,
+        rgb(255 255 255 / 36%) 32% 36%,
+        rgb(48 82 128 / 16%) 37% 39%,
+        transparent 41% 68%,
+        rgb(255 255 255 / 24%) 70% 74%,
+        transparent 76%
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgb(62 110 170 / 48%) 0 4px,
+        transparent 4px 12px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgb(62 110 170 / 48%) 0 4px,
+        transparent 4px 12px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgb(255 255 255 / 26%) 0 1px,
+        transparent 1px 3px
+      ),
+      $grain;
+    clip-path: polygon(
+      0% 14%,
+      3% 0%,
+      6% 14%,
+      9% 2%,
+      12% 12%,
+      96% 0%,
+      100% 14%,
+      97% 30%,
+      100% 50%,
+      97% 70%,
+      100% 90%,
+      96% 100%,
+      4% 100%,
+      0% 86%,
+      3% 68%,
+      0% 48%,
+      3% 30%
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      inset 0 -2px 3px rgb(40 70 110 / 22%);
+  }
+
+  // 中段布面折痕 + 两侧压边高光
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        112deg,
+        transparent 0 40%,
+        rgb(255 255 255 / 42%) 42% 44%,
+        rgb(40 66 104 / 20%) 45% 46.4%,
+        transparent 47.4%
+      ),
+      linear-gradient(
+        90deg,
+        rgb(255 255 255 / 30%) 0 2%,
+        transparent 4% 96%,
+        rgb(40 66 104 / 22%) 98%
+      );
+    clip-path: polygon(
+      0% 14%,
+      3% 0%,
+      6% 14%,
+      9% 2%,
+      12% 12%,
+      96% 0%,
+      100% 14%,
+      97% 30%,
+      100% 50%,
+      97% 70%,
+      100% 90%,
+      96% 100%,
+      4% 100%,
+      0% 86%,
+      3% 68%,
+      0% 48%,
+      3% 30%
+    );
+  }
+}
+
+.confirm-list {
+  display: grid;
+  gap: 13px;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+  background: #fff;
+  box-shadow:
+    3px 4px 0 rgb(58 53 48 / 18%),
+    0 7px 12px rgb(60 42 20 / 10%);
+  font-size: 17px;
+  font-weight: 700;
+  color: $ink;
+  transform: rotate(-0.4deg);
+
+  &:nth-child(even) {
+    background: #fff9e8;
+    transform: rotate(0.6deg);
+  }
+
+  b {
+    flex-shrink: 0;
+    font-weight: 900;
+    color: $ink-red;
+  }
+
+  span {
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+}
+
+.confirm-caution {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 800;
+  color: #8a5a12;
+}
+
+.confirm-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: $ink;
+  }
+}
+
+.confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 16px;
+  margin-top: 22px;
+  border-top: 2px dashed #cbbba6;
+}
+
+// ---------- 焦点可见 ----------
+
+.upload-modal :focus-visible,
+.confirm-letter :focus-visible {
+  outline: 3px solid $ink;
+  outline-offset: 2px;
+}
+
+// ---------- 过渡 ----------
 
 .modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.35s ease;
+.modal-leave-active,
+.confirm-enter-active,
+.confirm-leave-active {
+  transition: opacity 0.24s ease;
+}
 
-  .upload-modal {
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
+.modal-enter-active .upload-modal,
+.modal-leave-active .upload-modal,
+.confirm-enter-active .confirm-letter,
+.confirm-leave-active .confirm-letter {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal-enter-from,
-.modal-leave-to {
+.modal-leave-to,
+.confirm-enter-from,
+.confirm-leave-to {
   opacity: 0;
+}
 
+.modal-enter-from .upload-modal,
+.modal-leave-to .upload-modal,
+.confirm-enter-from .confirm-letter,
+.confirm-leave-to .confirm-letter {
+  transform: translateY(14px) scale(0.97);
+}
+
+// ---------- 响应式 ----------
+
+@media (max-width: 1180px) {
+  .modal-body {
+    grid-template-columns: minmax(320px, 380px) 1fr;
+    gap: 22px;
+    padding-left: 12px;
+  }
+
+  .page {
+    padding: 18px 20px;
+  }
+
+  .upload-title {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 900px) {
   .upload-modal {
-    transform: scale(0.92) translateY(10px);
+    height: min(1080px, calc(100dvh - 20px));
+    padding: 14px 14px 14px 52px;
+  }
+
+  .book-rings {
+    left: 8px;
+    width: 34px;
+  }
+
+  .book-ring {
+    width: 34px;
+    height: 18px;
+    border-width: 5px;
+  }
+
+  .modal-header {
+    flex-wrap: wrap;
+    padding-left: 0;
+  }
+
+  .title-wrap {
+    flex-basis: calc(100% - 160px);
+  }
+
+  .mode-switch {
+    margin-left: auto;
+  }
+
+  .modal-body {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-left: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b79a72 transparent;
+  }
+
+  .form-pane {
+    max-height: none;
+    padding: 0 8px 24px 0;
+    overflow: visible;
+  }
+
+  .polaroid-img,
+  .polaroid-video,
+  .dropzone {
+    height: clamp(260px, 36vh, 380px);
+  }
+
+  .left-note {
+    max-width: none;
+  }
+
+  .confirm-content {
+    grid-template-columns: 1fr;
+  }
+
+  .confirm-polaroid {
+    max-width: 280px;
+
+    img,
+    video {
+      height: 200px;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .upload-modal {
+    padding: 12px 12px 12px 40px;
+    box-shadow:
+      8px 10px 0 rgb(0 0 0 / 40%),
+      0 0 0 4px #a98b64;
+  }
+
+  .book-rings {
+    left: 5px;
+    width: 26px;
+  }
+
+  .book-ring {
+    width: 26px;
+    height: 16px;
+    border-width: 4px;
+  }
+
+  .page {
+    padding: 14px;
+  }
+
+  .page::before {
+    left: 36px;
+  }
+
+  .modal-header {
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .header-badge {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .title-wrap {
+    flex-basis: 100%;
+  }
+
+  .upload-title {
+    font-size: 29px;
+  }
+
+  .upload-subtitle {
+    font-size: 14px;
+  }
+
+  .mode-tab {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+
+  .modal-close {
+    width: 38px;
+    height: 38px;
+  }
+
+  .media-pane {
+    padding: 6px;
+  }
+
+  .dropzone {
+    gap: 8px;
+    padding: 14px 10px;
+  }
+
+  .dropzone-icon {
+    width: 58px;
+    height: 58px;
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .dropzone-title {
+    font-size: 19px;
+  }
+
+  .dropzone-hint {
+    font-size: 14px;
+  }
+
+  .format-badge {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+
+  .paste-hint {
+    font-size: 13px;
+  }
+
+  .washi--top {
+    top: -6px;
+  }
+
+  .note-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-hints {
+    gap: 6px;
+  }
+
+  .footer-item {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  .page-num {
+    display: none;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    padding: 12px 4px 0;
+  }
+
+  .footer-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .upload-btn,
+  .confirm-btn {
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+
+  .upload-btn--primary,
+  .confirm-btn--seal {
+    padding: 11px 20px;
+    font-size: 16px;
+  }
+
+  .success-title {
+    font-size: 30px;
+  }
+
+  .confirm-letter {
+    padding: 18px;
+  }
+
+  .confirm-header {
+    padding-right: 80px;
+  }
+
+  .confirm-sticker {
+    top: 14px;
+    right: 14px;
+    width: 68px;
+    height: 76px;
+    font-size: 12px;
+  }
+
+  .confirm-title {
+    font-size: 26px;
+  }
+
+  .confirm-row {
+    font-size: 15px;
+  }
+
+  .confirm-footer {
+    flex-wrap: wrap;
   }
 }

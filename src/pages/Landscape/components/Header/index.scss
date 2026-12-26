@@ -10,223 +10,449 @@
   justify-content: space-between;
   gap: 0.875rem;
 
+  // 静态光学镜头徽标：金属镜筒 + 滚花对焦环 + 玻璃镜片，无 hover / active / 动画
   .logo {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     flex-shrink: 0;
 
-    &:hover {
-      .logo-icon {
-        transform: scale(1.1) rotate(8deg);
-        box-shadow:
-          0 8px 28px rgb(59 130 246 / 60%),
-          0 0 50px rgb(59 130 246 / 40%);
-      }
-    }
-
     .logo-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb, #1e40af);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow:
-        0 4px 18px rgb(59 130 246 / 50%),
-        inset 0 1px 0 rgb(255 255 255 / 25%),
-        inset 0 -1px 0 rgb(0 0 0 / 10%);
+      box-sizing: border-box;
       position: relative;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border: 3px solid #334155;
+      border-radius: 50%;
+      background:
+        radial-gradient(
+          circle at 36% 28%,
+          rgb(224 242 254 / 58%) 0%,
+          rgb(125 211 252 / 12%) 22%,
+          transparent 38%
+        ),
+        radial-gradient(
+          circle at 50% 50%,
+          #1e3a8a 0%,
+          #0c1a2e 52%,
+          #050a12 100%
+        );
+      box-shadow:
+        inset 0 0 0 2px #080c13,
+        inset 0 0 0 3px rgb(148 163 184 / 22%),
+        inset 0 3px 7px rgb(0 0 0 / 85%),
+        0 0 0 1px #080c13;
 
+      // 镜筒角度明暗 + 滚花刻度，遮罩把纹理限制在金属环带内
       &::before {
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: 10px;
-        background: linear-gradient(
-          135deg,
-          rgb(255 255 255 / 30%),
-          transparent 60%
+        border-radius: 50%;
+        background:
+          repeating-conic-gradient(
+            from 0deg,
+            rgb(226 232 240 / 42%) 0deg 1.2deg,
+            transparent 1.2deg 9deg
+          ),
+          conic-gradient(
+            from 210deg,
+            #64748b 0deg,
+            #1e293b 90deg,
+            #475569 180deg,
+            #0f172a 270deg,
+            #64748b 360deg
+          );
+        -webkit-mask-image: radial-gradient(
+          circle,
+          transparent 0 58%,
+          #000 62% 94%,
+          transparent 98%
+        );
+        mask-image: radial-gradient(
+          circle,
+          transparent 0 58%,
+          #000 62% 94%,
+          transparent 98%
         );
         pointer-events: none;
       }
 
+      // 镜片内凹反光
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            ellipse at 32% 22%,
+            rgb(186 230 253 / 42%),
+            transparent 48%
+          ),
+          radial-gradient(
+            circle at 72% 78%,
+            rgb(37 99 235 / 30%),
+            transparent 55%
+          );
+        box-shadow: inset 0 1px 4px rgb(0 0 0 / 70%);
+        pointer-events: none;
+      }
+
       svg {
-        width: 20px;
-        height: 20px;
-        color: white;
-        filter: drop-shadow(0 2px 4px rgb(0 0 0 / 30%));
+        position: relative;
+        z-index: 2;
+        width: 16px;
+        height: 16px;
+        color: rgb(219 234 254 / 92%);
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 85%));
       }
     }
 
     .logo-text {
       font-size: 1.6rem;
       font-weight: bolder;
-      background: linear-gradient(135deg, #e2e8f0, #cbd5e1, #94a3b8);
+      background: linear-gradient(180deg, #f1f5f9 0%, #94a3b8 100%);
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.02em;
     }
   }
 
   .category-nav {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
     flex: 1;
     justify-content: center;
     background: transparent;
 
+    // 机场翻页信息牌：叠片横纹 + 中缝 + 机械翻页，所有效果锁在牌面内
     .nav-item {
-      display: flex;
+      --flap-tint: 125 211 252;
+
+      // 牌面主色与横纹浓淡由三态覆盖，压边/厚度骨架三态共用
+      --plate-face: linear-gradient(180deg, #2b323c 0%, #12171e 100%);
+      --plate-stripes: rgb(0 0 0 / 26%);
+      --plate-rim: rgb(226 232 240 / 18%);
+
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.6rem 1.5rem;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      color: #94c0fe;
+      overflow: hidden;
+      perspective: 260px;
+      padding: 0.62rem 1.35rem;
+      border: none;
+      border-radius: 5px;
+      color: #9fb2c9;
       text-decoration: none;
       font-weight: bolder;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       white-space: nowrap;
-      position: relative;
 
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -1px;
-        left: 50%;
-        transform: translateX(-50%) scaleX(0);
-        width: 80%;
-        height: 3px;
-        background: linear-gradient(90deg, transparent, #60a5fa, transparent);
-        border-radius: 1px;
-        transition: transform 0.25s ease;
-      }
+      // 压边 + 厚度棱 + 叠片横纹 + 主面，四层合成一块实体翻页牌
+      background:
+        // 顶端金属压边：一亮一暗，像盖条压住翻页片
+        linear-gradient(
+          180deg,
+          var(--plate-rim) 0 1px,
+          rgb(0 0 0 / 62%) 1px 2px,
+          transparent 2px
+        ),
+        // 底部厚度唇边
+        linear-gradient(
+            0deg,
+            rgb(0 0 0 / 82%) 0 2px,
+            rgb(226 232 240 / 8%) 2px 3px,
+            transparent 3px
+          ),
+        // 叠片横纹
+        repeating-linear-gradient(
+            180deg,
+            transparent 0 4px,
+            var(--plate-stripes) 4px 5px
+          ),
+        var(--plate-face);
+      box-shadow:
+        inset 0 1px 0 var(--plate-rim),
+        inset 1px 0 0 rgb(226 232 240 / 7%),
+        inset -2px 0 0 rgb(0 0 0 / 52%),
+        inset 0 -3px 0 rgb(0 0 0 / 72%),
+        inset 0 0 12px rgb(0 0 0 / 42%);
+      transition:
+        color 0.28s ease,
+        background 0.28s ease,
+        box-shadow 0.28s ease;
 
+      // 两端铆钉端盖：替代穿过文字的中缝，保留机械装配感又不遮挡内容
       &::before {
+        --rivet-core: #94a3b8;
+        --rivet-ring: #334155;
+
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: 8px;
-        background: radial-gradient(
-          circle at center,
-          rgb(59 130 246 / 20%),
-          transparent
-        );
-        opacity: 0;
-        transition: opacity 0.25s ease;
+        z-index: 3;
+        background:
+          radial-gradient(
+            circle at 6px 50%,
+            var(--rivet-core) 0 1.5px,
+            var(--rivet-ring) 2px,
+            transparent 2.5px
+          ),
+          radial-gradient(
+            circle at calc(100% - 6px) 50%,
+            var(--rivet-core) 0 1.5px,
+            var(--rivet-ring) 2px,
+            transparent 2.5px
+          );
+        transition: filter 0.28s ease;
+        pointer-events: none;
+      }
+
+      // 上半翻页片：垫在文字下方，hover 时沿底边翻下并淡出，模拟机械翻页
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 50%;
+        z-index: 1;
+        background:
+          repeating-linear-gradient(
+            180deg,
+            transparent 0 4px,
+            rgb(0 0 0 / 20%) 4px 5px
+          ),
+          linear-gradient(180deg, #4a5563, #28313d);
+        box-shadow:
+          inset 0 1px 0 rgb(226 232 240 / 18%),
+          0 3px 6px rgb(0 0 0 / 60%);
+        transform-origin: bottom center;
+        transform: rotateX(0deg);
+        pointer-events: none;
+      }
+
+      // 六枚各自色相：青 / 蓝 / 紫 / 绿 / 橙 / 金
+      &:nth-child(1) {
+        --flap-tint: 34 211 238;
+      }
+
+      &:nth-child(2) {
+        --flap-tint: 96 165 250;
+      }
+
+      &:nth-child(3) {
+        --flap-tint: 167 139 250;
+      }
+
+      &:nth-child(4) {
+        --flap-tint: 52 211 153;
+      }
+
+      &:nth-child(5) {
+        --flap-tint: 251 146 60;
+      }
+
+      &:nth-child(6) {
+        --flap-tint: 251 191 36;
       }
 
       &:hover {
-        color: #cbd5e1;
-        background: linear-gradient(
-          135deg,
-          rgb(1 39 100 / 30%),
-          rgb(70 136 244 / 20%)
-        );
-        border-color: rgb(59 130 246 / 50%);
-        transform: translateY(-1px);
+        --plate-face:
+          linear-gradient(
+            180deg,
+            rgb(var(--flap-tint) / 16%) 0%,
+            transparent 55%
+          ),
+          linear-gradient(180deg, #35404e 0%, #161d26 100%);
+        --plate-stripes: rgb(0 0 0 / 18%);
+        --plate-rim: rgb(226 232 240 / 30%);
 
-        .nav-icon {
-          transform: scale(1.2) translateY(-1px);
+        color: rgb(240 249 255 / 96%);
+
+        &::before {
+          --rivet-core: rgb(var(--flap-tint));
+          --rivet-ring: rgb(var(--flap-tint) / 40%);
         }
 
         &::after {
-          transform: translateX(-50%) scaleX(0.6);
+          animation: flap-turn 0.5s cubic-bezier(0.5, 0, 0.2, 1) forwards;
         }
 
-        &::before {
+        .nav-icon {
+          animation: flap-text 0.46s ease;
+        }
+
+        .nav-text {
+          text-shadow: 0 0 10px rgb(var(--flap-tint) / 45%);
+        }
+
+        // 逐字翻页：每个字按 --char-index 依次翻，像真实翻页牌逐格跳动
+        .nav-char {
+          animation: flap-char 0.42s cubic-bezier(0.5, 0, 0.2, 1);
+          animation-delay: calc(var(--char-index) * 0.06s);
+        }
+
+        .nav-index {
+          color: rgb(var(--flap-tint) / 82%);
+        }
+
+        .nav-glare {
           opacity: 1;
         }
       }
 
       &.active {
-        color: #fbbf24;
-        background: linear-gradient(
-          135deg,
-          rgb(251 191 36 / 15%),
-          rgb(245 158 11 / 10%)
-        );
-        border-color: rgb(251 191 36 / 40%);
-        box-shadow:
-          0 2px 12px rgb(251 191 36 / 25%),
-          inset 0 1px 0 rgb(255 255 255 / 15%);
+        --plate-face:
+          linear-gradient(
+            180deg,
+            rgb(var(--flap-tint) / 20%) 0%,
+            transparent 60%
+          ),
+          linear-gradient(180deg, #3a414b 0%, #141a21 100%);
+        --plate-stripes: rgb(0 0 0 / 20%);
+        --plate-rim: rgb(226 232 240 / 26%);
 
-        .nav-text {
-          font-weight: 600;
+        color: rgb(var(--flap-tint));
+        box-shadow:
+          inset 0 1px 0 var(--plate-rim),
+          inset 1px 0 0 rgb(255 255 255 / 6%),
+          inset -2px 0 0 rgb(0 0 0 / 52%),
+          inset 0 -3px 0 rgb(0 0 0 / 72%),
+          inset 0 0 14px rgb(var(--flap-tint) / 18%),
+          inset 0 0 0 1px rgb(var(--flap-tint) / 22%);
+
+        &::after {
+          transform: rotateX(-180deg);
+          opacity: 0;
+        }
+
+        &::before {
+          --rivet-core: rgb(var(--flap-tint));
+          --rivet-ring: rgb(var(--flap-tint) / 45%);
         }
 
         .nav-icon {
-          animation: pulse 2.5s ease-in-out infinite;
+          color: rgb(var(--flap-tint));
+          filter: drop-shadow(0 0 6px rgb(var(--flap-tint) / 50%));
         }
 
-        &::after {
-          transform: translateX(-50%) scaleX(1);
-          background: linear-gradient(90deg, transparent, #fbbf24, transparent);
-          height: 2px;
+        // 显示窗被本机背光点亮：本色微光从凹槽底透出
+        .nav-text {
+          background: linear-gradient(
+            180deg,
+            rgb(var(--flap-tint) / 16%),
+            rgb(var(--flap-tint) / 6%)
+          );
+          box-shadow:
+            inset 0 1px 5px rgb(0 0 0 / 45%),
+            inset 0 0 8px rgb(var(--flap-tint) / 20%),
+            0 1px 0 rgb(var(--flap-tint) / 14%);
+          font-weight: 700;
+          text-shadow: 0 0 10px rgb(var(--flap-tint) / 45%);
         }
 
-        .active-indicator-left {
-          position: absolute;
-          top: 50%;
-          left: -14px;
-          transform: translateY(-50%);
-          width: 28px;
-          height: 28px;
-          background: linear-gradient(135deg, #1e293b, #0f172a);
-          border: 2px solid #fbbf24;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
-          animation: indicator-pulse 2s ease-in-out infinite;
-          flex-shrink: 0;
-
-          svg {
-            width: 15px;
-            height: 15px;
-            color: #fbbf24;
-          }
-        }
-
-        .active-indicator-right {
-          position: absolute;
-          top: 50%;
-          right: -14px;
-          transform: translateY(-50%);
-          width: 28px;
-          height: 28px;
-          background: linear-gradient(135deg, #1e293b, #0f172a);
-          border: 2px solid #fbbf24;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
-          animation: indicator-pulse 2s ease-in-out infinite;
-          animation-delay: 0.5s;
-          flex-shrink: 0;
-
-          svg {
-            width: 15px;
-            height: 15px;
-            color: #fbbf24;
-          }
+        .nav-index {
+          color: rgb(var(--flap-tint) / 88%);
         }
       }
 
+      // 原生指示器收起：铆钉已由 ::before 统一绘制，避免重复
+      .active-indicator-left,
+      .active-indicator-right {
+        display: none;
+      }
+
+      .active-indicator-left {
+        left: 6px;
+      }
+
+      .active-indicator-right {
+        right: 6px;
+      }
+
+      // 牌面页码：左上角微型金属铭牌，内凹底色 + 细描边 + 顶部高光
+      .nav-index {
+        position: absolute;
+        top: 3px;
+        left: 12px;
+        z-index: 4;
+        padding: 1px 3px;
+        border: 1px solid rgb(0 0 0 / 72%);
+        border-radius: 2px;
+        background: linear-gradient(
+          180deg,
+          rgb(226 232 240 / 10%),
+          rgb(0 0 0 / 48%)
+        );
+        box-shadow:
+          inset 0 1px 0 rgb(226 232 240 / 16%),
+          0 1px 0 rgb(226 232 240 / 6%);
+        font-family:
+          SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 0.52rem;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.05em;
+        color: rgb(203 213 225 / 48%);
+        text-shadow: 0 1px 0 rgb(0 0 0 / 85%);
+        transition: color 0.28s ease;
+        pointer-events: none;
+      }
+
+      // 做旧磨砂：极淡 SVG 噪点颗粒，给牌面一层真实机械设备的岁月感
+      .nav-grain {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+        background-size: 120px 120px;
+        opacity: 0.13;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+      }
+
+      // 视线跟随高光：鼠标位置写入 --glare-x/--glare-y，金属反光跟手移动
+      .nav-glare {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: radial-gradient(
+          circle 95px at var(--glare-x, 50%) var(--glare-y, 50%),
+          rgb(255 255 255 / 32%) 0%,
+          rgb(var(--flap-tint) / 16%) 34%,
+          transparent 68%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      // 图标窗：嵌在牌面上的小凹槽
       .nav-icon {
+        position: relative;
+        z-index: 2;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.25s ease;
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        background: linear-gradient(
+          180deg,
+          rgb(0 0 0 / 38%),
+          rgb(255 255 255 / 4%)
+        );
+        box-shadow:
+          inset 0 1px 3px rgb(0 0 0 / 70%),
+          0 1px 0 rgb(226 232 240 / 7%);
+        transition:
+          color 0.28s ease,
+          filter 0.28s ease;
 
         svg {
           width: 1.15rem;
@@ -234,30 +460,31 @@
         }
       }
 
+      // 文字显示窗：内凹暗槽，字像嵌在翻页牌的显示格里
       .nav-text {
+        position: relative;
+        z-index: 2;
+        display: inline-block;
+        padding: 1px 6px;
+        margin: -1px -6px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, rgb(0 0 0 / 42%), rgb(0 0 0 / 12%));
+        box-shadow:
+          inset 0 1px 4px rgb(0 0 0 / 55%),
+          inset 0 -1px 0 rgb(226 232 240 / 6%),
+          0 1px 0 rgb(226 232 240 / 5%);
         font-size: 1.2rem;
+        text-shadow:
+          0 1px 0 rgb(0 0 0 / 85%),
+          0 -1px 0 rgb(226 232 240 / 5%);
+        transition: text-shadow 0.28s ease;
       }
 
-      @keyframes pulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-
-        50% {
-          transform: scale(1.1);
-        }
-      }
-
-      @keyframes indicator-pulse {
-        0%,
-        100% {
-          transform: translateY(-50%) scale(1);
-        }
-
-        50% {
-          transform: translateY(-50%) scale(1.08);
-        }
+      // 单字翻页格：inline-block 才能各自 rotateX，保留父级 perspective
+      .nav-char {
+        display: inline-block;
+        transform-origin: center center;
+        backface-visibility: hidden;
       }
     }
   }
@@ -625,6 +852,84 @@
 
       .action-btn:hover {
         transform: none;
+      }
+    }
+
+    @keyframes flap-turn {
+      0% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
+
+      70% {
+        transform: rotateX(-160deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: rotateX(-180deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flap-text {
+      0% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
+
+      45% {
+        transform: rotateX(-88deg);
+        opacity: 0.45;
+      }
+
+      55% {
+        transform: rotateX(88deg);
+        opacity: 0.45;
+      }
+
+      100% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
+    }
+
+    // 单字翻页：比整体文字更利落的一格翻转
+    @keyframes flap-char {
+      0% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
+
+      45% {
+        transform: rotateX(-90deg);
+        opacity: 0.3;
+      }
+
+      55% {
+        transform: rotateX(90deg);
+        opacity: 0.3;
+      }
+
+      100% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-item,
+      .nav-icon,
+      .nav-text,
+      .nav-glare {
+        transition: none;
+      }
+
+      .nav-item:hover::after,
+      .nav-item:hover .nav-icon,
+      .nav-item:hover .nav-text,
+      .nav-item:hover .nav-char {
+        animation: none;
       }
     }
   }

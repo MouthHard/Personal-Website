@@ -104,19 +104,33 @@
           </div>
         </div>
         <div class="filter-right">
-          <div class="search-box">
-            <span class="search-lens">
+          <div
+            ref="searchBoxRef"
+            class="search-box"
+            :class="{ 'is-pending': isSearchPending }"
+          >
+            <button
+              class="search-lens"
+              type="button"
+              aria-label="搜索"
+              @click="commitSearch"
+            >
               <SearchIcon :stroke-width="2.2" />
-            </span>
+            </button>
             <span class="search-screen">
               <input
+                ref="searchInputRef"
                 v-model="searchQuery"
                 type="text"
                 placeholder="搜索地点 / 摄影师…"
                 aria-label="搜索摄影师、地点或擅长领域"
                 autocomplete="off"
                 spellcheck="false"
+                @focus="handleSearchFocus"
+                @blur="handleSearchBlur"
                 @input="handleSearch"
+                @keydown.enter.prevent="commitSearch"
+                @keydown.esc="handleSearchEsc"
               />
             </span>
             <button
@@ -124,12 +138,101 @@
               class="clear-btn"
               type="button"
               aria-label="清空搜索"
-              @click="searchQuery = ''"
+              @mousedown.prevent
+              @click="clearSearchInput"
             >
               <span class="knob-face">
                 <CloseIcon :stroke-width="2.6" />
               </span>
             </button>
+
+            <!-- 检索建议面板：搜索历史 + 关键词 -->
+            <transition name="search-panel">
+              <div
+                v-if="showSearchPanel"
+                class="search-panel"
+                role="listbox"
+                aria-label="搜索建议"
+                @mousedown.prevent
+              >
+                <div
+                  v-if="!searchQuery.trim() && searchHistory.length"
+                  class="panel-block"
+                >
+                  <div class="panel-head">
+                    <span class="panel-title">
+                      <ClockIcon :stroke-width="2.2" />
+                      搜索历史
+                    </span>
+                    <button
+                      class="panel-clear"
+                      type="button"
+                      @click="clearHistory"
+                    >
+                      清空
+                    </button>
+                  </div>
+                  <div class="history-chips">
+                    <span
+                      v-for="item in searchHistory"
+                      :key="item"
+                      class="history-chip"
+                    >
+                      <button
+                        class="chip-main"
+                        type="button"
+                        @click="applyKeyword(item)"
+                      >
+                        {{ item }}
+                      </button>
+                      <button
+                        class="chip-del"
+                        type="button"
+                        :aria-label="`删除历史 ${item}`"
+                        @click="removeHistory(item)"
+                      >
+                        <CloseIcon :stroke-width="2.8" />
+                      </button>
+                    </span>
+                  </div>
+                </div>
+
+                <div v-if="keywordList.length" class="panel-block">
+                  <div class="panel-head">
+                    <span class="panel-title">
+                      <SearchIcon :stroke-width="2.2" />
+                      {{ searchQuery.trim() ? '匹配关键词' : '热门关键词' }}
+                    </span>
+                    <span class="panel-count">{{ keywordList.length }}</span>
+                  </div>
+                  <ul class="keyword-list">
+                    <li v-for="kw in keywordList" :key="kw">
+                      <button
+                        class="keyword-row"
+                        type="button"
+                        @click="applyKeyword(kw)"
+                      >
+                        <span class="row-lens">
+                          <SearchIcon :stroke-width="2.4" />
+                        </span>
+                        <span class="row-text">{{ kw }}</span>
+                        <span class="row-arrow">
+                          <ChevronRightIcon :stroke-width="2.4" />
+                        </span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="panel-foot">
+                  <span class="foot-key">ENTER</span>
+                  <span>搜索</span>
+                  <span class="foot-sep">·</span>
+                  <span class="foot-key">ESC</span>
+                  <span>关闭</span>
+                </div>
+              </div>
+            </transition>
           </div>
           <div
             ref="sortDropdownRef"
@@ -472,20 +575,69 @@
         </button>
       </nav>
 
-      <div v-if="filteredPhotographers.length === 0" class="empty-state">
-        <SearchIcon />
+      <div
+        v-if="filteredPhotographers.length === 0"
+        class="empty-state"
+        role="status"
+      >
+        <!-- 暗房空印样台：透镜 + 光锥 + 未曝光的相纸 -->
+        <div class="blank-stage" aria-hidden="true">
+          <span class="stage-beam"></span>
+          <span class="blank-sheet">
+            <span class="sheet-perf top"></span>
+            <span class="sheet-perf bottom"></span>
+            <span class="sheet-stamp">
+              <SearchIcon :stroke-width="2.4" />
+            </span>
+            <span class="sheet-mark">NO CONTACT PRINT</span>
+            <span class="sheet-gloss"></span>
+          </span>
+          <span class="blank-lens">
+            <span class="lens-rim"></span>
+            <span class="lens-glint"></span>
+          </span>
+          <span class="stage-dust dust-a"></span>
+          <span class="stage-dust dust-b"></span>
+          <span class="stage-dust dust-c"></span>
+        </div>
+
         <h3>未找到摄影师</h3>
-        <p>尝试调整筛选条件或搜索关键词</p>
+        <p v-if="appliedQuery">
+          暗房里没有「{{ appliedQuery }}」的印样，换个关键词再试
+        </p>
+        <p v-else>当前筛选条件下没有在册摄影师</p>
+
+        <div v-if="emptySuggestTags.length" class="empty-suggests">
+          <span class="suggests-label">换个题材看看</span>
+          <div class="suggests-list">
+            <button
+              v-for="tag in emptySuggestTags"
+              :key="tag.id"
+              class="suggest-chip"
+              type="button"
+              @click="applySuggestTag(tag.id)"
+            >
+              {{ tag.name }}
+              <span class="chip-count">{{ tag.count }}</span>
+            </button>
+          </div>
+        </div>
+
         <div class="empty-actions">
           <button
-            v-if="searchQuery"
+            v-if="appliedQuery"
             class="reset-btn"
             type="button"
             @click="clearSearchOnly"
           >
             清空搜索词
           </button>
-          <button class="reset-btn" type="button" @click="resetFilters">
+          <button
+            class="reset-btn"
+            :class="{ ghost: Boolean(appliedQuery) }"
+            type="button"
+            @click="resetFilters"
+          >
             重置全部筛选
           </button>
         </div>
@@ -524,6 +676,7 @@
     sortOptions as sortOptionsData,
   } from '@/constants/landscape';
   import { usePhotographersViewData } from '@/composables/landscape';
+  import { useSearchSuggestions } from '@/composables/landscape/useSearchSuggestions';
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
   import SearchIcon from '@/pages/Landscape/icons/common/SearchIcon.vue';
   import CloseIcon from '@/pages/Landscape/icons/common/CloseIcon.vue';
@@ -621,7 +774,10 @@
 
   // 初始状态直接取自 URL，刷新 / 分享链接 / 前进后退都能还原
   const selectedTag = ref(queryString(route.query.tag) || 'all');
+  // 输入框里的草稿词：只影响建议，不参与筛选
   const searchQuery = ref(queryString(route.query.q));
+  // 已确认的关键词：回车、点击建议、点击搜索键后才会更新，列表只看它
+  const appliedQuery = ref(queryString(route.query.q));
   const sortBy = ref(
     sortValues.includes(queryString(route.query.sort))
       ? queryString(route.query.sort)
@@ -630,6 +786,8 @@
   const currentPage = ref(normalizePage(route.query.page));
   const itemsPerPage = ref(12);
   const showSortMenu = ref(false);
+  const showSearchPanel = ref(false);
+  const searchHistory = ref<string[]>([]);
 
   const sectionRef = ref<HTMLElement | null>(null);
   const sortBtnRef = ref<HTMLElement | null>(null);
@@ -637,12 +795,17 @@
 
   const sortDropdownRef = ref<HTMLElement | null>(null);
 
+  const searchBoxRef = ref<HTMLElement | null>(null);
+
+  const searchInputRef = ref<HTMLInputElement | null>(null);
+
   const handleClickOutside = (e: MouseEvent) => {
-    if (
-      sortDropdownRef.value &&
-      !sortDropdownRef.value.contains(e.target as Node)
-    ) {
+    const target = e.target as Node;
+    if (sortDropdownRef.value && !sortDropdownRef.value.contains(target)) {
       showSortMenu.value = false;
+    }
+    if (searchBoxRef.value && !searchBoxRef.value.contains(target)) {
+      showSearchPanel.value = false;
     }
   };
 
@@ -650,6 +813,135 @@
   const photographers = computed(() => allPhotographers());
 
   const dataStore = useLandscapeDataStore();
+
+  // ---------- 检索建议：搜索历史 + 关键词 ----------
+  const SEARCH_HISTORY_KEY = 'landscape:photographers:search-history';
+  const SEARCH_HISTORY_MAX = 6;
+
+  const { suggestions, updateSuggestions } = useSearchSuggestions();
+
+  const readSearchHistory = () => {
+    try {
+      const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item): item is string => typeof item === 'string')
+        .slice(0, SEARCH_HISTORY_MAX);
+    } catch {
+      return [];
+    }
+  };
+
+  const writeSearchHistory = () => {
+    try {
+      localStorage.setItem(
+        SEARCH_HISTORY_KEY,
+        JSON.stringify(searchHistory.value),
+      );
+    } catch {
+      // 隐私模式等场景写不进去就只保留内存态
+    }
+  };
+
+  const pushSearchHistory = (keyword: string) => {
+    const value = keyword.trim();
+    if (!value) return;
+    searchHistory.value = [
+      value,
+      ...searchHistory.value.filter((item) => item !== value),
+    ].slice(0, SEARCH_HISTORY_MAX);
+    writeSearchHistory();
+  };
+
+  const removeHistory = (keyword: string) => {
+    searchHistory.value = searchHistory.value.filter(
+      (item) => item !== keyword,
+    );
+    writeSearchHistory();
+  };
+
+  const clearHistory = () => {
+    searchHistory.value = [];
+    writeSearchHistory();
+  };
+
+  // 未输入时给热门关键词：取摄影师题材与所在地里出现最多的词
+  const hotKeywords = computed(() => {
+    const counter = new Map<string, number>();
+    const bump = (value?: string) => {
+      const key = value?.trim();
+      if (!key) return;
+      counter.set(key, (counter.get(key) || 0) + 1);
+    };
+    photographers.value.forEach((photographer) => {
+      photographer.tags?.forEach(bump);
+      bump(photographer.location);
+    });
+    return [...counter.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([name]) => name);
+  });
+
+  const keywordList = computed(() =>
+    searchQuery.value.trim()
+      ? suggestions.value.slice(0, 6)
+      : hotKeywords.value,
+  );
+
+  // 草稿词与已确认词不一致时，搜索键亮起，提示需要确认
+  const isSearchPending = computed(
+    () => searchQuery.value.trim() !== appliedQuery.value,
+  );
+
+  const handleSearchFocus = () => {
+    showSearchPanel.value = true;
+    updateSuggestions(searchQuery.value);
+  };
+
+  // 面板只跟随聚焦状态：失焦即收起
+  const handleSearchBlur = () => {
+    showSearchPanel.value = false;
+  };
+
+  const blurSearchInput = () => {
+    searchInputRef.value?.blur();
+    showSearchPanel.value = false;
+  };
+
+  const handleSearchEsc = () => {
+    blurSearchInput();
+  };
+
+  const applyKeyword = (keyword: string) => {
+    searchQuery.value = keyword;
+    appliedQuery.value = keyword;
+    pushSearchHistory(keyword);
+    updateSuggestions(keyword);
+    currentPage.value = 1;
+    // 确认后主动失焦：既让面板自然收起，也不挡住筛选结果
+    blurSearchInput();
+  };
+
+  // 确认搜索：列表、历史、URL 一起更新
+  const commitSearch = () => {
+    const value = searchQuery.value.trim();
+    appliedQuery.value = value;
+    if (value) pushSearchHistory(value);
+    currentPage.value = 1;
+    blurSearchInput();
+  };
+
+  // 清空：输入框与已生效的搜索词一起清掉，列表立即复原
+  const clearSearchInput = () => {
+    searchQuery.value = '';
+    appliedQuery.value = '';
+    updateSuggestions('');
+    currentPage.value = 1;
+    showSearchPanel.value = true;
+  };
 
   interface CardWork {
     id?: string | number;
@@ -755,6 +1047,7 @@
 
   onMounted(() => {
     document.addEventListener('click', handleClickOutside, true);
+    searchHistory.value = readSearchHistory();
   });
 
   watch(
@@ -883,8 +1176,8 @@
       );
     }
 
-    if (searchQuery.value) {
-      const query = searchQuery.value.toLowerCase();
+    if (appliedQuery.value) {
+      const query = appliedQuery.value.toLowerCase();
       result = result.filter(
         (p) =>
           p.name.toLowerCase().includes(query) ||
@@ -973,8 +1266,10 @@
     return option?.label || '默认排序';
   });
 
+  // 输入时只刷新建议，不立刻筛选列表
   const handleSearch = () => {
-    currentPage.value = 1;
+    updateSuggestions(searchQuery.value);
+    showSearchPanel.value = true;
   };
 
   const selectSort = (value: string) => {
@@ -1042,8 +1337,20 @@
   const resetFilters = () => {
     selectedTag.value = 'all';
     searchQuery.value = '';
+    appliedQuery.value = '';
     sortBy.value = 'default';
     currentPage.value = 1;
+  };
+
+  // 空状态里的题材快捷入口：直接切到该题材（同时清空搜索词）
+  const emptySuggestTags = computed(() =>
+    filterTags.value.filter((tag) => tag.id !== 'all').slice(0, 5),
+  );
+
+  const applySuggestTag = (tagId: string) => {
+    searchQuery.value = '';
+    appliedQuery.value = '';
+    selectedTag.value = tagId;
   };
 
   const prevPage = () => {
@@ -1066,7 +1373,7 @@
   const writeQuery = () => {
     const query: Record<string, string> = {};
     if (selectedTag.value !== 'all') query.tag = selectedTag.value;
-    if (searchQuery.value.trim()) query.q = searchQuery.value.trim();
+    if (appliedQuery.value) query.q = appliedQuery.value;
     if (sortBy.value !== 'default') query.sort = sortBy.value;
     if (currentPage.value > 1) query.page = String(currentPage.value);
 
@@ -1089,6 +1396,7 @@
 
     if (selectedTag.value !== tag) selectedTag.value = tag;
     if (searchQuery.value !== query) searchQuery.value = query;
+    if (appliedQuery.value !== query) appliedQuery.value = query;
     if (sortBy.value !== nextSort) sortBy.value = nextSort;
     if (currentPage.value !== page) currentPage.value = page;
 
@@ -1097,7 +1405,8 @@
     });
   };
 
-  watch([selectedTag, searchQuery, sortBy], () => {
+  // 只有已确认的关键词变化才重置页码并同步 URL
+  watch([selectedTag, appliedQuery, sortBy], () => {
     if (syncingFromRoute) return;
     currentPage.value = 1;
     writeQuery();
@@ -1121,6 +1430,8 @@
 
   const clearSearchOnly = () => {
     searchQuery.value = '';
+    appliedQuery.value = '';
+    currentPage.value = 1;
   };
 </script>
 

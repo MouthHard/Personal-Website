@@ -1,13 +1,13 @@
 <template>
   <section class="profile-hero">
-    <div class="hero-container">
-      <!-- 左侧：头像与基本信息 -->
-      <div class="profile-main">
-        <div class="avatar-cosmos">
-          <div class="avatar-ring ring-outer"></div>
-          <div class="avatar-ring ring-inner"></div>
-          <div class="avatar-glow"></div>
-          <div class="avatar-container">
+    <!-- 登机牌：主票 + 可撕票根 -->
+    <div class="boarding-pass">
+      <span class="notch notch-top"></span>
+      <span class="notch notch-bottom"></span>
+
+      <div class="pass-main">
+        <div class="pass-photo">
+          <div class="photo-frame">
             <LandscapeImage
               v-if="user.avatar"
               loading="lazy"
@@ -20,67 +20,71 @@
               <UserIcon />
             </div>
           </div>
+
+          <span v-if="user.verified" class="check-stamp" title="认证摄影师">
+            <CheckCircleIcon />
+          </span>
+          <span class="photo-clip" aria-hidden="true">
+            <i class="clip-wire"></i>
+          </span>
         </div>
 
-        <div class="profile-info">
-          <div class="name-section">
-            <h1 class="user-name">{{ user.name }}</h1>
-            <div v-if="user.verified" class="verified-badge">
-              <CheckCircleIcon />
-            </div>
-          </div>
-          <p class="user-title">{{ user.title }}</p>
+        <div class="identity">
+          <h1 class="user-name">{{ user.name }}</h1>
           <p class="user-bio">{{ user.bio }}</p>
 
-          <div class="profile-meta">
-            <div v-if="user.location" class="meta-item">
+          <div class="meta-row">
+            <span v-if="user.location" class="meta-item">
               <LocationIcon />
               <span>{{ user.location }}</span>
-            </div>
-            <div v-if="user.joinDate" class="meta-item">
-              <CalendarIcon />
-              <span>{{ user.joinDate }}</span>
-            </div>
-            <div v-if="user.tags && user.tags.length > 0" class="tags-wrapper">
-              <LayersIcon class="tags-icon" />
-              <div class="tags-list">
-                <span v-for="tag in user.tags" :key="tag" class="tag-chip">
-                  {{ tag }}
-                </span>
-              </div>
-            </div>
+            </span>
+            <span
+              v-if="primaryGear"
+              class="meta-item meta-gear"
+              :title="gearTitle"
+            >
+              <CameraIcon />
+              <span>{{ primaryGear }}</span>
+            </span>
+
+            <span v-if="user.tags && user.tags.length" class="meta-tags">
+              <span v-for="tag in user.tags" :key="tag" class="tag-chip">
+                {{ tag }}
+              </span>
+            </span>
           </div>
+        </div>
+
+        <!-- 社交平台矩阵：独立一列，不可点击 -->
+        <div class="social-rail" aria-label="社交平台">
+          <span v-for="gem in socialGems" :key="gem.key" class="meta-link">
+            <component :is="gem.icon" />
+          </span>
         </div>
       </div>
 
-      <!-- 右侧：数据统计 -->
-      <div class="stats-cosmos">
-        <div
-          v-for="(stat, index) in stats"
-          :key="stat.label"
-          class="stat-card"
-          :style="{ '--delay': `${index * 0.1}s` }"
-        >
-          <div class="stat-content">
-            <div class="stat-value">{{ stat.value }}</div>
-            <div class="stat-label">{{ stat.label }}</div>
-          </div>
-
-          <div class="stat-trend" :class="stat.trend > 0 ? 'up' : 'down'">
-            <ChevronUpIcon v-if="stat.trend > 0" />
-            <ChevronDownIcon v-else />
-            <span>{{ Math.abs(stat.trend) }}%</span>
+      <div class="pass-stub">
+        <div class="stub-stats">
+          <div
+            v-for="(stat, index) in stats"
+            :key="stat.key"
+            class="stat-tag"
+            :class="`tilt-${index}`"
+          >
+            <span class="tag-eyelet" aria-hidden="true"></span>
+            <span class="stat-value">{{ stat.value }}</span>
+            <span class="stat-label">{{ stat.label }}</span>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- 操作按钮 -->
-    <div class="hero-actions">
-      <button class="action-btn primary" @click="showEditModal = true">
-        <EditIcon />
-        <span>编辑资料</span>
-      </button>
+        <button class="rebook-btn" @click="showEditModal = true">
+          <span class="btn-led" aria-hidden="true"></span>
+          <EditIcon />
+          <span>编辑资料</span>
+          <i class="btn-screw screw-left" aria-hidden="true"></i>
+          <i class="btn-screw screw-right" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
     <!-- 编辑资料弹窗 -->
@@ -95,29 +99,31 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, type VNode } from 'vue';
+  import { computed, ref } from 'vue';
   import EditProfileModal from './components/EditProfileModal/index.vue';
-  import type { User } from '@/typesOfPages/landscape';
+  import type { ProfileStat, User } from '@/typesOfPages/landscape';
   import UserIcon from '@/pages/Landscape/icons/common/UserIcon.vue';
   import LandscapeImage from '../../../common/LandscapeImage/index.vue';
   import CheckCircleIcon from '@/pages/Landscape/icons/components/profile/ProfileHeader/CheckCircleIcon.vue';
   import LocationIcon from '@/pages/Landscape/icons/common/LocationIcon.vue';
-  import CalendarIcon from '@/pages/Landscape/icons/common/CalendarIcon.vue';
-  import LayersIcon from '@/pages/Landscape/icons/common/LayersIcon.vue';
-  import ChevronUpIcon from '@/pages/Landscape/icons/common/ChevronUpIcon.vue';
-  import ChevronDownIcon from '@/pages/Landscape/icons/common/ChevronDownIcon.vue';
+  import CameraIcon from '@/pages/Landscape/icons/common/CameraIcon.vue';
+  import GlobeIcon from '@/pages/Landscape/icons/common/GlobeIcon.vue';
+  import WeiboIcon from '@/pages/Landscape/icons/common/WeiboIcon.vue';
+  import InstagramFilledIcon from '@/pages/Landscape/icons/common/InstagramFilledIcon.vue';
+  import WechatIcon from '@/pages/Landscape/icons/common/WechatIcon.vue';
+  import YoutubeIcon from '@/pages/Landscape/icons/common/YoutubeIcon.vue';
+  import TwitterIcon from '@/pages/Landscape/icons/common/TwitterIcon.vue';
+  import ImageIcon from '@/pages/Landscape/icons/common/ImageIcon.vue';
+  import VideoIcon from '@/pages/Landscape/icons/common/VideoIcon.vue';
+  import BilibiliIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/BilibiliIcon.vue';
+  import TuchongIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/TuchongIcon.vue';
+  import MafengwoIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/MafengwoIcon.vue';
+  import XiaohongshuIcon from '@/pages/Landscape/icons/components/profile/EditProfileModal/XiaohongshuIcon.vue';
   import EditIcon from '@/pages/Landscape/icons/common/EditIcon.vue';
-
-  interface Stat {
-    label: string;
-    value: string;
-    trend: number;
-    icon: VNode;
-  }
 
   const props = defineProps<{
     user: User;
-    stats: Stat[];
+    stats: ProfileStat[];
   }>();
 
   const emit = defineEmits<{
@@ -126,21 +132,40 @@
 
   const showEditModal = ref(false);
 
-  const handleSaveProfile = (
-    data: Partial<User> & { avatar?: string; tags?: string[] },
-  ) => {
-    const updatedUser: User = {
+  // 头部只放得下主机身和常用镜头，完整器材清单放在 title 里
+  const primaryGear = computed(() => {
+    const equipment = props.user.equipment || [];
+    return equipment.slice(0, 2).join(' · ');
+  });
+
+  const gearTitle = computed(() => (props.user.equipment || []).join(' / '));
+
+  // 固定展示 12 个平台，不依赖社交数据条数
+  const socialGems = [
+    { key: 'website', icon: GlobeIcon },
+    { key: 'weibo', icon: WeiboIcon },
+    { key: 'xiaohongshu', icon: XiaohongshuIcon },
+    { key: 'instagram', icon: InstagramFilledIcon },
+    { key: 'wechat', icon: WechatIcon },
+    { key: 'bilibili', icon: BilibiliIcon },
+    { key: 'tuchong', icon: TuchongIcon },
+    { key: 'mafengwo', icon: MafengwoIcon },
+    { key: 'twitter', icon: TwitterIcon },
+    { key: 'youtube', icon: YoutubeIcon },
+    { key: 'px500', icon: ImageIcon },
+    { key: 'douyin', icon: VideoIcon },
+  ];
+
+  const handleSaveProfile = (data: Partial<User>) => {
+    emit('update:user', {
       ...props.user,
-      name: data.name || props.user.name || '',
-      title: data.title || props.user.title || '',
-      bio: data.bio || props.user.bio || '',
-      location: data.location || props.user.location || '',
-      joinDate: props.user.joinDate || '',
-      tags: data.tags || props.user.tags || [],
-      verified: props.user.verified || false,
+      name: data.name || props.user.name,
+      title: data.title || props.user.title,
+      bio: data.bio || props.user.bio,
+      location: data.location || props.user.location,
+      tags: data.tags || props.user.tags,
       avatar: data.avatar || props.user.avatar,
-    };
-    emit('update:user', updatedUser);
+    });
   };
 </script>
 

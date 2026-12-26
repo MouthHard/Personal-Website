@@ -1,5 +1,5 @@
 <template>
-  <div class="region-cascader" :class="{ 'is-open': open }">
+  <div ref="rootRef" class="region-cascader" :class="{ 'is-open': open }">
     <button
       type="button"
       class="rc-trigger"
@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue';
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import ArrowDownIcon from '@/pages/Landscape/icons/components/common/RegionCascader/ArrowDownIcon.vue';
   import ArrowRightIcon from '@/pages/Landscape/icons/components/common/RegionCascader/ArrowRightIcon.vue';
 
@@ -125,6 +125,32 @@
   const toggle = () => {
     open.value = !open.value;
   };
+
+  const rootRef = ref<HTMLElement | null>(null);
+
+  const handleDocumentClick = (event: MouseEvent) => {
+    if (!open.value) return;
+    const target = event.target as Node | null;
+    if (rootRef.value && target && !rootRef.value.contains(target)) {
+      open.value = false;
+    }
+  };
+
+  const handleDocumentKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      open.value = false;
+    }
+  };
+
+  onMounted(() => {
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', handleDocumentKeydown);
+  });
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('click', handleDocumentClick);
+    document.removeEventListener('keydown', handleDocumentKeydown);
+  });
 </script>
 
 <style scoped lang="scss">

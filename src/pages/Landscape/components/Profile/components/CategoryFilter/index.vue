@@ -1,50 +1,71 @@
 <template>
-  <div class="optics-filter">
-    <div class="filter-carousel">
-      <div class="carousel-track">
-        <div class="sliding-indicator" :style="indicatorStyle">
-          <span class="indicator-flare"></span>
-          <span class="indicator-streak"></span>
-        </div>
-        <button
-          v-for="(category, index) in categories"
-          :key="category.id"
-          :ref="
-            (el) => {
-              if (el) cellRefs[index] = el as HTMLElement;
-            }
-          "
-          :class="['filter-cell', { active: selectedCategory === category.id }]"
-          @click="$emit('update:selectedCategory', category.id)"
-          @mouseenter="onEnter"
-          @mouseleave="onLeave"
-        >
-          <span class="cell-prism"></span>
-          <span class="cell-glass">
-            <span class="glass-coating"></span>
-            <span class="glass-arc"></span>
-            <span class="glass-icon">{{ category.icon }}</span>
+  <div class="lens-rack">
+    <div class="lens-track">
+      <button
+        v-for="(category, index) in categories"
+        :key="category.id"
+        :style="{ '--tint': lensTints[index] }"
+        :class="['lens-unit', { active: selectedCategory === category.id }]"
+        @click="$emit('update:selectedCategory', category.id)"
+        @mouseenter="onEnter"
+        @mouseleave="onLeave"
+      >
+        <!-- 镜筒：最外层金属环 + 滚花对焦环 + 装饰环 + 光滑高光 -->
+        <span class="lens-barrel">
+          <span class="barrel-rim"></span>
+          <span class="barrel-knurl"></span>
+          <span class="barrel-gloss"></span>
+          <span class="barrel-ring"></span>
+          <!-- 玻璃镜片 + 六叶虹膜光圈 -->
+          <span class="lens-glass">
+            <span class="iris">
+              <span
+                v-for="n in 6"
+                :key="n"
+                class="blade"
+                :style="{ '--brot': `${(n - 1) * 60}deg` }"
+              ></span>
+            </span>
+            <span class="glass-sheen"></span>
           </span>
-          <span class="cell-label">{{ category.name }}</span>
-          <span class="cell-count">{{ category.count }}</span>
-          <span class="cell-spectrum"></span>
-        </button>
-      </div>
+        </span>
+
+        <!-- 底部特色铭牌：包住 SVG 图标 + 中文名 + 计数 -->
+        <span class="lens-caption">
+          <span class="caption-plate">
+            <component :is="category.icon" class="cap-icon" />
+            <span class="cap-name">{{ category.name }}</span>
+            <span class="cap-count">{{ category.count }}</span>
+          </span>
+        </span>
+      </button>
+
+      <!-- 无分类时（如「我的关注」）的隐形占位镜头：撑住容器高度不坍缩，不可交互 -->
+      <template v-if="categories.length === 0">
+        <span v-for="n in 3" :key="`ghost-${n}`" class="lens-unit ghost">
+          <span class="lens-barrel">
+            <span class="lens-glass"></span>
+          </span>
+          <span class="lens-caption">
+            <span class="caption-plate"></span>
+          </span>
+        </span>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, nextTick, watch } from 'vue';
+  import { type Component } from 'vue';
 
   interface Category {
     id: string;
     name: string;
-    icon: string;
+    icon: string | Component;
     count: number;
   }
 
-  const props = defineProps<{
+  defineProps<{
     categories: Category[];
     selectedCategory: string;
   }>();
@@ -53,57 +74,21 @@
     'update:selectedCategory': [id: string];
   }>();
 
-  const cellRefs = ref<Record<number, HTMLElement>>({});
-  const indicatorStyle = ref<Record<string, string>>({});
+  // 三个镜头的本色光：图片红 / 视频紫 / 攻略绿
+  const lensTints = ['248 96 96', '167 139 250', '52 211 153'];
 
-  const updateIndicator = () => {
-    const activeIndex = props.categories.findIndex(
-      (c) => c.id === props.selectedCategory,
-    );
-    const el = cellRefs.value[activeIndex];
-    if (el) {
-      const track = el.parentElement;
-      if (track) {
-        const trackRect = track.getBoundingClientRect();
-        const cellRect = el.getBoundingClientRect();
-        indicatorStyle.value = {
-          left: `${cellRect.left - trackRect.left}px`,
-          width: `${cellRect.width}px`,
-        };
-      }
-    }
-  };
-
-  const onEnter = (e: MouseEvent) => {
+  // 镜片反光跟随鼠标（用 CSS 变量写，避免 Vue 响应式重渲染）
+  const setGlow = (e: MouseEvent, reset = false) => {
     const el = e.currentTarget as HTMLElement;
-    el.style.setProperty('--mx', `${e.offsetX}`);
-    el.style.setProperty('--my', `${e.offsetY}`);
+    const rect = el.getBoundingClientRect();
+    const px = reset ? 0.5 : (e.clientX - rect.left) / rect.width;
+    const py = reset ? 0.5 : (e.clientY - rect.top) / rect.height;
+    el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
   };
 
-  const onLeave = (e: MouseEvent) => {
-    const el = e.currentTarget as HTMLElement;
-    el.style.setProperty('--mx', `${e.offsetX}`);
-    el.style.setProperty('--my', `${e.offsetY}`);
-  };
-
-  onMounted(() => {
-    nextTick(updateIndicator);
-  });
-
-  watch(
-    () => props.selectedCategory,
-    () => {
-      nextTick(updateIndicator);
-    },
-  );
-
-  watch(
-    () => props.categories,
-    () => {
-      nextTick(updateIndicator);
-    },
-    { deep: true },
-  );
+  const onEnter = (e: MouseEvent) => setGlow(e);
+  const onLeave = (e: MouseEvent) => setGlow(e, true);
 </script>
 
 <style scoped lang="scss">

@@ -7,9 +7,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 0.75rem;
+  padding: 0.75rem 1.25rem;
   overflow: hidden;
-  background: rgba(6, 22, 32, 0.9);
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 26%,
+      rgba(72, 108, 122, 0.34),
+      transparent 70%
+    ),
+    rgba(6, 22, 32, 0.92);
   backdrop-filter: blur(8px);
 }
 
@@ -37,8 +43,8 @@
   --fs-heading: 1.26rem;
   --fs-stat: 1.44rem;
   --fs-label: 1rem;
-  --lh-body: 1.86;
-  --lh-tight: 1.62;
+  --lh-body: 2.12;
+  --lh-tight: 1.9;
   --sea-accent: #c9a24b;
 
   // 子部件色板：只用于小面积（图标牌 / 编号牌 / 标签 / 票根），纸底始终是黄页
@@ -68,8 +74,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(1260px, 100%);
-  height: min(95vh, 960px);
+  width: min(1480px, 100%);
+  height: min(96vh, 1080px);
   overflow: hidden;
   border: 2px solid var(--brass);
   border-radius: 14px;
@@ -110,6 +116,14 @@
 
   &.mode-guided {
     --sea-accent: #5a8fc4;
+  }
+
+  &.mode-rail-train {
+    --sea-accent: #4a9fb3;
+  }
+
+  &.mode-free-walk {
+    --sea-accent: #6ea86f;
   }
 
   &.mode-hiking {
@@ -425,9 +439,35 @@
   min-height: 0;
 }
 
+// 摊开手账的装订中缝：黄铜书脊条 + 双道压线，只压在两页之间的留白区
+.modal-layout::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 64%;
+  z-index: 4;
+  width: 7px;
+  border-right: 1px solid rgba(0, 0, 0, 0.45);
+  border-left: 1px solid rgba(0, 0, 0, 0.42);
+  background: linear-gradient(
+    90deg,
+    #6d521f 0%,
+    #f0d18a 22%,
+    #c9a24b 46%,
+    #8a6a2b 74%,
+    #4f3a12 100%
+  );
+  box-shadow:
+    -3px 0 6px -3px rgba(42, 36, 24, 0.45),
+    3px 0 6px -3px rgba(42, 36, 24, 0.45);
+  content: '';
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
 .modal-left {
   box-sizing: border-box;
-  flex: 1 1 58%;
+  flex: 1 1 64%;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -438,15 +478,17 @@
       rgba(42, 36, 24, 0.035) 29px 30px
     ),
     var(--parchment);
-  box-shadow: inset -18px 0 26px -22px rgba(42, 36, 24, 0.55);
+  box-shadow:
+    inset -18px 0 26px -22px rgba(42, 36, 24, 0.55),
+    inset 0 16px 22px -24px rgba(42, 36, 24, 0.45);
 }
 
 .modal-left-content {
   box-sizing: border-box;
   height: 100%;
-  padding: 1.7rem 1.9rem 2.2rem;
+  padding: 2rem 2.2rem 2.8rem;
   overflow: hidden auto;
-  scrollbar-color: rgba(42, 36, 24, 0.28) transparent;
+  scrollbar-color: rgba(138, 106, 43, 0.78) transparent;
   scrollbar-width: thin;
 
   &::-webkit-scrollbar {
@@ -456,7 +498,12 @@
   &::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 8px;
-    background: rgba(42, 36, 24, 0.28);
+    background: linear-gradient(180deg, #d9b866, #a07d34);
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #e8c87a, #b48c3c);
     background-clip: padding-box;
   }
 
@@ -468,10 +515,10 @@
 .modal-right {
   box-sizing: border-box;
   display: flex;
-  flex: 0 0 42%;
+  flex: 0 0 36%;
   flex-direction: column;
   min-width: 0;
-  padding: 1.15rem 1.35rem 1.1rem;
+  padding: 1.25rem 1.4rem 1.2rem;
   overflow: hidden auto;
   border-left: 2px solid rgba(201, 162, 75, 0.48);
   box-shadow:
@@ -484,7 +531,7 @@
       rgba(42, 36, 24, 0.045) 29px 30px
     ),
     var(--parchment-deep);
-  scrollbar-color: rgba(42, 36, 24, 0.28) transparent;
+  scrollbar-color: rgba(138, 106, 43, 0.78) transparent;
   scrollbar-width: thin;
 
   &::-webkit-scrollbar {
@@ -494,7 +541,12 @@
   &::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 8px;
-    background: rgba(42, 36, 24, 0.28);
+    background: linear-gradient(180deg, #d9b866, #a07d34);
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #e8c87a, #b48c3c);
     background-clip: padding-box;
   }
 
@@ -528,6 +580,21 @@
   transform: perspective(1400px) rotateY(0) scale(1) translateY(0);
 }
 
+// 中等宽度下右栏信息密度高，恢复接近原比例，避免日期与标题被挤压
+@media (width <= 1150px) {
+  .modal-left {
+    flex: 1 1 58%;
+  }
+
+  .modal-right {
+    flex: 0 0 42%;
+  }
+
+  .modal-layout::after {
+    left: 58%;
+  }
+}
+
 @media (width <= 900px) {
   .guide-modal-overlay {
     padding: 0;
@@ -548,6 +615,10 @@
     flex-direction: column;
     overflow: hidden auto;
     scrollbar-width: none;
+
+    &::after {
+      display: none;
+    }
 
     &::-webkit-scrollbar {
       display: none;

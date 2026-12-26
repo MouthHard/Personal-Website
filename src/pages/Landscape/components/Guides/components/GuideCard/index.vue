@@ -1,6 +1,7 @@
 <template>
   <article
     class="guide-card"
+    @click="$emit('click', guide)"
     @mousemove="handleCardMouseMove"
     @mouseleave="handleCardMouseLeave"
   >
@@ -18,7 +19,7 @@
       <span class="tag season">{{ seasonLabel }}</span>
     </div>
 
-    <div class="card-image" @click="$emit('click', guide)">
+    <div class="card-image">
       <!-- 航拍相片：四角图钉钉在地图上 -->
       <div class="photo-print">
         <div class="photo-window">
@@ -83,11 +84,7 @@
 
     <div class="card-content">
       <h3 class="card-title">
-        <button
-          type="button"
-          class="card-title-btn"
-          @click="$emit('click', guide)"
-        >
+        <button type="button" class="card-title-btn">
           {{ guide.title }}
         </button>
       </h3>

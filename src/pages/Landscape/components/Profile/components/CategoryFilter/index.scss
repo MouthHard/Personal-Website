@@ -1,405 +1,1038 @@
-﻿@keyframes flare-breathe {
-  0%,
-  100% {
-    opacity: 0.6;
-    transform: scaleX(1);
-  }
+﻿// 相机镜头交互动画
 
-  50% {
-    opacity: 1;
-    transform: scaleX(1.05);
-  }
-}
-
-@keyframes streak-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  100% {
-    transform: translateX(200%);
-  }
-}
-
-@keyframes prism-rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
+// active 金属环自转：外环滚花顺时针 / 内环压环逆时针
+@keyframes ring-spin-cw {
+  to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes spectrum-slide {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  100% {
-    background-position: 200% 50%;
+// 内环弧形高光巡游：亮弧绕圆心逆时针转一圈
+@keyframes arc-sweep-ccw {
+  to {
+    transform: rotate(-360deg);
   }
 }
 
-.optics-filter {
-  margin-bottom: 28px;
-  padding: 0 40px;
+// 中心通光孔故障闪烁：像信号不稳的取景器，忽明忽暗、忽大忽小
+@keyframes iris-glitch {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 
-  .filter-carousel {
+  7% {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+
+  9% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.22);
+  }
+
+  12% {
+    opacity: 0.45;
+    transform: translate(-54%, -46%) scale(0.9);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-46%, -54%) scale(1.1);
+  }
+
+  18% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  42%,
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  60% {
+    opacity: 0.3;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+
+  63% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+
+  66% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+// 铭牌数据流扫描线：细纹路持续向上流动，机械终端质感
+@keyframes plate-scan {
+  to {
+    background-position: 0 -4px;
+  }
+}
+
+// 镜筒整体故障：与取景器故障同节奏，亮度骤变 + 位移抖动 + 外发光忽强忽弱
+@keyframes barrel-glitch {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.65),
+      0 0 22px rgba(var(--tint) / 0.6),
+      0 0 38px rgba(var(--tint) / 0.28);
+  }
+
+  6% {
+    transform: translate(1px, -1px);
+    filter: brightness(1.75) saturate(1.3);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.95),
+      0 0 36px rgba(var(--tint) / 0.95),
+      0 0 64px rgba(var(--tint) / 0.5);
+  }
+
+  9% {
+    transform: translate(-1px, 1px);
+    filter: brightness(0.3) saturate(0.5);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.15),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.88),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.22),
+      0 0 6px rgba(var(--tint) / 0.15),
+      0 0 10px rgba(var(--tint) / 0.08);
+  }
+
+  12% {
+    transform: translate(1px, 0);
+    filter: brightness(1.8) saturate(1.35);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 1),
+      0 0 38px rgba(var(--tint) / 1),
+      0 0 66px rgba(var(--tint) / 0.52);
+  }
+
+  15% {
+    transform: translate(0, 0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.65),
+      0 0 22px rgba(var(--tint) / 0.6),
+      0 0 38px rgba(var(--tint) / 0.28);
+  }
+
+  // 周期中段的突发暗闪：打破规律感
+  40% {
+    transform: translate(1px, 0);
+    filter: brightness(0.38) saturate(0.5);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.16),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.88),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.25),
+      0 0 6px rgba(var(--tint) / 0.15),
+      0 0 10px rgba(var(--tint) / 0.08);
+  }
+
+  44%,
+  56% {
+    transform: translate(0, 0);
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.72),
+      0 0 26px rgba(var(--tint) / 0.68),
+      0 0 44px rgba(var(--tint) / 0.32);
+  }
+
+  60% {
+    transform: translate(-1px, 0);
+    filter: brightness(0.28) saturate(0.45);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.14),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.88),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.2),
+      0 0 5px rgba(var(--tint) / 0.12),
+      0 0 9px rgba(var(--tint) / 0.07);
+  }
+
+  63% {
+    transform: translate(1px, -1px);
+    filter: brightness(1.85) saturate(1.4);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.45),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.75),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 1),
+      0 0 42px rgba(var(--tint) / 1),
+      0 0 72px rgba(var(--tint) / 0.55);
+  }
+
+  67% {
+    transform: translate(0, 0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 2px 3px rgba(235, 244, 255, 0.4),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+      0 5px 0 -1px #0f141a,
+      0 0 0 1px rgba(var(--tint) / 0.65),
+      0 0 22px rgba(var(--tint) / 0.6),
+      0 0 38px rgba(var(--tint) / 0.28);
+  }
+}
+
+// RGB 撕裂重影：红蓝错位描边只在故障瞬间闪现，模拟信号错位
+@keyframes ghost-flicker {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  6% {
+    opacity: 0.85;
+    transform: translate(2px, -1px);
+  }
+
+  9% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.7;
+    transform: translate(-2px, 1px);
+  }
+
+  15% {
+    opacity: 0;
+  }
+
+  60% {
+    opacity: 0.6;
+    transform: translate(-2px, 0);
+  }
+
+  63% {
+    opacity: 0.9;
+    transform: translate(2px, 1px);
+  }
+
+  67% {
+    opacity: 0;
+  }
+}
+
+// 镜片内部发光故障：inset 镀膜光随镜筒同步忽强忽弱
+@keyframes glass-glitch {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.65),
+      inset 0 3px 10px rgba(0, 0, 0, 0.85),
+      inset 0 0 20px rgba(var(--tint) / 0.45);
+  }
+
+  6% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.95),
+      inset 0 3px 10px rgba(0, 0, 0, 0.8),
+      inset 0 0 42px rgba(var(--tint) / 0.95);
+  }
+
+  9% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.12),
+      inset 0 3px 10px rgba(0, 0, 0, 0.92),
+      inset 0 0 3px rgba(var(--tint) / 0.08);
+  }
+
+  12% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 1),
+      inset 0 3px 10px rgba(0, 0, 0, 0.8),
+      inset 0 0 46px rgba(var(--tint) / 1);
+  }
+
+  15% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.65),
+      inset 0 3px 10px rgba(0, 0, 0, 0.85),
+      inset 0 0 20px rgba(var(--tint) / 0.45);
+  }
+
+  // 中段突发强闪：与镜筒错开节奏
+  40% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.9),
+      inset 0 3px 10px rgba(0, 0, 0, 0.82),
+      inset 0 0 32px rgba(var(--tint) / 0.85);
+  }
+
+  43% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.65),
+      inset 0 3px 10px rgba(0, 0, 0, 0.85),
+      inset 0 0 20px rgba(var(--tint) / 0.45);
+  }
+
+  60% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.1),
+      inset 0 3px 10px rgba(0, 0, 0, 0.92),
+      inset 0 0 2px rgba(var(--tint) / 0.06);
+  }
+
+  63% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 1),
+      inset 0 3px 10px rgba(0, 0, 0, 0.78),
+      inset 0 0 48px rgba(var(--tint) / 1);
+  }
+
+  67% {
+    box-shadow:
+      inset 0 0 0 1px rgba(var(--tint) / 0.65),
+      inset 0 3px 10px rgba(0, 0, 0, 0.85),
+      inset 0 0 20px rgba(var(--tint) / 0.45);
+  }
+}
+
+// 铭牌整体故障：亮度闪烁 + 横向错位 + 外发光忽强忽弱
+@keyframes plate-glitch {
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.55),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 14px rgba(var(--tint) / 0.55),
+      0 0 30px rgba(var(--tint) / 0.32);
+  }
+
+  6% {
+    transform: translateX(1px);
+    filter: brightness(1.65);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.55),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 24px rgba(var(--tint) / 0.9),
+      0 0 52px rgba(var(--tint) / 0.52);
+  }
+
+  9% {
+    transform: translateX(-1px);
+    filter: brightness(0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.2),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.65),
+      0 2px 0 -1px #0d1219,
+      0 0 4px rgba(var(--tint) / 0.15),
+      0 0 8px rgba(var(--tint) / 0.08);
+  }
+
+  12% {
+    transform: translateX(1px);
+    filter: brightness(1.7);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.6),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 26px rgba(var(--tint) / 0.95),
+      0 0 56px rgba(var(--tint) / 0.55);
+  }
+
+  15% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.55),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 14px rgba(var(--tint) / 0.55),
+      0 0 30px rgba(var(--tint) / 0.32);
+  }
+
+  // 长周期中段的孤立微闪：让闪烁间隔不均匀
+  45% {
+    transform: translateX(-1px);
+    filter: brightness(0.4);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.22),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.65),
+      0 2px 0 -1px #0d1219,
+      0 0 4px rgba(var(--tint) / 0.15),
+      0 0 8px rgba(var(--tint) / 0.08);
+  }
+
+  48% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.55),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 14px rgba(var(--tint) / 0.55),
+      0 0 30px rgba(var(--tint) / 0.32);
+  }
+
+  60% {
+    transform: translateX(-1px);
+    filter: brightness(0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.18),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.65),
+      0 2px 0 -1px #0d1219,
+      0 0 3px rgba(var(--tint) / 0.12),
+      0 0 6px rgba(var(--tint) / 0.06);
+  }
+
+  63% {
+    transform: translateX(1px);
+    filter: brightness(1.75);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.62),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 28px rgba(var(--tint) / 1),
+      0 0 60px rgba(var(--tint) / 0.6);
+  }
+
+  67% {
+    transform: translateX(0);
+    filter: brightness(1);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 248, 255, 0.55),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 2px 0 -1px #0d1219,
+      0 0 14px rgba(var(--tint) / 0.55),
+      0 0 30px rgba(var(--tint) / 0.32);
+  }
+}
+
+// 故障错位色带：一条错位的本色横带瞬间闪现在铭牌随机高度
+@keyframes glitch-band {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  5% {
+    top: 22%;
+    opacity: 0.9;
+  }
+
+  8% {
+    top: 55%;
+    opacity: 0;
+  }
+
+  58% {
+    top: 30%;
+    opacity: 0;
+  }
+
+  60% {
+    top: 62%;
+    opacity: 0.85;
+  }
+
+  63% {
+    top: 40%;
+    opacity: 0;
+  }
+}
+
+.lens-rack {
+  // 器材台面：无背景容器，镜头直接立在内衬上
+  .lens-track {
     position: relative;
-    padding: 5px;
-    background: linear-gradient(
-      180deg,
-      rgba(12, 20, 36, 0.5) 0%,
-      rgba(8, 14, 28, 0.4) 100%
-    );
-    border: 1px solid rgba(120, 170, 240, 0.12);
-    border-radius: 20px;
-    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: flex-end;
 
-    &::before {
-      content: '';
-      position: absolute;
-      top: -1px;
-      left: 25%;
-      right: 25%;
-      height: 1px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(120, 180, 255, 0.2) 30%,
-        rgba(160, 200, 255, 0.3) 50%,
-        rgba(120, 180, 255, 0.2) 70%,
-        transparent 100%
-      );
+    // 均匀铺满箱内宽度：与第一行键帽保持一致的分布逻辑
+    justify-content: space-evenly;
+    gap: 30px;
+    padding: 6px 8px 12px;
+
+    // 占位镜头：不可见、不可交互，但保持与真实镜头一致的骨架尺寸撑住高度
+    .lens-unit.ghost {
+      visibility: hidden;
+      cursor: default;
+      pointer-events: none;
+
+      .caption-plate {
+        box-sizing: border-box;
+        width: 84px;
+        height: 29px;
+      }
     }
 
-    .carousel-track {
+    // 镜头单元：金属镜筒 + 虹膜光圈 + 底部特色铭牌
+    // 注意：这里不能用 overflow:hidden，否则 active 镜筒的外发光会被裁掉
+    .lens-unit {
+      --tint: 248 96 96;
+      --mx: 50%;
+      --my: 50%;
+      --iris-open: -5px;
+
       position: relative;
+      z-index: 1;
       display: flex;
-      gap: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 104px;
       padding: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      isolation: isolate;
+      color: #cbd8ee;
+      font-family: Georgia, 'Times New Roman', serif;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-      .sliding-indicator {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(70, 120, 220, 0.25) 0%,
-          rgba(50, 90, 190, 0.2) 100%
-        );
-        border: 1px solid rgba(120, 170, 255, 0.3);
-        border-top-color: rgba(150, 195, 255, 0.35);
-        border-radius: 15px;
-        transition:
-          left 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-          width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow:
-          0 0 16px rgba(80, 130, 230, 0.12),
-          inset 0 1px 0 rgba(150, 195, 255, 0.15),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-        z-index: 0;
-        pointer-events: none;
-        overflow: hidden;
-
-        .indicator-flare {
-          position: absolute;
-          inset: 0;
-          border-radius: 15px;
-          background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(160, 210, 255, 0.08) 40%,
-            rgba(200, 230, 255, 0.12) 50%,
-            rgba(160, 210, 255, 0.08) 60%,
-            transparent 100%
-          );
-          animation: flare-breathe 2.5s ease-in-out infinite;
-        }
-
-        .indicator-streak {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 40%;
-          height: 100%;
-          background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(200, 230, 255, 0.1) 50%,
-            transparent 100%
-          );
-          animation: streak-shimmer 2s ease-in-out infinite;
-        }
-
-        &::before {
-          content: '';
-          position: absolute;
-          bottom: -1px;
-          left: 20%;
-          right: 20%;
-          height: 2px;
-          background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(120, 180, 255, 0.5) 30%,
-            rgba(160, 210, 255, 0.6) 50%,
-            rgba(120, 180, 255, 0.5) 70%,
-            transparent 100%
-          );
-          box-shadow: 0 0 6px rgba(120, 180, 255, 0.2);
-        }
-      }
-
-      .filter-cell {
-        --mx: 50%;
-        --my: 50%;
-
+      // 镜筒：多层同心金属环 + 滚花对焦环 + 顶部厚度
+      .lens-barrel {
         position: relative;
-        z-index: 1;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 205deg at 50% 50%,
+          #1d232b 0deg,
+          #66758a 40deg,
+          #2e3742 84deg,
+          #8e9cae 118deg,
+          #10151b 168deg,
+          #75839a 208deg,
+          #3a4452 252deg,
+          #141a22 288deg,
+          #39424f 330deg,
+          #1d232b 360deg
+        );
+        box-shadow:
+          inset 0 2px 3px rgba(225, 236, 255, 0.4),
+          inset 0 -4px 8px rgba(0, 0, 0, 0.82),
+          inset 3px 0 4px rgba(225, 236, 255, 0.2),
+          inset -3px 0 4px rgba(0, 0, 0, 0.58),
+          inset 0 0 0 1px rgba(180, 198, 224, 0.16),
+          0 3px 0 -1px #454f5e,
+          0 5px 0 -1px #0f141a,
+          0 9px 14px -4px rgba(0, 0, 0, 0.9);
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 18px;
-        background: transparent;
-        border: 1px solid transparent;
-        border-radius: 15px;
-        color: rgba(180, 205, 240, 0.5);
-        font-size: 14px;
-        font-weight: 700;
-        font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
-        letter-spacing: 0.5px;
-        cursor: pointer;
-        transition: color 0.35s ease;
-        overflow: visible;
-        flex-shrink: 0;
+        justify-content: center;
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.4s ease,
+          filter 0.4s ease;
 
-        .cell-prism {
+        // 最外层金属环：机械外圈粗齿（齿距够大，active 自转肉眼可见）
+        .barrel-rim {
           position: absolute;
-          top: -4px;
-          right: -4px;
-          width: 12px;
-          height: 12px;
-          opacity: 0;
+          inset: 0;
+          border-radius: 50%;
+          background: repeating-conic-gradient(
+            from 0deg at 50% 50%,
+            rgba(226, 238, 255, 0.4) 0deg 7deg,
+            rgba(10, 14, 20, 0.55) 7deg 19deg,
+            transparent 19deg 24deg
+          );
+          -webkit-mask: radial-gradient(
+            circle,
+            transparent 0 84%,
+            #000 86% 98%,
+            transparent 100%
+          );
+          mask: radial-gradient(
+            circle,
+            transparent 0 84%,
+            #000 86% 98%,
+            transparent 100%
+          );
           pointer-events: none;
-          transition: opacity 0.4s ease;
+        }
 
-          &::before {
+        // 滚花对焦环：环周细密齿纹（内侧齿牙环）
+        .barrel-knurl {
+          position: absolute;
+          inset: 4px;
+          border-radius: 50%;
+          background: repeating-conic-gradient(
+            from 0deg at 50% 50%,
+            rgba(228, 240, 255, 0.26) 0deg 1.2deg,
+            rgba(0, 0, 0, 0.36) 1.2deg 2.8deg,
+            transparent 2.8deg 3.6deg
+          );
+          -webkit-mask: radial-gradient(
+            circle,
+            transparent 0 76%,
+            #000 78% 92%,
+            transparent 94% 100%
+          );
+          mask: radial-gradient(
+            circle,
+            transparent 0 76%,
+            #000 78% 92%,
+            transparent 94% 100%
+          );
+          pointer-events: none;
+
+          // 弧形高光扫：一道亮弧沿环带逆时针巡游，与外环转向相反
+          // 自然态隐藏，active 时点亮
+          &::after {
             content: '';
             position: absolute;
             inset: 0;
             border-radius: 50%;
             background: conic-gradient(
-              from 0deg,
-              rgba(255, 80, 80, 0.5) 0deg,
-              rgba(255, 200, 50, 0.5) 60deg,
-              rgba(50, 255, 100, 0.5) 120deg,
-              rgba(50, 150, 255, 0.5) 180deg,
-              rgba(150, 50, 255, 0.5) 240deg,
-              rgba(255, 80, 80, 0.5) 360deg
+              from 0deg at 50% 50%,
+              rgba(240, 248, 255, 0.9) 0deg,
+              rgba(240, 248, 255, 0.15) 55deg,
+              transparent 95deg 360deg
             );
-            animation: prism-rotate 4s linear infinite;
-            filter: blur(1px);
+            opacity: 0;
+            animation: arc-sweep-ccw 3.5s linear infinite;
           }
         }
 
-        .cell-glass {
+        // 光滑镜面高光：斜向受光带 + 环形反光，强化金属明暗
+        .barrel-gloss {
+          position: absolute;
+          inset: 3px;
+          border-radius: 50%;
+          background:
+            linear-gradient(
+              128deg,
+              rgba(255, 255, 255, 0.32) 0%,
+              rgba(255, 255, 255, 0.06) 26%,
+              transparent 44%,
+              rgba(0, 0, 0, 0.3) 100%
+            ),
+            radial-gradient(
+              circle at 30% 22%,
+              rgba(235, 244, 255, 0.28) 0%,
+              transparent 42%
+            );
+          -webkit-mask: radial-gradient(
+            circle,
+            transparent 0 60%,
+            #000 62% 100%
+          );
+          mask: radial-gradient(circle, transparent 0 60%, #000 62% 100%);
+          pointer-events: none;
+        }
+
+        // 镜片压环：内圈金属亮边（静态）
+        .barrel-ring {
+          position: absolute;
+          inset: 8px;
+          border-radius: 50%;
+          background: repeating-conic-gradient(
+            from 0deg at 50% 50%,
+            rgba(232, 242, 255, 0.4) 0deg 5deg,
+            rgba(16, 22, 32, 0.42) 5deg 11deg
+          );
+          -webkit-mask: radial-gradient(
+            circle,
+            transparent 0 84%,
+            #000 86% 100%
+          );
+          mask: radial-gradient(circle, transparent 0 84%, #000 86% 100%);
+          box-shadow:
+            inset 0 1px 2px rgba(240, 248, 255, 0.6),
+            inset 0 -1px 2px rgba(0, 0, 0, 0.9),
+            inset 0 0 3px rgba(10, 14, 20, 0.6),
+            0 0 0 1px rgba(8, 12, 18, 0.95);
+          pointer-events: none;
+        }
+
+        // 玻璃镜片：深蓝镀膜 + 虹膜光圈 + 跟随反光
+        .lens-glass {
           position: relative;
-          width: 28px;
-          height: 28px;
-          flex-shrink: 0;
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          overflow: hidden;
+          background: radial-gradient(
+            circle at 36% 30%,
+            rgba(130, 182, 240, 0.5) 0%,
+            rgba(30, 52, 84, 0.55) 38%,
+            rgba(6, 11, 20, 0.95) 78%
+          );
+          box-shadow:
+            inset 0 0 0 1px rgba(160, 195, 245, 0.32),
+            inset 0 3px 10px rgba(0, 0, 0, 0.92);
+          transition: box-shadow 0.4s ease;
+
+          // 六叶虹膜：每片绕中心旋转 60°，translateY 控制开口大小
+          .iris {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: radial-gradient(
+              circle,
+              #05080d 0%,
+              #0b1119 60%,
+              #131b27 100%
+            );
+
+            .blade {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              clip-path: polygon(50% 50%, 8% 0, 92% 0);
+              transform-origin: 50% 50%;
+              transform: rotate(var(--brot)) translateY(var(--iris-open));
+              background: linear-gradient(
+                155deg,
+                #3b4553 0%,
+                #788597 30%,
+                #2b3340 62%,
+                #121820 100%
+              );
+              box-shadow: inset 0 1px 1px rgba(215, 230, 250, 0.2);
+              transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            // 中心通光孔：active 时透出分类本色光
+            &::after {
+              content: '';
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              width: 11px;
+              height: 11px;
+              border-radius: 50%;
+              transform: translate(-50%, -50%);
+              background: radial-gradient(
+                circle,
+                rgba(var(--tint) / 1) 0%,
+                rgba(var(--tint) / 0.6) 45%,
+                transparent 78%
+              );
+              filter: blur(2px);
+              opacity: 0;
+              pointer-events: none;
+              transition: opacity 0.4s ease;
+            }
+          }
+
+          // 镀膜反光：跟随鼠标的柔光 + 固定斜向高光
+          .glass-sheen {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background:
+              radial-gradient(
+                circle 26px at var(--mx) var(--my),
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(170, 210, 255, 0.16) 45%,
+                transparent 72%
+              ),
+              linear-gradient(
+                128deg,
+                rgba(190, 220, 255, 0.2) 0%,
+                transparent 34%
+              );
+            opacity: 0.6;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+          }
+        }
+      }
+
+      // 底部特色铭牌：包住图标 + 中文名 + 计数
+      .lens-caption {
+        position: relative;
+        z-index: 2;
+
+        .caption-plate {
+          position: relative;
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle at 35% 35%,
-            rgba(70, 110, 190, 0.1) 0%,
-            rgba(30, 50, 90, 0.12) 60%,
-            rgba(15, 25, 50, 0.15) 100%
-          );
-          border: 1px solid rgba(120, 170, 240, 0.1);
-          transition: all 0.4s ease;
-
-          .glass-coating {
-            position: absolute;
-            inset: 2px;
-            border-radius: 50%;
-            background: conic-gradient(
-              from 0deg,
-              rgba(120, 180, 255, 0) 0deg,
-              rgba(120, 180, 255, 0.05) 60deg,
-              rgba(160, 210, 255, 0.07) 120deg,
-              rgba(120, 180, 255, 0) 180deg,
-              rgba(100, 160, 240, 0.04) 240deg,
-              rgba(120, 180, 255, 0) 360deg
-            );
-            transition: all 0.4s ease;
-          }
-
-          .glass-arc {
-            position: absolute;
-            top: 3px;
-            left: 5px;
-            width: 55%;
-            height: 30%;
-            border-radius: 50%;
-            background: linear-gradient(
+          gap: 5px;
+          min-width: 108px;
+          padding: 5px 9px;
+          border: 1px solid rgba(130, 158, 202, 0.32);
+          border-radius: 4px;
+          background:
+            linear-gradient(
               180deg,
-              rgba(180, 210, 255, 0.07) 0%,
-              transparent 100%
-            );
-            transform: rotate(-25deg);
-            transition: all 0.4s ease;
+              rgba(150, 180, 225, 0.14) 0%,
+              rgba(24, 34, 50, 0.72) 100%
+            ),
+            linear-gradient(135deg, #2b3748 0%, #1a2230 55%, #0d121b 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(210, 228, 255, 0.32),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.6),
+            0 2px 0 -1px #0d1219,
+            0 4px 7px -2px rgba(0, 0, 0, 0.78);
+          transition: all 0.35s ease;
+
+          .cap-icon {
+            width: 16px;
+            height: 16px;
+            color: rgba(190, 212, 244, 0.82);
+            transition: all 0.35s ease;
           }
 
-          .glass-icon {
-            position: relative;
-            z-index: 1;
-            font-size: 13px;
+          .cap-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: rgba(214, 228, 248, 0.82);
+            white-space: nowrap;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+            transition: color 0.35s ease;
+          }
+
+          .cap-count {
+            padding: 1px 6px;
+            border: 1px solid rgba(130, 160, 205, 0.28);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.36);
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(190, 212, 246, 0.68);
             transition: all 0.35s ease;
           }
         }
+      }
 
-        .cell-label {
-          transition: color 0.3s ease;
-          white-space: nowrap;
-        }
+      &:hover {
+        transform: translateY(-3px);
 
-        .cell-count {
-          padding: 2px 6px;
-          background: rgba(100, 150, 230, 0.08);
-          border: 1px solid rgba(120, 170, 240, 0.06);
-          border-radius: 8px;
-          font-size: 10px;
-          font-weight: 700;
-          color: rgba(150, 190, 245, 0.45);
-          transition: all 0.3s ease;
-        }
+        // hover：光圈叶片旋转合拢，镜筒对焦前伸，镜片反光增强
+        .lens-barrel {
+          --iris-open: -1px;
 
-        .cell-spectrum {
-          position: absolute;
-          bottom: 2px;
-          left: 20%;
-          right: 20%;
-          height: 2px;
-          opacity: 0;
-          pointer-events: none;
-          transition: opacity 0.4s ease;
-          background: linear-gradient(
-            90deg,
-            rgba(255, 80, 80, 0.4) 0%,
-            rgba(255, 200, 50, 0.4) 25%,
-            rgba(50, 255, 100, 0.4) 50%,
-            rgba(50, 150, 255, 0.4) 75%,
-            rgba(150, 50, 255, 0.4) 100%
-          );
-          background-size: 200% 100%;
-          border-radius: 1px;
-          filter: blur(0.5px);
-        }
+          transform: translateY(-1px) rotate(16deg);
+          filter: brightness(1.12);
+          box-shadow:
+            inset 0 2px 3px rgba(235, 244, 255, 0.42),
+            inset 0 -4px 8px rgba(0, 0, 0, 0.75),
+            0 5px 0 -1px #0f141a,
+            0 11px 16px -4px rgba(0, 0, 0, 0.92),
+            0 0 16px rgba(150, 185, 240, 0.3);
 
-        &:hover {
-          color: rgba(210, 225, 250, 0.85);
-
-          .cell-glass {
-            border-color: rgba(120, 170, 240, 0.2);
-            box-shadow: 0 0 10px rgba(100, 150, 230, 0.08);
-
-            .glass-coating {
-              background: conic-gradient(
-                from 0deg,
-                rgba(120, 180, 255, 0) 0deg,
-                rgba(120, 180, 255, 0.09) 60deg,
-                rgba(160, 210, 255, 0.11) 120deg,
-                rgba(120, 180, 255, 0) 180deg,
-                rgba(100, 160, 240, 0.07) 240deg,
-                rgba(120, 180, 255, 0) 360deg
-              );
-            }
-
-            .glass-icon {
-              filter: drop-shadow(0 0 4px rgba(120, 180, 255, 0.25));
-            }
-          }
-
-          .cell-count {
-            background: rgba(100, 150, 230, 0.14);
-            border-color: rgba(120, 170, 240, 0.12);
-            color: rgba(170, 205, 250, 0.75);
-          }
-
-          .cell-spectrum {
-            opacity: 0.5;
-            animation: spectrum-slide 2s linear infinite;
-          }
-        }
-
-        &.active {
-          color: rgba(230, 240, 255, 1);
-
-          .cell-prism {
-            opacity: 1;
-          }
-
-          .cell-glass {
-            border-color: rgba(140, 190, 255, 0.4);
-            background: radial-gradient(
-              circle at 35% 35%,
-              rgba(100, 150, 240, 0.25) 0%,
-              rgba(60, 90, 170, 0.2) 60%,
-              rgba(30, 50, 100, 0.22) 100%
+          .barrel-knurl {
+            background: repeating-conic-gradient(
+              from 0deg at 50% 50%,
+              rgba(240, 248, 255, 0.4) 0deg 1.2deg,
+              rgba(0, 0, 0, 0.3) 1.2deg 2.8deg,
+              transparent 2.8deg 3.6deg
             );
+          }
+
+          .lens-glass {
+            .iris {
+              transform: rotate(24deg);
+            }
+
+            .glass-sheen {
+              opacity: 1;
+            }
+          }
+        }
+
+        .lens-caption .caption-plate {
+          border-color: rgba(160, 195, 245, 0.55);
+          filter: brightness(1.12);
+
+          .cap-icon {
+            color: rgba(228, 240, 255, 0.96);
+          }
+
+          .cap-name {
+            color: rgba(238, 244, 255, 0.98);
+          }
+        }
+      }
+
+      &.active {
+        z-index: 2;
+        transform: translateY(-2px);
+
+        // active：对焦锁定，光圈回弹微张，中心透出本色强光
+        // 镜筒整体进入故障节奏：亮度/位移/外发光同步闪烁，静态 box-shadow 由动画接管
+        .lens-barrel {
+          --iris-open: -4px;
+
+          // 静态底光：动画关闭（reduced-motion）时的兜底，动画运行时会被覆盖
+          box-shadow:
+            inset 0 2px 3px rgba(235, 244, 255, 0.4),
+            inset 0 -4px 8px rgba(0, 0, 0, 0.78),
+            0 5px 0 -1px #0f141a,
+            0 0 0 1px rgba(var(--tint) / 0.65),
+            0 0 22px rgba(var(--tint) / 0.6),
+            0 0 38px rgba(var(--tint) / 0.28);
+          animation: barrel-glitch 3.4s linear infinite;
+
+          // RGB 撕裂重影描边：只在故障瞬间闪现
+          &::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 50%;
+            border: 2px solid rgba(var(--tint) / 0.6);
             box-shadow:
-              0 0 16px rgba(100, 160, 240, 0.15),
-              inset 0 0 8px rgba(140, 190, 255, 0.08);
+              3px 0 0 -1px rgba(90, 170, 255, 0.45),
+              -3px 0 0 -1px rgba(255, 90, 95, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            animation: ghost-flicker 2.9s linear infinite;
+          }
 
-            .glass-coating {
-              background: conic-gradient(
-                from 0deg,
-                rgba(120, 180, 255, 0) 0deg,
-                rgba(150, 200, 255, 0.14) 60deg,
-                rgba(180, 220, 255, 0.18) 120deg,
-                rgba(120, 180, 255, 0) 180deg,
-                rgba(100, 170, 245, 0.1) 240deg,
-                rgba(120, 180, 255, 0) 360deg
-              );
-            }
+          .barrel-knurl {
+            background: repeating-conic-gradient(
+              from 0deg at 50% 50%,
+              rgba(var(--tint) / 0.6) 0deg 1.2deg,
+              rgba(0, 0, 0, 0.34) 1.2deg 2.8deg,
+              transparent 2.8deg 3.6deg
+            );
 
-            .glass-arc {
-              background: linear-gradient(
-                180deg,
-                rgba(200, 225, 255, 0.15) 0%,
-                transparent 100%
-              );
-            }
-
-            .glass-icon {
-              filter: drop-shadow(0 0 6px rgba(140, 190, 255, 0.45));
-              transform: scale(1.12);
+            // 内环弧形高光：点亮并逆时针巡游（齿纹太细密，自转靠弧光表达）
+            &::after {
+              opacity: 1;
             }
           }
 
-          .cell-label {
-            color: rgba(235, 242, 255, 1);
-            text-shadow: 0 0 8px rgba(120, 180, 255, 0.2);
+          // 最外层金属环：粗齿顺时针自转，与内环弧光反向
+          .barrel-rim {
+            background: repeating-conic-gradient(
+              from 0deg at 50% 50%,
+              rgba(var(--tint) / 0.6) 0deg 7deg,
+              rgba(10, 14, 20, 0.55) 7deg 19deg,
+              transparent 19deg 24deg
+            );
+            animation: ring-spin-cw 10s linear infinite;
           }
 
-          .cell-count {
+          .lens-glass {
+            // 内部镀膜发光与镜筒同节奏故障闪烁；静态阴影为 reduced-motion 兜底
+            box-shadow:
+              inset 0 0 0 1px rgba(var(--tint) / 0.65),
+              inset 0 3px 10px rgba(0, 0, 0, 0.85),
+              inset 0 0 20px rgba(var(--tint) / 0.45);
+            animation: glass-glitch 2.6s linear infinite;
+
+            .iris {
+              &::after {
+                opacity: 1;
+                animation: iris-glitch 3.1s linear infinite;
+              }
+            }
+
+            .glass-sheen {
+              opacity: 0.92;
+            }
+          }
+        }
+
+        .lens-caption .caption-plate {
+          border-color: rgba(var(--tint) / 0.9);
+          background:
+            linear-gradient(
+              180deg,
+              rgba(var(--tint) / 0.5) 0%,
+              rgba(var(--tint) / 0.24) 100%
+            ),
+            linear-gradient(135deg, #2b3748 0%, #1a2230 55%, #0d121b 100%);
+
+          // 铭牌整体故障：亮度/错位/外发光闪烁；静态阴影为 reduced-motion 兜底
+          box-shadow:
+            inset 0 1px 0 rgba(240, 248, 255, 0.55),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+            0 2px 0 -1px #0d1219,
+            0 0 14px rgba(var(--tint) / 0.55),
+            0 0 30px rgba(var(--tint) / 0.32);
+          animation: plate-glitch 4.2s linear infinite;
+          overflow: hidden;
+
+          // 故障错位色带：一条本色横带瞬间闪现又消失
+          &::before {
+            content: '';
+            position: absolute;
+            top: 22%;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: rgba(var(--tint) / 0.55);
+            opacity: 0;
+            pointer-events: none;
+            animation: glitch-band 3.7s linear infinite;
+          }
+
+          // 数据流扫描线：细横向纹路向上流动 + 偶发闪烁，机械终端质感
+          // 半透明覆盖层，不遮挡文字与图标辨认
+          &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+              180deg,
+              rgba(var(--tint) / 0.28) 0 1px,
+              transparent 1px 4px
+            );
+            animation: plate-scan 1.6s linear infinite;
+            opacity: 0.75;
+          }
+
+          .cap-icon {
+            position: relative;
+            z-index: 1;
+            color: rgb(var(--tint));
+            filter: drop-shadow(0 0 7px rgba(var(--tint) / 0.9));
+          }
+
+          .cap-name {
+            position: relative;
+            z-index: 1;
+            color: rgb(var(--tint));
+            text-shadow: 0 0 10px rgba(var(--tint) / 0.7);
+          }
+
+          .cap-count {
+            position: relative;
+            z-index: 1;
             background: linear-gradient(
               180deg,
-              rgba(120, 170, 250, 0.3) 0%,
-              rgba(100, 150, 230, 0.22) 100%
+              rgba(var(--tint) / 0.42),
+              rgba(var(--tint) / 0.2)
             );
-            border-color: rgba(140, 190, 255, 0.25);
-            color: rgba(180, 215, 255, 1);
-          }
-
-          .cell-spectrum {
-            opacity: 1;
-            height: 2px;
-            animation: spectrum-slide 1.5s linear infinite;
+            border-color: rgba(var(--tint) / 0.6);
+            color: rgba(240, 248, 255, 1);
           }
         }
       }
@@ -408,37 +1041,55 @@
 }
 
 @media (max-width: 900px) {
-  .optics-filter {
-    padding: 0 20px;
+  .lens-rack {
+    .lens-track {
+      gap: 14px;
+      overflow-x: auto;
+      justify-content: flex-start;
 
-    .filter-carousel {
-      padding: 4px;
-      border-radius: 16px;
+      .lens-unit {
+        width: 108px;
 
-      .carousel-track {
-        .sliding-indicator {
-          border-radius: 12px;
+        .lens-barrel {
+          width: 50px;
+          height: 50px;
+
+          .lens-glass {
+            width: 33px;
+            height: 33px;
+          }
         }
 
-        .filter-cell {
-          padding: 6px 12px;
-          border-radius: 12px;
-          gap: 6px;
+        .caption-plate {
+          min-width: 100px;
 
-          .cell-glass {
-            width: 24px;
-            height: 24px;
-
-            .glass-icon {
-              font-size: 11px;
-            }
-          }
-
-          .cell-label {
-            font-size: 12px;
+          .cap-name {
+            font-size: 14px;
           }
         }
       }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-rack .lens-track {
+    .lens-unit,
+    .lens-unit .lens-barrel,
+    .lens-unit .lens-barrel .lens-glass .iris .blade {
+      transition: none;
+    }
+
+    .lens-unit .lens-barrel,
+    .lens-unit .lens-barrel::after,
+    .lens-unit .lens-barrel .lens-glass,
+    .lens-unit .lens-barrel .lens-glass .iris::after,
+    .lens-unit .lens-barrel .barrel-rim,
+    .lens-unit .lens-barrel .barrel-knurl::after,
+    .lens-unit .lens-caption .caption-plate,
+    .lens-unit .lens-caption .caption-plate::before,
+    .lens-unit .lens-caption .caption-plate::after {
+      animation: none;
     }
   }
 }

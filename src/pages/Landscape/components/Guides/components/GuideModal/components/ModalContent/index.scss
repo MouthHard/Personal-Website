@@ -10,7 +10,7 @@
 
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 3.3rem;
   padding-right: 2px;
   color: var(--ink-on-light);
   font-size: var(--fs-body);
@@ -21,15 +21,15 @@
 .sheet-heading {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.75rem;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
 
   // 黄铜压铸图标牌：斜切面 + 四边折边（深色金属底 → 亮 icon）
   .sheet-icon {
     display: grid;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
     place-items: center;
     border: 1px solid var(--si-edge);
     border-radius: 7px;
@@ -47,8 +47,8 @@
     color: var(--ink-on-dark);
 
     :deep(svg) {
-      width: 19px;
-      height: 19px;
+      width: 21px;
+      height: 21px;
       stroke-width: 2.2;
       filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
     }
@@ -73,11 +73,11 @@
   }
 }
 
-// 各模块图标牌换金属：青 / 赭 / 靛 / 紫 / 橄榄，仍是深底亮 icon
+// 每个模块专属小铭牌：帆布橄榄 / 地图青 / 门票陶红，仍是深底亮 icon
 .supply-checklist .sheet-icon {
-  --si-a: #2c6b62;
-  --si-b: #123f39;
-  --si-edge: #0a2f2a;
+  --si-a: #5d6b35;
+  --si-b: #35431a;
+  --si-edge: #243011;
 }
 
 .sea-notes .sheet-icon {
@@ -86,16 +86,22 @@
   --si-edge: #4b1d0a;
 }
 
-.nav-section .sheet-icon {
-  --si-a: #3a5d8b;
-  --si-b: #1f3b5b;
-  --si-edge: #142943;
+.map-section .sheet-icon {
+  --si-a: #3a6b72;
+  --si-b: #1d444a;
+  --si-edge: #123035;
+}
+
+.ticket-section .sheet-icon {
+  --si-a: #a44834;
+  --si-b: #6b2719;
+  --si-edge: #4d1a10;
 }
 
 .harbor-route .sheet-icon {
-  --si-a: #7a4568;
-  --si-b: #4c2940;
-  --si-edge: #33182a;
+  --si-a: #8a5a2c;
+  --si-b: #573314;
+  --si-edge: #3a210c;
 }
 
 .rope-tags .sheet-icon {
@@ -107,16 +113,42 @@
 // ===== 卷首语：米黄海图纸，铜框双线，深褐字 =====
 .chart-intro {
   position: relative;
-  padding: 0.92rem 1.02rem 0.82rem;
+  padding: 1.25rem 1.35rem 1.15rem;
   overflow: hidden;
   border: 2px solid var(--brass);
   border-radius: 6px;
   background:
+    // 四角黄铜图钉：像把海图纸钉在手账页上
     radial-gradient(
-      circle at 92% 12%,
-      rgba(201, 162, 75, 0.14),
-      transparent 42%
+      circle at 14px 14px,
+      #f0d18a 0 1.2px,
+      #8a6a2b 1.2px 2.2px,
+      transparent 2.6px
     ),
+    radial-gradient(
+      circle at calc(100% - 14px) 14px,
+      #f0d18a 0 1.2px,
+      #8a6a2b 1.2px 2.2px,
+      transparent 2.6px
+    ),
+    radial-gradient(
+      circle at 14px calc(100% - 14px),
+      #f0d18a 0 1.2px,
+      #8a6a2b 1.2px 2.2px,
+      transparent 2.6px
+    ),
+    radial-gradient(
+      circle at calc(100% - 14px) calc(100% - 14px),
+      #f0d18a 0 1.2px,
+      #8a6a2b 1.2px 2.2px,
+      transparent 2.6px
+    ),
+    // 右上角铜色光晕
+    radial-gradient(
+        circle at 92% 12%,
+        rgba(201, 162, 75, 0.14),
+        transparent 42%
+      ),
     repeating-linear-gradient(
       0deg,
       rgba(10, 38, 52, 0.07) 0 1px,
@@ -131,12 +163,13 @@
 
   // 铜框：外侧铜边 + 内侧受光面 + 底边硬边，像一块压在纸上的铜框海图
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 0 rgba(190, 162, 108, 0.8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 0 rgba(176, 142, 78, 0.85),
     0 2px 0 #a5813a,
-    0 4px 0 rgba(42, 36, 24, 0.16),
-    0 14px 26px -13px rgba(42, 36, 24, 0.55);
+    0 4px 0 #d9c193,
+    0 7px 0 rgba(42, 36, 24, 0.14),
+    0 12px 20px -13px rgba(42, 36, 24, 0.52);
   color: var(--ink-on-light);
 
   // 图廓内框线：深褐细线 + 内侧一条亮线，像海图的图廓
@@ -156,6 +189,14 @@
 
   &.mode-guided {
     border-color: #4f7799;
+  }
+
+  &.mode-rail-train {
+    border-color: #3f8599;
+  }
+
+  &.mode-free-walk {
+    border-color: #5f9462;
   }
 
   &.mode-hiking {
@@ -208,16 +249,15 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.6rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.85rem;
   padding-right: 2.6rem;
 }
 
 .intro-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
   color: #8a5a12;
   font-size: 0.84rem;
   font-weight: 900;
@@ -233,21 +273,13 @@
   }
 }
 
-.intro-no {
-  color: var(--ink-on-light-soft);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
 .chart-intro p {
   position: relative;
   margin: 0;
   color: var(--ink-on-light);
   font-size: var(--fs-body);
   font-weight: 600;
-  line-height: 1.88;
+  line-height: 2.12;
 }
 
 // 富文本正文
@@ -255,24 +287,24 @@
   color: var(--ink-on-light);
   font-size: var(--fs-body);
   font-weight: 500;
-  line-height: 1.9;
+  line-height: 2.12;
 
   :deep(p) {
-    margin: 0 0 0.85rem;
+    margin: 0 0 1.15rem;
   }
 
   :deep(h3),
   :deep(h4),
   :deep(h5) {
-    margin: 1.1rem 0 0.6rem;
+    margin: 1.5rem 0 0.85rem;
     color: #6b4d10;
     font-size: var(--fs-heading);
     font-weight: 800;
   }
 
   :deep(li) {
-    margin-bottom: 0.45rem;
-    line-height: 1.8;
+    margin-bottom: 0.7rem;
+    line-height: 2.05;
   }
 
   :deep(img) {
@@ -288,15 +320,15 @@
 .leg-notes {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1.6rem;
 }
 
 .leg-note {
   position: relative;
   display: flex;
   align-items: stretch;
-  gap: 0.95rem;
-  padding: 1rem 1.05rem 0.94rem;
+  gap: 1.2rem;
+  padding: 1.2rem 1.3rem 1.15rem;
   border: 1px solid rgba(42, 36, 24, 0.24);
   border-radius: 5px;
   background:
@@ -327,86 +359,92 @@
   }
 }
 
-// 航段铜牌：压铸铭牌，四边折边 + 底部厚度；三段各换一种铜
-.leg-badge {
-  --lb-a: #1d5268;
-  --lb-b: var(--navy-deep);
-
-  display: flex;
-  flex: 0 0 54px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  padding: 0.5rem 0 0.4rem;
-  border: 1px solid var(--brass-deep);
-  border-radius: 4px;
-  background:
-    linear-gradient(150deg, rgba(240, 209, 138, 0.3) 0 16%, transparent 46%),
-    linear-gradient(180deg, var(--lb-a), var(--lb-b));
-  box-shadow:
-    inset 0 1px 0 rgba(240, 209, 138, 0.44),
-    inset 1px 0 0 rgba(240, 209, 138, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.72),
-    0 2px 0 #06202b,
-    0 3px 0 rgba(0, 0, 0, 0.34),
-    0 7px 12px -5px rgba(10, 38, 52, 0.7);
-  color: var(--ink-on-dark);
-}
-
-.leg-note:nth-child(2n) .leg-badge {
-  --lb-a: #2c6b62;
-  --lb-b: #123f39;
-}
-
-.leg-note:nth-child(3n) .leg-badge {
-  --lb-a: #a4502a;
-  --lb-b: #6a2c13;
-}
-
-.leg-num {
-  font-size: 1.3rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.6),
-    0 -1px 0 rgba(0, 0, 0, 0.35);
-}
-
-.leg-caption {
-  margin-top: 0.24rem;
-  color: rgba(253, 249, 238, 0.86);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
 .leg-body {
   flex: 1;
   min-width: 0;
 }
 
-.leg-title {
-  margin: 0 0 0.58rem;
-  padding-bottom: 0.46rem;
+.leg-head {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid rgba(42, 36, 24, 0.2);
+}
+
+// 章节序号铜章：圆形压铸铜牌，数字凹刻感 + 圈边高光，四章各换色相
+.leg-index {
+  --li-a: #f8e6b4;
+  --li-b: #d9b364;
+  --li-edge: #8a6a2b;
+  --li-ink: #4a3408;
+
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--li-edge);
+  border-radius: 50%;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.62) 0 16%, transparent 44%),
+    linear-gradient(180deg, var(--li-a), var(--li-b));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 2px rgba(74, 52, 8, 0.34),
+    0 1px 0 var(--li-edge),
+    0 2px 0 rgba(74, 52, 8, 0.4),
+    0 4px 7px -3px rgba(42, 36, 24, 0.5);
+  color: var(--li-ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.02rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.leg-note:nth-child(2) .leg-index {
+  --li-a: #d3ece5;
+  --li-b: #93c3b8;
+  --li-edge: #2c6b62;
+  --li-ink: #10453c;
+}
+
+.leg-note:nth-child(3) .leg-index {
+  --li-a: #f9dfc8;
+  --li-b: #e0a67c;
+  --li-edge: #8f4a1d;
+  --li-ink: #5c2a10;
+}
+
+.leg-note:nth-child(4) .leg-index {
+  --li-a: #d8e3f3;
+  --li-b: #a5bcdb;
+  --li-edge: #3a5d8b;
+  --li-ink: #1d3a58;
+}
+
+.leg-title {
+  margin: 0;
   color: var(--ink-on-light);
   font-size: var(--fs-heading);
   font-weight: 800;
+  line-height: 1.45;
 }
 
 .leg-items {
   margin: 0;
-  padding-left: 1.15rem;
+  padding-left: 1.4rem;
 
   li {
     position: relative;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.72rem;
     color: var(--ink-on-light);
     font-size: var(--fs-body);
     font-weight: 500;
-    line-height: 1.8;
+    line-height: 2.05;
 
     &:last-child {
       margin-bottom: 0;
@@ -419,15 +457,28 @@
   }
 }
 
-// ===== 备品清单：写字板 + 金属夹 =====
+// ===== 行前清单：户外帆布分装袋，拉链轨道 + 缝制布标 + 米白清单内页 =====
+.supply-checklist {
+  padding-top: 0.6rem;
+}
+
 .supply-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.98rem 0.82rem;
+  gap: 1.5rem 1.15rem;
+  align-items: start;
+
+  // 错落排布：左右两列有高低差，像平铺在桌面上的几个收纳袋
+  > :nth-child(even) {
+    margin-top: 0.5rem;
+  }
 }
 
 .supply-card {
-  // 编号牌色：默认铜，逐张换青 / 赭 / 靛 / 橄榄
+  // 不同分装袋用不同帆布色：橄榄 / 卡其 / 岩蓝 / 赭土 / 苔绿
+  --pouch-a: #7f8b52;
+  --pouch-b: #5b6738;
+  --pouch-edge: #3c4520;
   --sx-a: #f6e3b4;
   --sx-b: #e0c078;
   --sx-ink: #4f3709;
@@ -435,40 +486,58 @@
 
   position: relative;
   box-sizing: border-box;
-  padding: 1.06rem 0.95rem 0.82rem;
-  border: 1px solid rgba(42, 36, 24, 0.24);
-  border-radius: 5px;
+  padding: 1.05rem 0.98rem 1.1rem;
+  overflow: visible;
+  border: 1px solid var(--pouch-edge);
+  border-radius: 8px 8px 10px 10px;
   background:
-    linear-gradient(102deg, rgba(255, 255, 255, 0.44) 0 15%, transparent 38%),
-    linear-gradient(180deg, #fffdf6 0%, #f6ecd6 40%, #f0e3c5 100%);
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.055) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(42, 36, 24, 0.075) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(158deg, var(--pouch-a) 0%, var(--pouch-b) 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(211, 188, 139, 0.6),
-    0 1px 0 rgba(42, 36, 24, 0.22),
-    0 6px 12px -7px rgba(42, 36, 24, 0.5);
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -3px 0 rgba(22, 28, 8, 0.54),
+    0 2px 0 var(--pouch-edge),
+    0 4px 0 rgba(42, 36, 24, 0.16),
+    0 6px 0 rgba(42, 36, 24, 0.08),
+    0 13px 19px -11px rgba(42, 36, 24, 0.66);
 
-  // 纸下露出的写字板木边：四边深木色，右下更厚
+  // 帆布车缝线：沿袋身内缘一圈，只落在边沿，不碰文字
   &::before {
     position: absolute;
-    inset: -5px -5px -6px;
-    z-index: -1;
-    border-radius: 7px;
-    background:
-      repeating-linear-gradient(
-        92deg,
-        rgba(0, 0, 0, 0.12) 0 1px,
-        transparent 1px 13px
-      ),
-      linear-gradient(180deg, #7a5628 0%, #563a13 62%, #42280b 100%);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 226, 176, 0.34),
-      inset 0 -3px 4px rgba(0, 0, 0, 0.45),
-      0 2px 0 #331f07,
-      0 10px 17px -9px rgba(42, 36, 24, 0.75);
+    inset: 5px;
+    border: 1px dashed rgba(252, 244, 214, 0.52);
+    border-radius: 5px;
+    content: '';
+    pointer-events: none;
+  }
+
+  // 右下角皮质加固拉袢：探出袋身形成厚度差
+  &::after {
+    position: absolute;
+    right: 12px;
+    bottom: -7px;
+    width: 30px;
+    height: 9px;
+    border: 1px solid #5d3a17;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, #a4713c, #6b411c);
+    box-shadow: 0 2px 3px rgba(42, 36, 24, 0.45);
     content: '';
   }
 
   &:nth-child(2) {
+    --pouch-a: #b49c6b;
+    --pouch-b: #8b7446;
+    --pouch-edge: #5e4b27;
     --sx-a: #cfe8e0;
     --sx-b: #9cc7bb;
     --sx-ink: #0f4038;
@@ -476,6 +545,9 @@
   }
 
   &:nth-child(3) {
+    --pouch-a: #6e8a93;
+    --pouch-b: #4c6872;
+    --pouch-edge: #2f4851;
     --sx-a: #f6d7bf;
     --sx-b: #e0ab84;
     --sx-ink: #59270f;
@@ -483,6 +555,9 @@
   }
 
   &:nth-child(4) {
+    --pouch-a: #ab7c5e;
+    --pouch-b: #855a3f;
+    --pouch-edge: #5c3a25;
     --sx-a: #d6e1f1;
     --sx-b: #adc2dc;
     --sx-ink: #1c3a58;
@@ -490,6 +565,9 @@
   }
 
   &:nth-child(5) {
+    --pouch-a: #909661;
+    --pouch-b: #6d7340;
+    --pouch-edge: #484d26;
     --sx-a: #e3e2b4;
     --sx-b: #c4bf75;
     --sx-ink: #43400b;
@@ -497,58 +575,119 @@
   }
 }
 
-// 顶部金属夹：夹住清单纸，压铸斜面 + 弹簧槽
+// 袋口凸起的黄铜拉链轨道：齿纹 + 金属折边
+.pouch-zip {
+  position: absolute;
+  top: -4px;
+  right: 10px;
+  left: 10px;
+  height: 9px;
+  border: 1px solid #6b521f;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(90deg, #f2d99b 0 3px, #8f6e2c 3px 5px),
+    linear-gradient(180deg, #f5e0a8, #a88236);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 0 #6b521f,
+    0 3px 7px -3px rgba(42, 36, 24, 0.65);
+}
+
+// 皮革拉片：探出袋口上方，形成明确的立体高低差
 .supply-clip {
   position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 44px;
-  height: 17px;
-  border: 1px solid #a8843a;
+  top: -13px;
+  right: 18px;
+  width: 15px;
+  height: 22px;
+  border: 1px solid #5d3a17;
   border-radius: 4px;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0 12%, transparent 40%),
-    linear-gradient(180deg, #f6e0a8 0%, var(--brass) 52%, #8a6a2b 100%);
+    linear-gradient(160deg, rgba(255, 235, 190, 0.36) 0 14%, transparent 44%),
+    linear-gradient(180deg, #b07b42, #6b411c);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 0 rgba(109, 82, 31, 0.8),
-    0 1px 0 #6d521f,
-    0 2px 0 rgba(0, 0, 0, 0.28),
-    0 6px 10px rgba(42, 36, 24, 0.4);
-  transform: translateX(-50%);
+    inset 0 1px 0 rgba(255, 232, 186, 0.55),
+    0 1px 0 #45280f,
+    0 3px 6px rgba(42, 36, 24, 0.5);
 
   &::before {
     position: absolute;
-    top: 50%;
+    top: -3px;
     left: 50%;
-    width: 15px;
-    height: 5px;
-    border-radius: 3px;
-    background: #6b4f18;
-    box-shadow:
-      inset 0 1px 2px rgba(0, 0, 0, 0.75),
-      0 1px 0 rgba(255, 245, 210, 0.35);
+    width: 9px;
+    height: 8px;
+    border: 1px solid #7d5e22;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f7e2a9, #a98236);
+    box-shadow: 0 1px 2px rgba(42, 36, 24, 0.5);
     content: '';
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
+  }
+
+  &::after {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #e6c884;
+    box-shadow: inset 0 1px 1px rgba(42, 36, 24, 0.6);
+    content: '';
+    transform: translateX(-50%);
   }
 }
 
+// 缝在帆布上的米白布标：文字全部压在干净平面上，两端各一道打枣线加固
 .supply-card-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.62rem;
-  padding-bottom: 0.52rem;
-  border-bottom: 1px dashed rgba(42, 36, 24, 0.3);
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
+  padding: 0.55rem 0.72rem;
+  border: 1px solid rgba(42, 36, 24, 0.3);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fffdf4 0%, #f1e4c4 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 1px 0 #c9b47e,
+    0 3px 6px -3px rgba(42, 36, 24, 0.55);
+
+  // 布标两端打枣线：两列短竖缝线，像被缝线钉在帆布上
+  &::before,
+  &::after {
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 11px;
+    margin-top: -5.5px;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(120, 88, 28, 0.6) 0 2px,
+      transparent 2px 4px
+    );
+    content: '';
+    pointer-events: none;
+  }
+
+  &::before {
+    left: 5px;
+  }
+
+  &::after {
+    right: 5px;
+  }
 }
 
 .supply-icon {
   display: inline-flex;
-  flex: 0 0 1.4rem;
-  width: 1.4rem;
-  height: 1.4rem;
-  color: #4a3c1f;
-  filter: drop-shadow(0 1px 1px rgba(42, 36, 24, 0.32));
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #445421;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8));
 
   :deep(svg) {
     display: block;
@@ -559,29 +698,27 @@
 
 .supply-title {
   color: var(--ink-on-light);
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   font-weight: 800;
 }
 
-// 编号铜牌（浅色金属底 → 深字），颜色随木夹板变化
-.supply-index {
-  margin-left: auto;
-  padding: 0.1rem 0.34rem;
-  border: 1px solid var(--sx-edge);
+// 嵌进收纳袋的米白清单纸：内阴影做出下沉一层
+.pouch-insert {
+  position: relative;
+  z-index: 1;
+  padding: 0.75rem 0.82rem 0.65rem;
+  border: 1px solid rgba(42, 36, 24, 0.18);
   border-radius: 3px;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0 14%, transparent 42%),
-    linear-gradient(180deg, var(--sx-a), var(--sx-b));
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 29px,
+      rgba(42, 36, 24, 0.055) 29px 30px
+    ),
+    linear-gradient(180deg, #fffdf6 0%, #f8efda 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 var(--sx-edge),
-    0 1px 0 var(--sx-edge),
-    0 2px 3px -1px rgba(42, 36, 24, 0.4);
-  color: var(--sx-ink);
-  font-size: 0.76rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+    inset 0 2px 5px rgba(42, 36, 24, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .supply-items {
@@ -592,12 +729,12 @@
   li {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
-    margin-bottom: 0.46rem;
+    gap: 0.7rem;
+    margin-bottom: 0.68rem;
     color: var(--ink-on-light);
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 500;
-    line-height: 1.76;
+    line-height: 2;
 
     &:last-child {
       margin-bottom: 0;
@@ -605,50 +742,84 @@
   }
 }
 
-// 墨线勾选框：纸面压出一个浅坑，上暗下亮
+// 黄铜按扣：代替平面复选框，圆润凸起且压在纸面
 .check-box {
-  flex: 0 0 15px;
-  width: 15px;
-  height: 15px;
-  margin-top: 5px;
-  border: 1.5px solid rgba(42, 36, 24, 0.68);
-  border-radius: 2px;
-  background: linear-gradient(180deg, #fffdf4, #f3e8cd);
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin-top: 8px;
+  border: 1px solid #7a5c24;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff8e2 0 20%,
+    #e6c67e 55%,
+    #a98237 100%
+  );
   box-shadow:
-    inset 0 2px 3px rgba(42, 36, 24, 0.36),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(42, 36, 24, 0.45);
 }
 
 // ===== 航海便签：胶带便签纸（右下角微微卷起） =====
 .notes-list {
   display: flex;
   flex-direction: column;
-  gap: 0.72rem;
+  gap: 1.05rem;
 }
 
 .note-card {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.86rem 0.95rem 0.82rem;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem 1.05rem;
   border: 1px solid rgba(140, 104, 36, 0.5);
   border-radius: 3px;
   background:
     linear-gradient(104deg, rgba(255, 255, 255, 0.5) 0 16%, transparent 40%),
     linear-gradient(180deg, #fffbeb 0%, #f8ebc9 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 -2px 0 rgba(215, 193, 148, 0.55),
-    0 1px 0 rgba(42, 36, 24, 0.2),
-    0 7px 13px -7px rgba(42, 36, 24, 0.5);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 0 rgba(196, 170, 116, 0.62),
+    0 2px 0 #cdb684,
+    0 4px 0 rgba(42, 36, 24, 0.14),
+    0 7px 12px -7px rgba(42, 36, 24, 0.46);
+
+  // 左侧分类索引贴：按便签类型换色，像夹在手账本里的分类签
+  &::before {
+    position: absolute;
+    top: 14px;
+    left: -1px;
+    width: 6px;
+    height: 34px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #d8b25c, #a87f2e);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      1px 0 2px rgba(42, 36, 24, 0.25);
+    content: '';
+    pointer-events: none;
+  }
 
   &.note-warning {
     border-color: rgba(178, 58, 46, 0.52);
     background:
       linear-gradient(104deg, rgba(255, 255, 255, 0.5) 0 16%, transparent 40%),
       linear-gradient(180deg, #fff3e6 0%, #f6d8c0 100%);
+
+    &::before {
+      background: linear-gradient(180deg, #d5675a, #9c3328);
+    }
+  }
+
+  &.note-tip::before {
+    background: linear-gradient(180deg, #5ea79b, #2c6b62);
+  }
+
+  &.note-info::before {
+    background: linear-gradient(180deg, #7d9cc4, #3a5d8b);
   }
 
   // 右下角卷起的纸角
@@ -719,9 +890,9 @@
 // 压印铜圆牌：外压印圈 + 内留白，像贴在便签上的小铜章
 .note-icon {
   display: grid;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 1px solid rgba(138, 106, 43, 0.45);
   border-radius: 50%;
@@ -749,10 +920,11 @@
 }
 
 .note-title {
-  margin: 0 0 0.32rem;
+  margin: 0 0 0.55rem;
   color: var(--ink-on-light);
   font-size: 1.06rem;
   font-weight: 800;
+  line-height: 1.6;
 }
 
 .note-text {
@@ -760,57 +932,147 @@
   color: var(--ink-on-light);
   font-size: 1rem;
   font-weight: 500;
-  line-height: 1.78;
+  line-height: 2.02;
 }
 
-// ===== 航行参数：铜角仪表铭牌，四角十字槽螺钉 =====
+// ===== 行程速览：折叠导游地图，折脊明暗 + 四角铜图钉 + 图例行 =====
 .nav-sheet {
-  padding: 0.5rem 0.95rem;
-  border: 1px solid rgba(138, 106, 43, 0.55);
-  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  padding: 0.88rem 1.28rem 0.95rem;
+  border: 1px solid rgba(42, 86, 90, 0.55);
+  border-radius: 4px;
   background:
-    // 四角螺钉：钉头 + 一圈铜环
-
-    radial-gradient(
-      circle at 8px 8px,
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3px
+    linear-gradient(
+      180deg,
+      rgba(42, 36, 24, 0.16) 0 6%,
+      transparent 14% 86%,
+      rgba(42, 36, 24, 0.14) 94% 100%
     ),
-    radial-gradient(
-      circle at calc(100% - 8px) 8px,
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3px
+    linear-gradient(
+      90deg,
+      rgba(42, 36, 24, 0.09) 0%,
+      transparent 5%,
+      transparent 47%,
+      rgba(42, 36, 24, 0.14) 49.5%,
+      rgba(255, 255, 255, 0.58) 50.5%,
+      transparent 54%,
+      transparent 95%,
+      rgba(42, 36, 24, 0.09) 100%
     ),
-    radial-gradient(
-      circle at 8px calc(100% - 8px),
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3px
+    // 极淡的等高线纹理：两处山丘的圈线，只做底纹不压字
+    repeating-radial-gradient(
+        circle at 16% 86%,
+        transparent 0 20px,
+        rgba(42, 86, 90, 0.07) 20px 21px,
+        transparent 21px 37px
+      ),
+    repeating-radial-gradient(
+      circle at 88% 12%,
+      transparent 0 24px,
+      rgba(42, 86, 90, 0.06) 24px 25px,
+      transparent 25px 44px
     ),
-    radial-gradient(
-      circle at calc(100% - 8px) calc(100% - 8px),
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3px
+    repeating-linear-gradient(
+      0deg,
+      rgba(42, 86, 90, 0.055) 0 1px,
+      transparent 1px 24px
     ),
-    linear-gradient(180deg, #fdf7e8 0%, #f3e8ca 55%, #ecdfba 100%);
+    repeating-linear-gradient(
+      90deg,
+      rgba(42, 86, 90, 0.055) 0 1px,
+      transparent 1px 24px
+    ),
+    linear-gradient(170deg, #fbfdf4 0%, #eef4e4 48%, #e4eedb 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(240, 209, 138, 0.34),
-    inset 0 1px 0 #fffef8,
-    inset 0 -1px 0 rgba(138, 106, 43, 0.45),
-    inset 0 -9px 15px -13px rgba(42, 36, 24, 0.55),
-    0 2px 0 rgba(138, 106, 43, 0.45),
-    0 9px 17px -10px rgba(42, 36, 24, 0.5);
+    inset 0 2px 0 #fffef8,
+    inset 0 -3px 0 rgba(46, 94, 102, 0.42),
+    0 2px 0 #b8c9b4,
+    0 4px 0 #d3dcc8,
+    0 7px 0 rgba(42, 36, 24, 0.12),
+    0 14px 22px -13px rgba(42, 36, 24, 0.54);
+}
+
+// 折痕只在上下边缘显影，不压过正文
+.map-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    rgba(42, 36, 24, 0.2) 0 6%,
+    transparent 14% 86%,
+    rgba(42, 36, 24, 0.18) 94% 100%
+  );
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+// 四角黄铜图钉：钉帽凸起 + 投影，全部落在留白边距内
+.map-pin {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #6b521f;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff5d4 0 18%,
+    #d9b25f 48%,
+    #8a6a2b 100%
+  );
+  box-shadow:
+    0 1px 0 #5f461a,
+    0 2px 4px rgba(42, 36, 24, 0.55);
+  pointer-events: none;
+
+  &.pin-tl {
+    top: 6px;
+    left: 6px;
+  }
+
+  &.pin-tr {
+    top: 6px;
+    right: 6px;
+  }
+
+  &.pin-bl {
+    bottom: 6px;
+    left: 6px;
+  }
+
+  &.pin-br {
+    right: 6px;
+    bottom: 6px;
+  }
+}
+
+// 右下角折起的小纸角，露出地图背面
+.map-fold-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 0 0 4px;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    #c6d6ba 50%,
+    #a8bd9f 100%
+  );
+  box-shadow: -2px -2px 4px rgba(42, 36, 24, 0.16);
+  pointer-events: none;
 }
 
 .nav-row {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.52rem 0;
-  border-bottom: 1px dashed rgba(42, 36, 24, 0.26);
+  gap: 0.85rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed rgba(42, 86, 90, 0.28);
 
   &:last-child {
     border-bottom: 0;
@@ -819,7 +1081,7 @@
   &.nav-row-wide {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.26rem;
+    gap: 0.45rem;
 
     // 纵向排列时 flex-basis 会变成固定高度，必须清掉，否则标签下方多出一大块空白
     .nav-label {
@@ -828,20 +1090,37 @@
   }
 }
 
+// 地图图例小牌：浅底压边，像地图上的地名索引
 .nav-label {
-  flex: 0 0 82px;
-  padding-top: 0.08rem;
-  color: var(--ink-on-light-soft);
-  font-size: 0.92rem;
-  font-weight: 700;
-  line-height: 1.6;
+  display: inline-flex;
+  flex: 0 0 116px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid rgba(42, 86, 90, 0.32);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 #fffef8,
+    0 1px 0 rgba(42, 86, 90, 0.22);
+  color: #1d4a4f;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.85;
+
+  :deep(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.9;
+  }
 }
 
 .nav-value {
   color: var(--ink-on-light);
   font-size: 1rem;
   font-weight: 800;
-  line-height: 1.66;
+  line-height: 1.9;
 }
 
 .nav-dots {
@@ -849,10 +1128,219 @@
   height: 1px;
   background-image: radial-gradient(
     circle,
-    rgba(42, 36, 24, 0.42) 1px,
+    rgba(42, 86, 90, 0.5) 1px,
     transparent 1px
   );
   background-size: 6px 2px;
+}
+
+// ===== 门票与预约：牛皮票夹里的景区门票联，撕孔齿线 + 检票印章 =====
+.ticket-wallet {
+  position: relative;
+  margin-top: 0.5rem;
+  padding: 0.82rem 0.92rem 0.98rem;
+  border: 1px solid #6d3c24;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.04) 0 1px,
+      transparent 1px 9px
+    ),
+    linear-gradient(158deg, #a45d3f 0%, #7c3f26 55%, #5e2d1a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 228, 192, 0.45),
+    inset 0 -3px 0 rgba(34, 14, 6, 0.56),
+    0 2px 0 #4b2111,
+    0 4px 0 #3e1a0c,
+    0 6px 0 rgba(42, 36, 24, 0.2),
+    0 13px 20px -11px rgba(42, 36, 24, 0.72);
+
+  // 皮夹边缘手缝线：沿票夹内缘走一圈
+  &::before {
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed rgba(255, 226, 184, 0.36);
+    border-radius: 4px;
+    content: '';
+    pointer-events: none;
+  }
+
+  // 票夹下露出的第二张票根边，形成层叠厚度
+  &::after {
+    position: absolute;
+    right: -3px;
+    bottom: -5px;
+    left: 9px;
+    height: 12px;
+    border: 1px solid rgba(42, 36, 24, 0.25);
+    border-radius: 0 0 5px 5px;
+    background: linear-gradient(180deg, #e3d0a8, #cbb487);
+    box-shadow: 0 3px 6px rgba(42, 36, 24, 0.4);
+    content: '';
+    transform: rotate(0.7deg);
+    z-index: -1;
+  }
+}
+
+// 黄铜装订夹：压在票夹上沿
+.wallet-clip {
+  position: absolute;
+  top: -9px;
+  left: 22px;
+  width: 38px;
+  height: 14px;
+  border: 1px solid #8a6a2b;
+  border-radius: 3px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0 14%, transparent 42%),
+    linear-gradient(180deg, #f6e0a8 0%, var(--brass) 52%, #8a6a2b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 0 #6d521f,
+    0 3px 7px rgba(42, 36, 24, 0.45);
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+    background: #6b4f18;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+}
+
+// 票夹抬头：左侧品牌字，右侧圆检票章，印章独享留白，不压任何正文
+.ticket-wallet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.52rem;
+  padding: 0.08rem 0.16rem 0.44rem;
+  border-bottom: 1px dashed rgba(255, 232, 196, 0.45);
+}
+
+.wallet-brand {
+  color: #fae9cb;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 0 rgba(42, 18, 8, 0.4);
+}
+
+.wallet-stamp {
+  display: inline-flex;
+  flex: 0 0 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px double rgba(255, 232, 196, 0.8);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 232, 196, 0.16),
+    0 1px 2px rgba(42, 18, 8, 0.35);
+  color: #ffeed2;
+  transform: rotate(-9deg);
+
+  :deep(svg) {
+    width: 15px;
+    height: 15px;
+  }
+
+  small {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+}
+
+// 单张景区门票：左侧撕孔虚线 + 票种栏 + 内容
+.ticket-stub {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0.85rem 0.75rem 1.05rem;
+  overflow: hidden;
+  border: 1px solid rgba(42, 36, 24, 0.24);
+  border-radius: 3px;
+  background:
+    // 右侧半圆缺口：与左侧圆孔对称，像从票本上撕下的票根
+    radial-gradient(
+      circle at calc(100% + 1px) 50%,
+      #7a3e25 0 4.5px,
+      transparent 5px
+    ),
+    // 票面淡色双圈检票水印：只做底纹，不压住文字
+    radial-gradient(
+        circle at calc(100% - 34px) 50%,
+        transparent 0 15px,
+        rgba(138, 60, 34, 0.09) 15px 16px,
+        transparent 16.5px 22px,
+        rgba(138, 60, 34, 0.07) 22px 23px,
+        transparent 23.5px
+      ),
+    radial-gradient(circle at 0 50%, #7c3f26 0 5px, transparent 5.5px),
+    linear-gradient(180deg, #fffaf0 0%, #f4e6c8 100%);
+  box-shadow:
+    inset 0 2px 0 #fffef8,
+    inset 0 -2px 0 rgba(190, 160, 106, 0.5),
+    0 2px 0 #c9b184,
+    0 4px 0 rgba(42, 36, 24, 0.14),
+    0 6px 8px -6px rgba(42, 36, 24, 0.44);
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.ticket-perf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  border-left: 1px dashed rgba(120, 70, 40, 0.45);
+  pointer-events: none;
+}
+
+.ticket-label {
+  padding: 0.24rem 0.48rem;
+  border: 1px solid rgba(138, 60, 34, 0.35);
+  border-radius: 2px;
+  background: rgba(161, 90, 60, 0.1);
+  color: #78311b;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+.ticket-value {
+  color: var(--ink-on-light);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.85;
+}
+
+.ticket-barcode {
+  height: 10px;
+  margin: 0.7rem 0.3rem 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #fae9cb 0 1px,
+    transparent 1px 3px,
+    #fae9cb 3px 4px,
+    transparent 4px 7px
+  );
+  opacity: 0.48;
 }
 
 // ===== 风暴警示：深底铜牌，四角亮铜螺钉，亮字 =====
@@ -894,35 +1382,45 @@
     ),
     linear-gradient(155deg, #0e2c3a, #071b25);
   box-shadow:
-    inset 0 0 0 1px rgba(240, 209, 138, 0.3),
-    inset 0 2px 0 rgba(240, 209, 138, 0.36),
-    inset 2px 0 0 rgba(240, 209, 138, 0.14),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(240, 209, 138, 0.34),
+    inset 0 2px 0 rgba(240, 209, 138, 0.46),
+    inset 2px 0 0 rgba(240, 209, 138, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.68),
     inset 0 -18px 26px -22px rgba(0, 0, 0, 0.95),
     0 2px 0 #06202b,
-    0 4px 0 rgba(0, 0, 0, 0.3),
-    0 12px 24px -12px rgba(0, 0, 0, 0.7);
+    0 4px 0 #041820,
+    0 6px 0 rgba(0, 0, 0, 0.24),
+    0 12px 20px -13px rgba(0, 0, 0, 0.66);
   color: var(--ink-on-dark);
 }
 
-// 红漆警示牌：凸起的压铸铭牌 + 底边投影
+// 红漆燕尾警示丝带：两端剪出燕尾缺口，织带纹理 + 投影仍保留厚度
 .caution-ribbon {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   margin-bottom: 0.55rem;
-  padding: 0.22rem 0.62rem;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 3px;
+  padding: 0.26rem 1rem;
+  border: 0;
+  border-radius: 0;
   background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0 1px,
+      transparent 1px 4px
+    ),
     linear-gradient(160deg, rgba(255, 255, 255, 0.3) 0 14%, transparent 42%),
     linear-gradient(180deg, #cf4f40, var(--seal) 58%, #8a2820);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 2px 0 #6f1f18,
-    0 3px 0 rgba(0, 0, 0, 0.26),
-    0 7px 11px -3px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 8px) 50%,
+    100% 100%,
+    0 100%,
+    8px 50%
+  );
+  filter: drop-shadow(0 2px 0 #6f1f18)
+    drop-shadow(0 4px 3px rgba(0, 0, 0, 0.42));
   color: var(--ink-on-dark);
   font-size: 0.92rem;
   font-weight: 900;
@@ -957,101 +1455,168 @@
   }
 }
 
-// ===== 航线港口：海图纸 + 黄铜图钉 =====
-.harbor-track {
+// ===== 行程路线：林间木质路标指示牌，竖立木桩 + 交错箭头木板 + 黄铜螺钉 =====
+.signpost-track {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.52rem;
-  padding: 0.72rem 0.95rem 0.72rem 1.15rem;
-  border: 1px solid rgba(42, 36, 24, 0.24);
+  gap: 1.05rem;
+  padding: 1.15rem 1.35rem 1.2rem 1.45rem;
+  border: 1px solid #5d3d20;
   border-radius: 5px;
   background:
-    // 海图经纬网格
-
-    repeating-linear-gradient(
-      0deg,
-      rgba(10, 38, 52, 0.06) 0 1px,
-      transparent 1px 24px
+    radial-gradient(
+      110% 80% at 20% 0%,
+      rgba(255, 248, 224, 0.35),
+      transparent 62%
     ),
+    // 横向木纹：木板沿长边刨出的纹路
     repeating-linear-gradient(
-      90deg,
-      rgba(10, 38, 52, 0.06) 0 1px,
-      transparent 1px 24px
-    ),
-    linear-gradient(180deg, #fffdf4 0%, #f6ecd6 45%, #efe2c1 100%);
+        178deg,
+        rgba(255, 232, 188, 0.09) 0 1px,
+        transparent 1px 10px
+      ),
+    linear-gradient(165deg, #d9c198 0%, #c8ab7e 55%, #b69768 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(211, 188, 139, 0.6),
-    2px 3px 0 #d8c193,
-    0 2px 0 rgba(42, 36, 24, 0.12),
-    0 15px 25px -14px rgba(42, 36, 24, 0.6);
+    inset 0 2px 0 rgba(255, 249, 228, 0.78),
+    inset 0 -4px 0 rgba(84, 54, 26, 0.44),
+    2px 3px 0 #8d6a41,
+    0 5px 0 #7a5a34,
+    0 8px 0 rgba(42, 36, 24, 0.14),
+    0 15px 22px -14px rgba(42, 36, 24, 0.6);
 
+  // 中央竖立木桩：被一层层指路木板压住
   &::before {
     position: absolute;
-    top: 1.2rem;
-    bottom: 1.2rem;
-    left: 1.6rem;
-    width: 3px;
+    top: 0.8rem;
+    bottom: 0.8rem;
+    left: 2.02rem;
+    width: 12px;
+    border: 1px solid #4d2f16;
     border-radius: 2px;
-    background: repeating-linear-gradient(
-      180deg,
-      var(--navy) 0 10px,
-      var(--brass) 10px 16px
-    );
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 226, 180, 0.12) 0 2px,
+        transparent 2px 5px
+      ),
+      linear-gradient(90deg, #6c4322 0%, #8f5d32 45%, #5e391b 100%);
     box-shadow:
-      0 1px 1px rgba(42, 36, 24, 0.2),
-      0 0 0 1px rgba(42, 36, 24, 0.08);
+      inset 1px 0 0 rgba(255, 228, 182, 0.28),
+      2px 2px 5px rgba(42, 26, 10, 0.38);
     content: '';
   }
 }
 
-.harbor-stop {
+.signpost-stop {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 32px;
+  gap: 0.9rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem 0.45rem 0.65rem;
+  border: 1px solid #593717;
+  border-radius: 2px 14px 14px 2px;
+  background:
+    // 横向木纹：沿木板长边刨出的纹路
+    repeating-linear-gradient(
+      178deg,
+      rgba(255, 232, 190, 0.09) 0 1px,
+      transparent 1px 9px
+    ),
+    // 板面偏右的木节淡影
+    radial-gradient(
+        ellipse 42% 70% at 82% 40%,
+        rgba(132, 86, 38, 0.16),
+        transparent 70%
+      ),
+    linear-gradient(180deg, #f0d9ae 0%, #dfbd89 52%, #cba26e 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 252, 236, 0.85),
+    inset 2px 0 0 rgba(255, 250, 228, 0.45),
+    inset -2px 0 0 rgba(92, 60, 26, 0.34),
+    inset 0 -3px 0 rgba(80, 48, 18, 0.5),
+    1px 2px 0 #7c532a,
+    0 4px 0 #6b4520,
+    0 6px 10px -5px rgba(42, 26, 10, 0.5);
+  transform: rotate(var(--sign-tilt, 0deg));
+
+  // 木板右端削成箭头尖：同木色渐变 + 受光边，与板身连成一体
+  &::after {
+    position: absolute;
+    top: 50%;
+    right: -13px;
+    width: 15px;
+    height: 28px;
+    background:
+      linear-gradient(90deg, rgba(255, 248, 226, 0.5), transparent 44%),
+      linear-gradient(180deg, #eed6aa 0%, #d2ac78 56%, #b68d5b 100%);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    filter: drop-shadow(1px 2px 0 #7c532a)
+      drop-shadow(0 3px 4px rgba(42, 26, 10, 0.32));
+    content: '';
+    transform: translateY(-50%);
+  }
+
+  &:nth-child(even) {
+    --sign-tilt: -1deg;
+
+    margin-left: 0.55rem;
+  }
+
+  &:nth-child(odd) {
+    --sign-tilt: 1deg;
+  }
 }
 
-// 黄铜图钉：半球钉头压进纸面，下缘有纸面反光
-.harbor-node {
+// 黄铜螺钉：钉在木板左端，压出金属高光与木面暗环
+.signpost-screw {
   position: relative;
   z-index: 1;
   display: grid;
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
   place-items: center;
-  border: 1px solid var(--brass-deep);
+  border: 1px solid #7e5c22;
   border-radius: 50%;
   background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.6) 0 16%, transparent 44%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.65) 0 18%, transparent 48%),
     radial-gradient(
-      circle at 38% 30%,
-      #fdf0c6 0 12%,
+      circle at 36% 30%,
+      #fff4cf 0 10%,
       var(--brass-light) 36%,
-      var(--brass) 66%,
-      #93712f 100%
+      var(--brass) 68%,
+      #8a6724 100%
     );
   box-shadow:
     inset 0 -2px 3px rgba(109, 82, 31, 0.55),
-    inset 0 2px 1px rgba(255, 255, 255, 0.5),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55),
     0 0 0 1px rgba(93, 68, 19, 0.6),
-    0 1px 0 rgba(255, 255, 255, 0.75),
-    0 2px 0 rgba(109, 82, 31, 0.4),
-    0 6px 11px -3px rgba(42, 36, 24, 0.6);
-  color: #2a1f08;
-  font-size: 0.88rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.6);
+    0 2px 4px rgba(42, 26, 10, 0.5);
+
+  // 一字螺丝槽
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 11px;
+    height: 2px;
+    margin: -1px 0 0 -5.5px;
+    border-radius: 1px;
+    background: #6b4c18;
+    box-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
+    content: '';
+    transform: rotate(-28deg);
+  }
 }
 
 .harbor-text {
-  color: var(--ink-on-light);
+  color: #3b2410;
   font-size: var(--fs-body);
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.8;
+  text-shadow: 0 1px 0 rgba(255, 247, 222, 0.7);
 }
 
 // ===== 行李牌标签：缝线纸牌 + 黄铜气眼 =====
@@ -1060,7 +1625,7 @@
 .bag-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.88rem 0.78rem;
 }
 
 .rope-tag {
@@ -1086,11 +1651,12 @@
     ),
     linear-gradient(180deg, #fffdf5 0%, #f4e8ca 60%, #ecdfba 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 -2px 0 rgba(211, 188, 139, 0.6),
-    0 1px 0 rgba(42, 36, 24, 0.24),
-    0 2px 0 rgba(42, 36, 24, 0.1),
-    0 7px 13px -7px rgba(42, 36, 24, 0.5);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.56),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -3px 0 rgba(200, 174, 120, 0.62),
+    0 2px 0 rgba(42, 36, 24, 0.26),
+    0 3px 0 rgba(42, 36, 24, 0.12),
+    0 6px 10px -7px rgba(42, 36, 24, 0.46);
   color: var(--rt-ink);
   font-size: 0.98rem;
   font-weight: 700;
@@ -1154,169 +1720,374 @@
     0 1px 2px rgba(42, 36, 24, 0.4);
 }
 
-// ===== 后期处理：米黄仪表板，深色数码窗 =====
-.instrument-strip {
+// ===== 底部话题标签：切割宝石（冠面高光 + 亭部暗面 + 圆钻刻面） =====
+// 仅覆盖底部 .bag-tags，行李清单的纸质行李牌保持原外观，物件主题不撞车
+.bag-tags {
+  gap: 0.9rem 0.85rem;
+}
+
+.bag-tags .rope-tag {
+  --gem-hi: 246, 198, 92;
+  --gem-mid: 196, 132, 36;
+  --gem-deep: 128, 74, 16;
+  --gem-edge: 104, 58, 12;
+
   position: relative;
-  padding: 1.05rem 1rem 0.9rem;
-  overflow: hidden;
-  border: 1px solid rgba(138, 106, 43, 0.6);
-  border-radius: 6px;
+  isolation: isolate;
+  padding: 0.42rem 0.92rem 0.42rem 0.94rem;
+  border: 1px solid rgba(255, 250, 230, 0.8);
+  border-radius: 10px;
   background:
-    // 玻璃罩斜向反光
-
-    linear-gradient(112deg, rgba(255, 255, 255, 0.62) 0 12%, transparent 34%),
-    radial-gradient(
-      circle at 9px 9px,
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3.6px
+    // 斜向主刻面亮带（柔和过渡，不干扰文字）
+    linear-gradient(
+      116deg,
+      transparent 0 11%,
+      rgba(255, 255, 255, 0.14) 11% 15%,
+      rgba(255, 255, 255, 0.3) 15% 21%,
+      rgba(255, 255, 255, 0.06) 21% 27%,
+      transparent 27%
     ),
-    radial-gradient(
-      circle at calc(100% - 9px) 9px,
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3.6px
-    ),
-    radial-gradient(
-      circle at 9px calc(100% - 9px),
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3.6px
-    ),
-    radial-gradient(
-      circle at calc(100% - 9px) calc(100% - 9px),
-      #4a3208 0 2.1px,
-      #e0c07a 2.1px 3px,
-      transparent 3.6px
-    ),
-    linear-gradient(160deg, #fdf8ea 0%, #f4e9cd 52%, #ecdfba 100%);
+    // 冠部上缘抛光反光
+    linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.42) 0 22%,
+        rgba(255, 255, 255, 0.08) 22% 46%,
+        transparent 46%
+      ),
+    // 亭部暗刻面
+    linear-gradient(0deg, rgba(12, 8, 4, 0.34) 0 26%, transparent 26%),
+    // 宝石本体由亮到深
+    linear-gradient(
+        152deg,
+        rgb(var(--gem-hi)) 0%,
+        rgb(var(--gem-mid)) 50%,
+        rgb(var(--gem-deep)) 100%
+      );
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
-    inset 0 2px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -2px 0 rgba(190, 162, 108, 0.75),
-    0 2px 0 #b08c3f,
-    0 4px 0 rgba(42, 36, 24, 0.16),
-    0 12px 24px -12px rgba(42, 36, 24, 0.55);
-  color: var(--ink-on-light);
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 1px 0 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.32),
+    inset -1px 0 0 rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgb(var(--gem-edge)),
+    0 2px 0 rgba(30, 18, 6, 0.52),
+    0 6px 11px -5px rgba(30, 18, 6, 0.5);
+  color: #fffdf6;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 2px rgba(18, 10, 4, 0.62),
+    0 0 1px rgba(18, 10, 4, 0.45);
 
-  // 面板底部的散热孔阵列
+  // 去掉纸牌缝线，改为斜切刻面明暗分界（置于内容之下，不碰文字）
   &::before {
+    content: none;
+  }
+
+  &::after {
     position: absolute;
-    right: 12px;
-    bottom: 3px;
-    left: 12px;
-    height: 3px;
-    background-image: radial-gradient(
-      circle,
-      rgba(42, 36, 24, 0.42) 1px,
-      transparent 1.3px
-    );
-    background-size: 7px 3px;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      linear-gradient(146deg, rgba(255, 255, 255, 0.28) 0 26%, transparent 26%),
+      linear-gradient(34deg, rgba(0, 0, 0, 0.2) 0 24%, transparent 24%);
     content: '';
-    opacity: 0.8;
     pointer-events: none;
   }
+
+  &:nth-child(5n + 2) {
+    --gem-hi: 96, 214, 184;
+    --gem-mid: 34, 142, 118;
+    --gem-deep: 14, 88, 72;
+    --gem-edge: 8, 66, 54;
+  }
+
+  &:nth-child(5n + 3) {
+    --gem-hi: 245, 142, 112;
+    --gem-mid: 188, 68, 44;
+    --gem-deep: 122, 34, 22;
+    --gem-edge: 96, 24, 14;
+  }
+
+  &:nth-child(5n + 4) {
+    --gem-hi: 132, 186, 248;
+    --gem-mid: 58, 116, 196;
+    --gem-deep: 26, 64, 132;
+    --gem-edge: 18, 48, 104;
+  }
+
+  &:nth-child(5n) {
+    --gem-hi: 204, 148, 232;
+    --gem-mid: 136, 72, 180;
+    --gem-deep: 84, 36, 124;
+    --gem-edge: 64, 24, 98;
+  }
 }
 
-.instrument-rule {
+// 圆形明亮式切割小钻：八面放射刻面 + 中心星芒高光，颜色继承所属宝石
+.bag-tags .rope-ring {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, #fff 0 8%, transparent 28%),
+    // 台面与冠部之间的抛光棱线
+    radial-gradient(
+        circle,
+        transparent 0 38%,
+        rgba(255, 255, 255, 0.44) 39% 44%,
+        transparent 45%
+      ),
+    conic-gradient(
+      from 22.5deg,
+      rgba(255, 255, 255, 0.52) 0 45deg,
+      rgba(0, 0, 0, 0.12) 45deg 90deg,
+      rgba(255, 255, 255, 0.46) 90deg 135deg,
+      rgba(0, 0, 0, 0.1) 135deg 180deg,
+      rgba(255, 255, 255, 0.5) 180deg 225deg,
+      rgba(0, 0, 0, 0.14) 225deg 270deg,
+      rgba(255, 255, 255, 0.44) 270deg 315deg,
+      rgba(0, 0, 0, 0.1) 315deg 360deg
+    ),
+    radial-gradient(
+      circle,
+      rgb(var(--gem-hi)) 0%,
+      rgb(var(--gem-mid)) 60%,
+      rgb(var(--gem-deep)) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(18, 10, 4, 0.5);
+}
+
+// ===== 美食推荐：胡桃木框吊挂黑板菜单，粉笔字 + 粉笔槽 =====
+.menu-board {
+  position: relative;
+  margin-top: 0.5rem;
+  padding: 1.06rem 0.72rem 0.96rem;
+}
+
+// 两根麻绳吊带 + 黄铜挂钩，探出菜单板上方形成悬挂高度差
+.menu-cord {
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(122, 92, 28, 0.55) 0 2px,
-    transparent 2px 9px
-  );
-  opacity: 0.5;
+  top: -2px;
+  width: 2px;
+  height: 20px;
+  background: repeating-linear-gradient(180deg, #c5a56b 0 3px, #8a6a36 3px 5px);
+  box-shadow: 0 1px 2px rgba(42, 36, 24, 0.45);
+
+  &.cord-l {
+    left: 14%;
+  }
+
+  &.cord-r {
+    right: 14%;
+  }
 }
 
-// 面板标题：左侧一颗通电的绿色指示灯
+.menu-hook {
+  position: absolute;
+  top: -9px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #a8843a;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f7e4b0, #8a6a2b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 3px rgba(42, 36, 24, 0.5);
+
+  &.hook-l {
+    left: calc(14% - 3.5px);
+  }
+
+  &.hook-r {
+    right: calc(14% - 3.5px);
+  }
+}
+
+// 胡桃木外框：木纹 + 厚底边 + 四周投影
+.menu-frame {
+  position: relative;
+  padding: 0.86rem 1rem 1.05rem;
+  border: 2px solid #4a2c14;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 226, 176, 0.09) 0 1px,
+      transparent 1px 11px
+    ),
+    linear-gradient(160deg, #8d5b2f 0%, #6d4220 52%, #4f2e14 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 176, 0.46),
+    inset 2px 0 0 rgba(255, 224, 176, 0.2),
+    inset -2px 0 0 rgba(0, 0, 0, 0.32),
+    inset 0 -4px 5px rgba(0, 0, 0, 0.48),
+    0 2px 0 #351d0a,
+    0 5px 0 #2b1707,
+    0 8px 0 rgba(42, 36, 24, 0.16),
+    0 14px 21px -13px rgba(42, 36, 24, 0.7);
+}
+
+// 嵌入木框的深墨绿黑板：粉笔字高对比，纹理只落在边角
+.menu-frame::before {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(255, 255, 255, 0.055),
+      transparent 36%
+    ),
+    linear-gradient(168deg, #253a34 0%, #182a25 56%, #12211d 100%);
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  content: '';
+  pointer-events: none;
+}
+
+// 标题：粉笔手写感 + 右侧小徽章
 .instrument-head {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.6rem;
-  color: #6b4d10;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed rgba(248, 240, 214, 0.36);
+  color: #fbf3dc;
   font-size: var(--fs-heading);
   font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
-
-  &::before {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 35% 30%,
-      #dcffe4 0 20%,
-      #4ade80 55%,
-      #157f4a 100%
-    );
-    box-shadow:
-      0 0 7px rgba(74, 222, 128, 0.85),
-      0 0 0 1px rgba(42, 36, 24, 0.45),
-      inset 0 -1px 1px rgba(0, 0, 0, 0.4);
-    content: '';
-  }
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 
   :deep(svg) {
     width: 21px;
     height: 21px;
-    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+    color: #f3d999;
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5));
   }
 }
 
 .processing-list {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 
+  // 每道菜：浅木圆牌序号 + 粉笔字 + 行间粉笔虚线，排得整齐又不压字
   li {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
     align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 0.52rem;
-    color: var(--ink-on-light);
+    gap: 0.72rem;
+    margin-bottom: 0;
+    padding: 0.42rem 0.1rem 0.48rem;
+    border-bottom: 1px dashed rgba(248, 240, 214, 0.18);
+    color: #fbf3dc;
     font-size: var(--fs-body);
     font-weight: 500;
-    line-height: 1.72;
+    line-height: 1.9;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+
+    &:first-child {
+      padding-top: 0;
+    }
 
     &:last-child {
       margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
     }
   }
 }
 
-// 面板上的小窗：绿光 LCD 数码窗，压在浅色面板上
-.instrument-frame {
+// 圆牌序号：浅木底 + 凹刻数字，像钉在黑板边的菜单号牌
+.menu-no {
   display: grid;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 26px;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
   place-items: center;
-  border: 1px solid rgba(74, 54, 18, 0.78);
-  border-radius: 2px;
+  border: 1px solid #a8843a;
+  border-radius: 50%;
   background:
-    linear-gradient(180deg, rgba(126, 240, 176, 0.14) 0%, transparent 46%),
-    linear-gradient(180deg, #12251a, #07160f);
+    radial-gradient(
+      circle at 34% 28%,
+      rgba(255, 255, 255, 0.6) 0 12%,
+      transparent 38%
+    ),
+    repeating-linear-gradient(
+      92deg,
+      rgba(138, 100, 40, 0.1) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(180deg, #fff3d0, #dcc389);
   box-shadow:
-    inset 0 1px 4px rgba(0, 0, 0, 0.9),
-    inset 0 -1px 0 rgba(126, 240, 176, 0.22),
-    0 1px 0 rgba(255, 255, 255, 0.75),
-    0 2px 3px rgba(42, 36, 24, 0.28);
-  color: #93f7c1;
-  font-family: 'Courier New', monospace;
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 2px rgba(120, 88, 28, 0.4),
+    0 1px 0 #8a6a2b,
+    0 3px 5px -2px rgba(0, 0, 0, 0.55);
+  color: #4d3409;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 0.84rem;
-  font-weight: 700;
-  text-shadow: 0 0 6px rgba(126, 240, 176, 0.85);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
-// ===== 登船凭证：纸质票根，顶部打孔撕线 =====
+.menu-dish {
+  flex: 1;
+  min-width: 0;
+}
+
+// 木框底部的粉笔槽与一截粉笔
+.menu-chalk-tray {
+  position: absolute;
+  right: 14px;
+  bottom: -8px;
+  left: 14px;
+  height: 8px;
+  border: 1px solid #4a2c14;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, #a06b39, #623b1b);
+  box-shadow: 0 3px 5px rgba(42, 36, 24, 0.45);
+}
+
+.menu-chalk {
+  position: absolute;
+  right: 16px;
+  bottom: 2px;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffdf4, #ddd6c4);
+  box-shadow: 0 1px 1px rgba(42, 36, 24, 0.4);
+
+  // 槽里另一截彩色粉笔头
+  &::after {
+    position: absolute;
+    top: 1px;
+    left: -14px;
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f6d98a, #c9a24b);
+    box-shadow: 0 1px 1px rgba(42, 36, 24, 0.4);
+    content: '';
+  }
+}
+
+// ===== 登船凭证：纸质票根，左侧可撕存根 + 顶部打孔撕线 =====
 .boarding-pass {
   position: relative;
-  padding: 0.95rem 1rem;
+  padding: 1.25rem 1.25rem 1.35rem 1.78rem;
   overflow: hidden;
   border: 1px solid rgba(42, 36, 24, 0.24);
   border-radius: 6px;
@@ -1324,12 +2095,14 @@
     linear-gradient(104deg, rgba(255, 255, 255, 0.5) 0 15%, transparent 38%),
     linear-gradient(180deg, #fffdf6 0%, #f7ecd4 40%, #f0e4c5 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(211, 188, 139, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(196, 170, 116, 0.68),
     inset 0 -10px 16px -14px rgba(42, 36, 24, 0.45),
     2px 3px 0 #d8c193,
-    0 2px 0 rgba(42, 36, 24, 0.13),
-    0 13px 24px -13px rgba(42, 36, 24, 0.6);
+    0 2px 0 #c2a877,
+    0 5px 0 rgba(42, 36, 24, 0.12),
+    0 12px 19px -14px rgba(42, 36, 24, 0.56);
 
   // 左侧票根色条
   &::before {
@@ -1337,7 +2110,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: 5px;
+    width: 6px;
     background: linear-gradient(
       180deg,
       var(--sea-accent),
@@ -1349,12 +2122,12 @@
     content: '';
   }
 
-  // 顶部打孔撕线：一排小孔，像从票册上撕下来的接口
+  // 顶部打孔撕线：从撕口右侧开始的一排小孔，像从票册上撕下来的接口
   &::after {
     position: absolute;
     top: 6px;
     right: 12px;
-    left: 14px;
+    left: 29px;
     height: 3px;
     background-image: radial-gradient(
       circle,
@@ -1367,12 +2140,45 @@
   }
 }
 
+// 左侧副券撕口：打孔虚线 + 上下半圆缺口，主券与存根可撕离
+.pass-tear {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  z-index: 2;
+  border-left: 1px dashed rgba(42, 36, 24, 0.36);
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: -6.5px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--parchment);
+    box-shadow:
+      inset 0 1px 2px rgba(42, 36, 24, 0.3),
+      0 0 0 1px rgba(42, 36, 24, 0.22);
+    content: '';
+  }
+
+  &::before {
+    top: -7px;
+  }
+
+  &::after {
+    bottom: -7px;
+  }
+}
+
 .pass-head {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.68rem;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.95rem;
   border-bottom: 1px dashed rgba(42, 36, 24, 0.34);
 }
 
@@ -1417,6 +2223,14 @@
     border-color: #52799c;
   }
 
+  &.mode-rail-train {
+    border-color: #397f94;
+  }
+
+  &.mode-free-walk {
+    border-color: #558b58;
+  }
+
   &.mode-hiking {
     border-color: #8a68ab;
   }
@@ -1434,26 +2248,18 @@
   }
 
   p {
-    margin: 0.16rem 0 0;
+    margin: 0.3rem 0 0;
     color: var(--ink-on-light-soft);
-    font-size: 0.9rem;
+    font-size: 0.94rem;
     font-weight: 600;
-    line-height: 1.6;
+    line-height: 1.85;
   }
-}
-
-.pass-no {
-  color: var(--ink-on-light-soft);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
 }
 
 .pass-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1.05rem;
 }
 
 // 小票卡：压在票根里的说明卡，左侧压印色条；三张各一色相
@@ -1464,9 +2270,9 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
+  gap: 0.8rem;
   box-sizing: border-box;
-  padding: 0.7rem 0.72rem 0.7rem 0.86rem;
+  padding: 0.92rem 0.92rem 0.92rem 1.05rem;
   border: 1px solid rgba(42, 36, 24, 0.22);
   border-radius: 5px;
   background:
@@ -1479,10 +2285,12 @@
     linear-gradient(104deg, rgba(255, 255, 255, 0.55) 0 18%, transparent 42%),
     linear-gradient(180deg, #fffef9 0%, #f8efd8 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-    inset 0 -2px 0 rgba(211, 188, 139, 0.55),
-    0 1px 0 rgba(42, 36, 24, 0.2),
-    0 6px 11px -6px rgba(42, 36, 24, 0.48);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.66),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(198, 172, 118, 0.62),
+    0 2px 0 #cdb684,
+    0 4px 0 rgba(42, 36, 24, 0.12),
+    0 6px 10px -6px rgba(42, 36, 24, 0.44);
 
   &:nth-child(2) {
     --pc-tone: 44, 128, 116;
@@ -1576,7 +2384,7 @@
   }
 
   .modal-content-wrapper {
-    gap: 1.2rem;
+    gap: 1.7rem;
   }
 
   .chart-intro {
@@ -1601,5 +2409,26 @@
 
   .nav-dots {
     display: none;
+  }
+
+  .ticket-stub {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .signpost-track {
+    padding: 1rem 1.05rem 1.05rem 1.25rem;
+
+    &::before {
+      left: 1.75rem;
+    }
+  }
+
+  .signpost-stop {
+    margin-left: 0.2rem;
+  }
+
+  .menu-board {
+    padding: 1.06rem 0.35rem 0.96rem;
   }
 }

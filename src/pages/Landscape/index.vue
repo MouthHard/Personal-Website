@@ -19,12 +19,8 @@
       </router-view>
     </main>
 
-    <!-- 上传弹窗 -->
-    <UploadModal
-      :visible="showUploadModal"
-      @close="showUploadModal = false"
-      @upload="handleUpload"
-    />
+    <!-- 上传弹窗：发布逻辑由 useUploadStore 与弹窗内部完成 -->
+    <UploadModal :visible="showUploadModal" @close="showUploadModal = false" />
   </div>
 </template>
 
@@ -136,10 +132,6 @@
 
   const openDetail = (_item: LandscapeItem) => {
     void _item;
-  };
-
-  const handleUpload = (_file: File) => {
-    showUploadModal.value = false;
   };
 </script>
 

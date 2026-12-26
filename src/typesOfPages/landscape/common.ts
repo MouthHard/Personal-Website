@@ -78,4 +78,20 @@ export interface InteractionItem {
   altitude?: string;
   temperature?: string;
   tips?: string[];
+  tickets?: Array<{ label: string; value: string }>;
+  dining?: string[];
+  packingList?: string[];
+  safetyNotes?: string[];
+  bestTime?: string;
+  weather?: string;
+  transportation?: string;
+  budgetDetail?: string;
+  routePoints?: string[];
+  sections?: Array<{ title: string; items: string[] }>;
+  equipments?: Array<{ title: string; icon: string; items: string[] }>;
+  guideTips?: Array<{
+    title: string;
+    content: string;
+    type?: 'tip' | 'warning' | 'info';
+  }>;
 }

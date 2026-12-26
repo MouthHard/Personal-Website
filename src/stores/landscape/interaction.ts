@@ -4,6 +4,7 @@ import { useLandscapeDataStore, type GlobalPhotographer } from './data';
 import type { InteractionItem } from '@/typesOfPages/landscape';
 import { debounce } from '@/utils/landscape/debounce';
 import { parseCount } from '@/utils/landscape/format';
+import { useUploadStore } from './uploads';
 
 export type { InteractionItem };
 
@@ -220,6 +221,40 @@ export const useInteractionStore = defineStore('interaction', () => {
     type: InteractionItem['type'],
   ): InteractionItem | null => {
     const dataStore = getDataStore();
+    const upload = useUploadStore().works.find((work) => work.id === id);
+    if (upload && upload.type === type) {
+      const uploadStore = useUploadStore();
+      const mediaUrl = uploadStore.getMediaUrl(upload.mediaKey);
+      const posterUrl = upload.posterKey
+        ? uploadStore.getMediaUrl(upload.posterKey)
+        : '';
+      const c = getCount(upload.id);
+      const cover = upload.type === 'video' ? posterUrl || mediaUrl : mediaUrl;
+      return {
+        id: upload.id,
+        type: upload.type,
+        title: upload.title,
+        image: cover,
+        location: upload.location,
+        category: upload.category,
+        timestamp: Date.now(),
+        likes: c.likes,
+        views: c.views,
+        loves: c.loves,
+        favorites: c.favorites,
+        shares: c.shares,
+        author: upload.author,
+        authorId: upload.authorId,
+        tags: [...upload.tags],
+        date: upload.capturedAt,
+        camera: upload.camera,
+        description: upload.description,
+        duration: upload.duration,
+        resolution: upload.resolution,
+        width: upload.width,
+        height: upload.height,
+      } as unknown as InteractionItem;
+    }
     if (type === 'image') {
       const image = dataStore.getImage(id);
       if (image) {
@@ -348,6 +383,22 @@ export const useInteractionStore = defineStore('interaction', () => {
     );
   };
 
+  /** 计数记录缺失时（如本地上传作品）按需建档，保证互动后数字实时变化并可持久化 */
+  const ensureCount = (id: string): ItemCounts => {
+    const existing = counts.get(id);
+    if (existing) return existing;
+    const created: ItemCounts = {
+      likes: 0,
+      views: 0,
+      loves: 0,
+      favorites: 0,
+      shares: 0,
+      followers: 0,
+    };
+    counts.set(id, created);
+    return created;
+  };
+
   const registerBatch = (
     items: Array<{ id: string; counts: Partial<ItemCounts> }>,
   ) => {
@@ -366,15 +417,15 @@ export const useInteractionStore = defineStore('interaction', () => {
     if (favorites.has(item.id)) {
       favorites.delete(item.id);
       favoritesVersion.value++;
-      const c = counts.get(item.id);
-      if (c) c.favorites--;
+      const c = ensureCount(item.id);
+      c.favorites = Math.max(c.favorites - 1, 0);
       return false;
     } else {
       const fullItem = getItemFromDataStore(item.id, item.type) || item;
       favorites.set(item.id, fullItem);
       favoritesVersion.value++;
-      const c = counts.get(item.id);
-      if (c) c.favorites++;
+      const c = ensureCount(item.id);
+      c.favorites++;
       return true;
     }
   };
@@ -395,15 +446,15 @@ export const useInteractionStore = defineStore('interaction', () => {
     if (loves.has(item.id)) {
       loves.delete(item.id);
       lovesVersion.value++;
-      const c = counts.get(item.id);
-      if (c) c.loves--;
+      const c = ensureCount(item.id);
+      c.loves = Math.max(c.loves - 1, 0);
       return false;
     } else {
       const fullItem = getItemFromDataStore(item.id, item.type) || item;
       loves.set(item.id, fullItem);
       lovesVersion.value++;
-      const c = counts.get(item.id);
-      if (c) c.loves++;
+      const c = ensureCount(item.id);
+      c.loves++;
       return true;
     }
   };
@@ -419,13 +470,13 @@ export const useInteractionStore = defineStore('interaction', () => {
         : itemOrId;
     if (likes.has(item.id)) {
       likes.delete(item.id);
-      const c = counts.get(item.id);
-      if (c) c.likes--;
+      const c = ensureCount(item.id);
+      c.likes = Math.max(c.likes - 1, 0);
       return false;
     } else {
       likes.set(item.id, item);
-      const c = counts.get(item.id);
-      if (c) c.likes++;
+      const c = ensureCount(item.id);
+      c.likes++;
       return true;
     }
   };
@@ -441,39 +492,45 @@ export const useInteractionStore = defineStore('interaction', () => {
   const incrementShares = (id: string) => {
     const current = shares.get(id) || 0;
     shares.set(id, current + 1);
-    const c = counts.get(id);
-    if (c) c.shares++;
+    ensureCount(id).shares++;
     return current + 1;
   };
 
   const incrementLikes = (id: string) => {
-    const c = counts.get(id);
-    if (c) c.likes++;
+    ensureCount(id).likes++;
   };
 
   const decrementLikes = (id: string) => {
-    const c = counts.get(id);
-    if (c && c.likes > 0) c.likes--;
+    const c = ensureCount(id);
+    if (c.likes > 0) c.likes--;
   };
 
   const incrementLoves = (id: string) => {
-    const c = counts.get(id);
-    if (c) c.loves++;
+    ensureCount(id).loves++;
   };
 
   const decrementLoves = (id: string) => {
-    const c = counts.get(id);
-    if (c && c.loves > 0) c.loves--;
+    const c = ensureCount(id);
+    if (c.loves > 0) c.loves--;
   };
 
   const incrementFavorites = (id: string) => {
-    const c = counts.get(id);
-    if (c) c.favorites++;
+    ensureCount(id).favorites++;
   };
 
   const decrementFavorites = (id: string) => {
-    const c = counts.get(id);
-    if (c && c.favorites > 0) c.favorites--;
+    const c = ensureCount(id);
+    if (c.favorites > 0) c.favorites--;
+  };
+
+  /** 删除作品时一并清理其点赞 / 喜爱 / 收藏 / 分享与计数记录 */
+  const removeItemInteractions = (id: string) => {
+    if (favorites.delete(id)) favoritesVersion.value++;
+    if (loves.delete(id)) lovesVersion.value++;
+    likes.delete(id);
+    shares.delete(id);
+    following.delete(id);
+    counts.delete(id);
   };
 
   const getShareCount = (id: string) => {
@@ -533,8 +590,8 @@ export const useInteractionStore = defineStore('interaction', () => {
     if (following.has(photographerId)) {
       following.delete(photographerId);
       followingVersion.value++;
-      const c = counts.get(photographerId);
-      if (c) c.followers = Math.max((c.followers ?? 0) - 1, 0);
+      const c = ensureCount(photographerId);
+      c.followers = Math.max((c.followers ?? 0) - 1, 0);
       return false;
     } else {
       if (photographer) {
@@ -556,8 +613,8 @@ export const useInteractionStore = defineStore('interaction', () => {
         following.set(photographerId, item);
         followingVersion.value++;
       }
-      const c = counts.get(photographerId);
-      if (c) c.followers = (c.followers ?? 0) + 1;
+      const c = ensureCount(photographerId);
+      c.followers = (c.followers ?? 0) + 1;
       return true;
     }
   };
@@ -613,6 +670,7 @@ export const useInteractionStore = defineStore('interaction', () => {
     decrementLoves,
     incrementFavorites,
     decrementFavorites,
+    removeItemInteractions,
     getShareCount,
     getFavoritesByType,
     getLovesByType,
