@@ -404,4 +404,10 @@ export interface GlobalGuide {
   routePoints?: string[];
   recommendedGear?: string[];
   postProcessing?: string[];
+  /** 门票与预约速览（label / value 键值对） */
+  tickets?: Array<{ label: string; value: string }>;
+  /** 当地美食推荐 */
+  dining?: string[];
+  /** 建议携带的行李清单 */
+  packingList?: string[];
 }

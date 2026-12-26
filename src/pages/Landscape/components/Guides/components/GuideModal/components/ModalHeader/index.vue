@@ -15,14 +15,9 @@
           <span class="porthole-bolt bolt-e" aria-hidden="true"></span>
           <span class="porthole-bolt bolt-s" aria-hidden="true"></span>
           <span class="porthole-bolt bolt-w" aria-hidden="true"></span>
-          <span class="compass-n">N</span>
-          <span class="compass-e">E</span>
-          <span class="compass-s">S</span>
-          <span class="compass-w">W</span>
         </div>
-        <div class="voyage-badge" aria-label="攻略编号">
-          <span class="vb-ar"><AnchorIcon :stroke-width="1.8" /></span>
-          <span class="vb-no">{{ serial }}</span>
+        <div class="voyage-badge" aria-hidden="true">
+          <span class="vb-ar"><ShipWheelIcon :stroke-width="1.8" /></span>
         </div>
       </div>
       <div class="porthole-info">
@@ -41,29 +36,25 @@
             {{ guide.sceneryTheme }}
           </span>
           <span class="pi-tag">
-            <CompassIcon :stroke-width="2" />
+            <MountainIcon :stroke-width="2" />
             {{ difficultyLabel }}
           </span>
         </div>
       </div>
     </div>
 
-    <!-- 作者档案：浅色登记卡，深字 -->
-    <div class="captain-file">
+    <!-- 作者档案：旅行明信片，邮票头像 + 波浪邮戳 + 手写地址线 -->
+    <div class="captain-file postcard-card">
+      <span class="postcard-edge" aria-hidden="true"></span>
       <div class="file-head">
         <span class="file-head-cn">作者档案</span>
         <span class="file-head-rule" aria-hidden="true"></span>
+        <span class="passport-crest" aria-hidden="true">
+          <PostcardIcon :stroke-width="1.8" />
+        </span>
       </div>
 
       <div class="file-identity">
-        <div class="identity-photo">
-          <LandscapeImage
-            loading="lazy"
-            :src="guide.authorAvatar"
-            :alt="guide.author"
-            variant="avatar"
-          />
-        </div>
         <div class="identity-fields">
           <div class="field">
             <small>姓名</small>
@@ -77,7 +68,7 @@
             </strong>
           </div>
           <div class="field">
-            <small>身份</small>
+            <small>攻略分类</small>
             <strong>{{ guide.category }}</strong>
           </div>
           <div class="field field-wide">
@@ -85,14 +76,40 @@
             <strong>{{ guide.publishDate || '待定' }}</strong>
           </div>
         </div>
+        <div class="identity-photo">
+          <span class="photo-strap" aria-hidden="true"></span>
+          <span class="photo-case">
+            <span class="photo-mat">
+              <LandscapeImage
+                loading="lazy"
+                :src="guide.authorAvatar"
+                :alt="guide.author"
+                variant="avatar"
+              />
+              <span class="photo-glare" aria-hidden="true"></span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="postcard-wave" aria-hidden="true"></div>
+      <div class="postcard-lines" aria-hidden="true">
+        <span></span>
+        <span></span>
       </div>
     </div>
 
-    <!-- 行程概要：撕口票 + 大号数字网格 -->
-    <div class="chart-sheet">
+    <!-- 行程概要：车站翻页信息牌，深 slate 机身 + 铆钉 + 中缝翻页格 -->
+    <div class="chart-sheet flap-board">
+      <span class="board-screw screw-tl" aria-hidden="true"></span>
+      <span class="board-screw screw-tr" aria-hidden="true"></span>
+      <span class="board-screw screw-bl" aria-hidden="true"></span>
+      <span class="board-screw screw-br" aria-hidden="true"></span>
       <div class="chart-head">
-        <span class="chart-title">行程概要</span>
-        <span class="chart-no">编号 {{ serial }}</span>
+        <span class="chart-title">
+          <FlapBoardIcon :stroke-width="1.9" />
+          行程概要
+        </span>
       </div>
 
       <div class="chart-grid">
@@ -118,20 +135,12 @@
           </span>
         </div>
         <div class="chart-cell chart-cell-wide">
-          <span class="chart-icon"><LayersIcon /></span>
+          <span class="chart-icon"><SeasonBadgeIcon /></span>
           <span class="chart-text">
             <small>最佳季节</small>
             <strong>{{ seasonLabel }}</strong>
           </span>
         </div>
-      </div>
-
-      <div class="chart-scale" aria-hidden="true"></div>
-      <div class="chart-bottom">
-        <span class="chart-barcode" aria-hidden="true"></span>
-        <span class="chart-mark" aria-hidden="true">
-          <AnchorIcon :stroke-width="1.6" />
-        </span>
       </div>
     </div>
 
@@ -212,19 +221,21 @@
     seasonMap,
   } from '@/constants/landscape';
   import { formatNumber } from '@/utils/landscape/format';
-  import CompassIcon from '@/pages/Landscape/icons/common/CompassIcon.vue';
+  import MountainIcon from '@/pages/Landscape/icons/common/MountainIcon.vue';
   import CheckIcon from '@/pages/Landscape/icons/common/CheckIcon.vue';
   import LandscapeImage from '../../../../../common/LandscapeImage/index.vue';
   import CalendarIcon from '@/pages/Landscape/icons/common/CalendarIcon.vue';
   import ClockIcon from '@/pages/Landscape/icons/common/ClockIcon.vue';
   import LocationIcon from '@/pages/Landscape/icons/common/LocationIcon.vue';
-  import LayersIcon from '@/pages/Landscape/icons/common/LayersIcon.vue';
   import EyeIcon from '@/pages/Landscape/icons/common/EyeIcon.vue';
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
   import HeartIcon from '@/pages/Landscape/icons/common/HeartIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
-  import AnchorIcon from '@/pages/Landscape/icons/common/AnchorIcon.vue';
+  import ShipWheelIcon from '@/pages/Landscape/icons/components/guides/GuideModal/ShipWheelIcon.vue';
+  import PostcardIcon from '@/pages/Landscape/icons/components/guides/GuideModal/PostcardIcon.vue';
+  import FlapBoardIcon from '@/pages/Landscape/icons/components/guides/GuideModal/FlapBoardIcon.vue';
+  import SeasonBadgeIcon from '@/pages/Landscape/icons/components/guides/GuideModal/SeasonBadgeIcon.vue';
 
   interface Guide {
     id: string;
@@ -267,8 +278,6 @@
     (e: 'toggle-favorite'): void;
     (e: 'share'): void;
   }>();
-
-  const serial = computed(() => props.guide.id.slice(-4).toUpperCase());
 
   const difficultyLabel = computed(() => {
     const difficulty: 'beginner' | 'intermediate' | 'advanced' =

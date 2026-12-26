@@ -710,50 +710,24 @@
       duration: null,
       transport: guide.transport || GUIDE_DEFAULTS.transport,
       budget: guide.budget || GUIDE_DEFAULTS.budget,
-      audience: guide.audience || '摄影爱好者、户外探险者',
-      highlights: guide.highlights || [
-        '极致自然风光',
-        '独特地质景观',
-        '丰富摄影机会',
-        '深度文化体验',
-      ],
+      audience: guide.audience || GUIDE_DEFAULTS.audience,
+      highlights: guide.highlights || GUIDE_DEFAULTS.highlights,
       accommodation: guide.accommodation || GUIDE_DEFAULTS.accommodation,
       language: guide.language || GUIDE_DEFAULTS.language,
-      warnings: guide.warnings || [
-        '注意天气变化',
-        '准备防寒装备',
-        '提前预约住宿',
-      ],
-      shootTime: guide.shootTime || GUIDE_DEFAULTS.shootTime,
-      shootParams: guide.shootParams || [
-        { label: '相机', value: '全画幅单反' },
-        { label: '镜头', value: '广角16-35mm' },
-        { label: '滤镜', value: 'ND减光镜' },
-      ],
-      gears: guide.gears || [
-        { name: '全画幅相机', required: true },
-        { name: '广角镜头', required: true },
-        { name: '三脚架', required: true },
-        { name: '减光镜', required: false },
-        { name: '备用电池', required: true },
-      ],
-      safety: guide.safety?.length
-        ? guide.safety.map((text) => ({
-            type: 'info' as const,
-            title: '安全提示',
-            content: text,
-          }))
-        : GUIDE_DEFAULTS.safety,
-      altitude: guide.altitude || GUIDE_DEFAULTS.altitude,
-      temperature: guide.temperature || GUIDE_DEFAULTS.temperature,
-      tips: guide.tips?.length
-        ? guide.tips.map((tip) => tip.content)
-        : [
-            '建议提前至少3个月规划行程',
-            '热门景点需要提前预约门票',
-            '尊重当地文化和习俗',
-            '保护环境，不要留下垃圾',
-          ],
+      warnings: guide.warnings || GUIDE_DEFAULTS.warnings,
+      tickets: guide.tickets,
+      dining: guide.dining,
+      packingList: guide.packingList,
+      safetyNotes: guide.safetyNotes,
+      bestTime: guide.bestTime,
+      weather: guide.weather,
+      transportation: guide.transportation,
+      budgetDetail: guide.budgetDetail,
+      routePoints: guide.routePoints,
+      sections: guide.sections,
+      equipments: guide.equipments,
+      guideTips: guide.tips,
+      tips: guide.tips?.map((tip) => tip.content) || GUIDE_DEFAULTS.tips,
     };
   };
 

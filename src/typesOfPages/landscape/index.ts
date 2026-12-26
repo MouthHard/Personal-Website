@@ -1,35 +1,34 @@
-export * from './common'
-export * from './profile'
-export * from './home'
-export * from './photographers'
+export * from './common';
+export * from './profile';
+export * from './home';
+export * from './photographers';
+export * from './upload';
 
-
-export * from './data'
+export * from './data';
 
 export interface LandscapeItem {
-  id: number | string
-  type: 'image' | 'video' | 'guide'
-  title: string
-  description: string
-  location: string
-  thumbnail: string
-  fullImage: string
-  videoUrl: string
-  category: string
-  tags: string[]
-  categoryTags?: import('./common').CategoryTag[]
-  author: string
-  authorId?: string
-  authorAvatar?: string
-  date: string
-  camera: string
-  likes: number
-  loves: number
-  views: number
-  shares: number
-  bookmarks: number
-  liked: boolean
-  height: number
-  duration?: string
+  id: number | string;
+  type: 'image' | 'video' | 'guide';
+  title: string;
+  description: string;
+  location: string;
+  thumbnail: string;
+  fullImage: string;
+  videoUrl: string;
+  category: string;
+  tags: string[];
+  categoryTags?: import('./common').CategoryTag[];
+  author: string;
+  authorId?: string;
+  authorAvatar?: string;
+  date: string;
+  camera: string;
+  likes: number;
+  loves: number;
+  views: number;
+  shares: number;
+  bookmarks: number;
+  liked: boolean;
+  height: number;
+  duration?: string;
 }
-

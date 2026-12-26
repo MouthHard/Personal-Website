@@ -22,6 +22,7 @@ export interface ImageItem {
   rating?: number;
   camera?: string;
   date?: string;
+  tags?: string[];
   isCollected?: boolean;
 }
 
@@ -48,6 +49,7 @@ export interface VideoItem {
   resolution?: string;
   fps?: number;
   description?: string;
+  tags?: string[];
   isCollected?: boolean;
 }
 
@@ -153,6 +155,9 @@ export interface GuideItem {
   tags?: string[];
   travelMode?: string;
   sceneryTheme?: string;
+  tickets?: Array<{ label: string; value: string }>;
+  dining?: string[];
+  packingList?: string[];
 }
 
 export interface User {

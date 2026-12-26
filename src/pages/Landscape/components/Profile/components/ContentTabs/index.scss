@@ -1,463 +1,688 @@
-﻿@keyframes drip-fall {
+﻿// 打字机键帽交互动画
+
+@keyframes key-press {
   0% {
-    transform: translateY(0) scaleY(1);
-    opacity: 0.7;
+    transform: translateY(0);
   }
 
-  60% {
-    transform: translateY(14px) scaleY(1.5);
-    opacity: 0.4;
+  40% {
+    transform: translateY(5px) scale(0.97);
+  }
+
+  70% {
+    transform: translateY(-2px) scale(1.01);
   }
 
   100% {
-    transform: translateY(22px) scaleY(0.5);
+    transform: translateY(5px) scale(0.99);
+  }
+}
+
+// 走带进给：敲印相位内色带进给一小段，其余时间绷紧待机
+// 位移取织物纹理周期（4px）的整数倍，循环首尾花纹一致无缝衔接
+// 描边流光巡游角度：注册为可动画的自定义属性（Safari 16.4+ / Chromium 均支持）
+@property --chase-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+// 描边流光：彗尾光沿边框环持续巡游
+@keyframes edge-chase {
+  from {
+    --chase-angle: 0deg;
+  }
+
+  to {
+    --chase-angle: 360deg;
+  }
+}
+
+// 落章环闪：每轮盖章落下的瞬间整圈边框同步闪一次本色光环
+@keyframes ring-flash {
+  0%,
+  3% {
+    opacity: 0;
+  }
+
+  7% {
+    opacity: 1;
+  }
+
+  14% {
+    opacity: 0.55;
+  }
+
+  24%,
+  100% {
     opacity: 0;
   }
 }
 
-@keyframes chemical-swirl {
+// 字模盖章：icon 字片每个周期受到一次冲压回弹，随后待机呼吸
+@keyframes slug-stamp {
   0% {
-    transform: rotate(0deg) scale(1);
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
   }
 
-  50% {
-    transform: rotate(180deg) scale(1.15);
+  4% {
+    transform: translate(-50%, -50%) scale(0.84);
+    filter: brightness(0.6);
+  }
+
+  8% {
+    transform: translate(-50%, -50%) scale(1.16);
+    filter: brightness(1.55);
+  }
+
+  14% {
+    transform: translate(-50%, -50%) scale(0.95);
+    filter: brightness(1.12);
+  }
+
+  18% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
+  }
+
+  // 待机：字模悬在原位轻微蓄力呼吸
+  55% {
+    transform: translate(-50%, -50%) scale(1.04);
+    filter: brightness(1.15);
   }
 
   100% {
-    transform: rotate(360deg) scale(1);
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
   }
 }
 
-@keyframes safelight-pulse {
-  0%,
-  100% {
-    opacity: 0.7;
+// 墨圈波纹（持续循环）：每轮敲印时墨环从字片边缘扩散消失
+@keyframes ink-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(1);
   }
 
-  50% {
+  5% {
     opacity: 1;
+    transform: scale(1.05);
+  }
+
+  10% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
   }
 }
 
-.darkroom-nav {
+.typewriter-deck {
   position: relative;
   z-index: 1;
-  padding: 0 40px;
-  background: linear-gradient(
-    180deg,
-    rgba(28, 14, 8, 0.55) 0%,
-    rgba(20, 10, 4, 0.65) 100%
-  );
-  border-bottom: 1px solid rgba(220, 120, 50, 0.2);
 
-  .film-strip {
+  // 键盘面板：无背景容器，按钮直接浮在内衬上
+  // 注意：桌面端不能加 overflow 滚动（会把 active 发光裁成方形），窄屏媒体查询里才开启
+  .key-row {
     position: relative;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 8px 0;
+    display: flex;
+    gap: 18px;
+    padding: 10px 8px 2px;
 
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(220, 120, 50, 0.06) 0,
-        rgba(220, 120, 50, 0.06) 6px,
-        transparent 6px,
-        transparent 20px
+    // 均匀铺满箱内宽度：器材箱变宽后键距自动拉开，铭牌不会交叠
+    justify-content: space-evenly;
+
+    &::-webkit-scrollbar {
+      height: 2px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(200, 160, 96, 0.3);
+      border-radius: 1px;
+    }
+
+    // 打字机键：黄铜环座 + 键杆 + 象牙圆键帽 + 立体金属铭牌
+    .type-key {
+      --tint: 232 169 74;
+      --hx: 50%;
+      --hy: 50%;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --cap-face:
+        radial-gradient(
+          circle at 50% 50%,
+          transparent 0 62%,
+          rgba(255, 252, 238, 0.5) 68%,
+          rgba(160, 126, 78, 0.18) 78%,
+          transparent 84%
+        ),
+        linear-gradient(
+          135deg,
+          #fffdf6 0%,
+          #f6ecda 32%,
+          #e3cfa9 62%,
+          #b99d72 88%,
+          #8a6c46 100%
+        );
+      --legend-face: radial-gradient(
+        circle at 38% 30%,
+        #3a3126 0%,
+        #241d14 65%,
+        #161009 100%
       );
-    }
 
-    &::before {
-      top: 0;
-    }
-
-    &::after {
-      bottom: 0;
-    }
-
-    .strip-perf {
-      position: absolute;
-      width: 10px;
-      height: 5px;
-      border-radius: 3px;
-      background: rgba(20, 10, 4, 0.9);
-      border: 1px solid rgba(220, 120, 50, 0.1);
-
-      &.top {
-        top: 0;
-
-        &:nth-child(1) {
-          left: 3%;
-        }
-
-        &:nth-child(2) {
-          left: 16%;
-        }
-
-        &:nth-child(3) {
-          left: 29%;
-        }
-
-        &:nth-child(4) {
-          left: 42%;
-        }
-
-        &:nth-child(5) {
-          left: 55%;
-        }
-
-        &:nth-child(6) {
-          left: 68%;
-        }
-
-        &:nth-child(7) {
-          left: 81%;
-        }
-      }
-
-      &.bottom {
-        bottom: 0;
-
-        &:nth-child(8) {
-          left: 9%;
-        }
-
-        &:nth-child(9) {
-          left: 22%;
-        }
-
-        &:nth-child(10) {
-          left: 35%;
-        }
-
-        &:nth-child(11) {
-          left: 48%;
-        }
-
-        &:nth-child(12) {
-          left: 61%;
-        }
-
-        &:nth-child(13) {
-          left: 74%;
-        }
-
-        &:nth-child(14) {
-          left: 87%;
-        }
-      }
-    }
-
-    .nav-track {
+      position: relative;
       display: flex;
-      gap: 4px;
-      padding: 4px 28px;
-      overflow-x: auto;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 112px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      isolation: isolate;
+      perspective: 280px;
+      color: #d9c39a;
+      font-family: Georgia, 'Times New Roman', serif;
 
-      &::-webkit-scrollbar {
-        height: 2px;
+      // 黄铜键座：沉孔 + 滚花齿纹 + 阳光高光面
+      .key-well {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background:
+          radial-gradient(
+            circle at 50% 50%,
+            rgba(6, 4, 2, 0.95) 0 46%,
+            transparent 47%
+          ),
+          // 滚花刻度：环周细密齿纹增强金属真实感
+          repeating-conic-gradient(
+              from 0deg at 50% 50%,
+              rgba(255, 226, 160, 0.24) 0deg 2deg,
+              transparent 2deg 5deg
+            ),
+          conic-gradient(
+            from 200deg at 50% 50%,
+            #5a421f 0deg,
+            #d9b170 60deg,
+            #6b4f28 140deg,
+            #f0d392 215deg,
+            #4a3618 300deg,
+            #5a421f 360deg
+          );
+        box-shadow:
+          inset 0 2px 4px rgba(0, 0, 0, 0.82),
+          inset 0 0 0 2px rgba(232, 196, 128, 0.16),
+          inset 2px 2px 3px rgba(255, 238, 196, 0.28),
+          inset -2px -2px 4px rgba(0, 0, 0, 0.5),
+          0 1px 0 rgba(232, 196, 128, 0.28);
+        z-index: 0;
+        pointer-events: none;
+        transition: filter 0.3s ease;
       }
 
-      &::-webkit-scrollbar-thumb {
-        background: rgba(220, 120, 50, 0.25);
-        border-radius: 1px;
+      // 键杆：连接键帽与键座的金属柱，左右受光差
+      .key-stem {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        width: 15px;
+        height: 26px;
+        border-radius: 3px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          #2f2113 0%,
+          #a67f47 26%,
+          #f0d49a 48%,
+          #8a6638 72%,
+          #2a1c10 100%
+        );
+        box-shadow:
+          inset 1px 0 0 rgba(255, 230, 180, 0.3),
+          inset -1px 0 0 rgba(0, 0, 0, 0.4),
+          0 2px 4px rgba(0, 0, 0, 0.6);
+        z-index: 1;
+        pointer-events: none;
       }
 
-      .nav-tab {
-        --hx: 50%;
-        --hy: 50%;
-
+      // 象牙圆键帽：强方向阳光（左上受光 / 右下背光）+ 球面厚度
+      .key-cap {
         position: relative;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 20px;
-        background: rgba(35, 18, 8, 0.4);
-        border: 1px solid rgba(220, 120, 50, 0.1);
-        border-radius: 6px;
-        color: rgba(240, 190, 140, 0.55);
-        font-size: 15px;
-        font-weight: 700;
-        font-family: Georgia, 'Times New Roman', serif;
-        letter-spacing: 0.5px;
-        cursor: pointer;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        overflow: hidden;
-        flex-shrink: 0;
-        transform: scale(0.94);
+        width: 53px;
+        height: 53px;
+        border-radius: 50%;
+        z-index: 2;
+        background: var(--cap-face);
+        box-shadow:
+          inset 2px 3px 3px rgba(255, 255, 255, 0.9),
+          inset -3px -4px 7px rgba(92, 62, 28, 0.62),
+          inset 2px 0 3px rgba(255, 255, 255, 0.4),
+          inset -2px 0 3px rgba(92, 62, 28, 0.4),
+          0 6px 0 -1px #a98d63,
+          0 9px 11px -3px rgba(0, 0, 0, 0.78);
+        transition:
+          transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.3s ease,
+          filter 0.3s ease;
 
-        .tab-safelight {
+        // 阳光分界：左上受光面与右下背光面的硬分界
+        &::before {
+          content: '';
           position: absolute;
-          inset: 0;
-          background: radial-gradient(
-            ellipse at -10% 50%,
-            rgba(240, 80, 30, 0) 0%,
-            transparent 70%
+          inset: 3px;
+          border-radius: 50%;
+          background: linear-gradient(
+            132deg,
+            rgba(255, 255, 246, 0.62) 0%,
+            rgba(255, 252, 230, 0.18) 42%,
+            transparent 52%,
+            rgba(96, 64, 30, 0.28) 100%
           );
-          opacity: 0;
-          transition: opacity 0.5s ease;
           pointer-events: none;
         }
 
-        .tab-develop-trail {
+        // 键帽外沿压边环
+        .key-rim {
           position: absolute;
-          inset: 0;
-          background: radial-gradient(
-            circle 60px at var(--hx) var(--hy),
-            rgba(240, 100, 30, 0.15) 0%,
-            rgba(220, 80, 20, 0.05) 40%,
-            transparent 70%
-          );
-          opacity: 0;
-          transition: opacity 0.35s ease;
+          inset: 4px;
+          border-radius: 50%;
+          border: 1px solid rgba(160, 128, 82, 0.4);
+          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
           pointer-events: none;
         }
 
-        .tab-icon {
-          position: relative;
-          width: 20px;
-          height: 20px;
+        // 中心深色字片：按键帽内凹的圆形铭片
+        .key-legend {
+          position: absolute;
+          top: 50%;
+          left: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          opacity: 0.6;
-          transition: all 0.35s ease;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          background: var(--legend-face);
+          box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.8),
+            inset 0 -1px 0 rgba(232, 196, 128, 0.12),
+            0 1px 0 rgba(255, 250, 235, 0.55);
+          color: #e8c88a;
+          transition: all 0.3s ease;
 
           svg {
-            width: 100%;
-            height: 100%;
+            width: 19px;
+            height: 19px;
           }
 
-          .tab-emoji {
-            font-size: 15px;
+          .key-glyph {
+            font-size: 16px;
             line-height: 1;
           }
         }
 
-        .tab-label {
-          transition: color 0.3s ease;
-          white-space: nowrap;
+        // 键帽顶部弧形高光 + 跟随鼠标的柔光
+        .key-gloss {
+          position: absolute;
+          top: 5px;
+          right: 10px;
+          left: 10px;
+          height: 20px;
+          border-radius: 50%;
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.6),
+            transparent
+          );
+          opacity: 0.85;
+          pointer-events: none;
         }
 
-        .tab-count {
-          padding: 2px 7px;
-          background: rgba(220, 120, 50, 0.15);
-          border: 1px solid rgba(220, 120, 50, 0.1);
-          border-radius: 4px;
-          font-size: 11px;
-          font-weight: 700;
-          font-family: 'Courier New', monospace;
-          color: rgba(255, 190, 130, 0.6);
-          transition: all 0.3s ease;
-        }
-
-        .tab-grain {
+        &::after {
+          content: '';
           position: absolute;
           inset: 0;
-          background-image:
-            radial-gradient(
-              1px 1px at 15% 25%,
-              rgba(220, 120, 50, 0.05),
-              transparent
-            ),
-            radial-gradient(
-              1px 1px at 75% 55%,
-              rgba(220, 120, 50, 0.04),
-              transparent
-            ),
-            radial-gradient(
-              1px 1px at 45% 85%,
-              rgba(220, 120, 50, 0.05),
-              transparent
-            ),
-            radial-gradient(
-              1px 1px at 90% 15%,
-              rgba(220, 120, 50, 0.03),
-              transparent
-            );
-          pointer-events: none;
-          opacity: 0;
-          transition: opacity 0.4s ease;
-        }
-
-        .tab-drip {
-          position: absolute;
-          bottom: 0;
-          width: 2px;
-          height: 4px;
-          border-radius: 0 0 2px 2px;
-          background: rgba(240, 100, 40, 0.5);
-          opacity: 0;
-          pointer-events: none;
-
-          &.drip-1 {
-            left: 25%;
-          }
-
-          &.drip-2 {
-            left: 50%;
-          }
-
-          &.drip-3 {
-            left: 75%;
-          }
-        }
-
-        &:hover {
-          background: rgba(45, 22, 10, 0.6);
-          border-color: rgba(220, 120, 50, 0.22);
-          color: rgba(255, 210, 170, 0.9);
-          transform: scale(0.97);
-          box-shadow:
-            0 2px 10px rgba(0, 0, 0, 0.35),
-            inset 0 1px 0 rgba(220, 120, 50, 0.08);
-
-          .tab-icon {
-            opacity: 0.85;
-          }
-
-          .tab-safelight {
-            opacity: 0.35;
-          }
-
-          .tab-develop-trail {
-            opacity: 1;
-          }
-
-          .tab-count {
-            background: rgba(220, 120, 50, 0.25);
-            border-color: rgba(220, 120, 50, 0.18);
-            color: rgba(255, 200, 140, 0.85);
-          }
-        }
-
-        &.active {
-          background: linear-gradient(
-            135deg,
-            rgba(160, 55, 20, 0.35) 0%,
-            rgba(130, 45, 15, 0.28) 50%,
-            rgba(100, 35, 10, 0.22) 100%
+          border-radius: 50%;
+          background: radial-gradient(
+            circle 34px at var(--hx) var(--hy),
+            rgba(255, 248, 224, 0.45) 0%,
+            rgba(232, 196, 128, 0.1) 50%,
+            transparent 75%
           );
-          border-color: rgba(240, 100, 40, 0.45);
-          border-top-color: rgba(255, 120, 50, 0.4);
-          color: rgba(255, 230, 195, 1);
-          transform: scale(1);
-          box-shadow:
-            0 6px 20px rgba(140, 50, 20, 0.25),
-            0 0 24px rgba(200, 70, 25, 0.1),
-            inset 0 1px 0 rgba(255, 120, 50, 0.2),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-          z-index: 1;
+          opacity: 0;
+          transition: opacity 0.3s ease;
+          pointer-events: none;
+        }
+      }
 
-          .tab-safelight {
-            opacity: 1;
-            background: radial-gradient(
-              ellipse at -20% 50%,
-              rgba(240, 70, 20, 0.2) 0%,
-              rgba(220, 60, 15, 0.12) 40%,
-              transparent 75%
-            );
-            animation: safelight-pulse 3s ease-in-out infinite;
-          }
+      // 立体金属铭牌：包住中文名 + 计数，自然黄铜、active 染本色
+      .key-caption {
+        position: relative;
+        z-index: 2;
 
-          .tab-develop-trail {
-            opacity: 0;
-          }
-
-          .tab-icon {
-            opacity: 1;
-            filter: drop-shadow(0 0 6px rgba(240, 100, 30, 0.5));
-            animation: chemical-swirl 8s linear infinite;
-          }
-
-          .tab-count {
-            background: linear-gradient(
+        .caption-face {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 5px 12px;
+          border: 1px solid rgba(200, 160, 96, 0.4);
+          border-radius: 4px;
+          background:
+            linear-gradient(
               180deg,
-              rgba(240, 110, 40, 0.4) 0%,
-              rgba(220, 90, 30, 0.3) 100%
-            );
-            border-color: rgba(240, 100, 40, 0.35);
-            color: rgba(255, 220, 170, 1);
+              rgba(232, 196, 128, 0.16) 0%,
+              rgba(60, 42, 22, 0.55) 100%
+            ),
+            linear-gradient(135deg, #4a3520 0%, #2c1f11 55%, #171008 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 238, 196, 0.4),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.6),
+            0 2px 0 -1px #6b4f28,
+            0 4px 6px -2px rgba(0, 0, 0, 0.75);
+          transition: all 0.3s ease;
+
+          // 铭牌两端铆钉孔：强化金属铭牌真实感
+          .caption-holes {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+              radial-gradient(
+                circle 2px at 5px 50%,
+                rgba(10, 7, 3, 0.9) 0 60%,
+                rgba(232, 196, 128, 0.5) 70%,
+                transparent 100%
+              ),
+              radial-gradient(
+                circle 2px at calc(100% - 5px) 50%,
+                rgba(10, 7, 3, 0.9) 0 60%,
+                rgba(232, 196, 128, 0.5) 70%,
+                transparent 100%
+              );
+            pointer-events: none;
           }
 
-          .tab-grain {
+          .key-label {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: rgba(238, 218, 180, 0.82);
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+            transition: color 0.3s ease;
+          }
+
+          .key-count {
+            padding: 1px 6px;
+            border: 1px solid rgba(200, 160, 96, 0.3);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(224, 186, 122, 0.75);
+            transition: all 0.3s ease;
+          }
+        }
+      }
+
+      &:hover {
+        // hover：键帽朝按压方向 3D 倾斜，黄铜环点亮，柔光跟手
+        .key-cap {
+          transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+          filter: brightness(1.1);
+          box-shadow:
+            inset 2px 3px 3px rgba(255, 255, 255, 0.95),
+            inset -3px -4px 7px rgba(92, 62, 28, 0.58),
+            0 6px 0 -1px #a98d63,
+            0 10px 13px -3px rgba(0, 0, 0, 0.82);
+
+          &::after {
             opacity: 1;
           }
 
-          .tab-drip {
-            opacity: 1;
-            animation: drip-fall 2s ease-in infinite;
-
-            &.drip-1 {
-              animation-delay: 0s;
-              height: 5px;
-            }
-
-            &.drip-2 {
-              animation-delay: 0.6s;
-              height: 3px;
-              left: 52%;
-            }
-
-            &.drip-3 {
-              animation-delay: 1.2s;
-              height: 4px;
-              left: 73%;
-            }
+          .key-rim {
+            border-color: rgba(200, 160, 96, 0.65);
           }
+
+          .key-legend {
+            color: #f8dda4;
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow:
+              inset 0 2px 3px rgba(0, 0, 0, 0.72),
+              0 0 12px rgba(232, 169, 74, 0.4);
+          }
+
+          .key-gloss {
+            opacity: 1;
+            height: 24px;
+          }
+        }
+
+        .key-well {
+          filter: brightness(1.18);
+          box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.8),
+            inset 2px 2px 3px rgba(255, 238, 196, 0.38),
+            0 0 14px rgba(232, 169, 74, 0.28);
+        }
+
+        .key-caption .caption-face {
+          border-color: rgba(200, 160, 96, 0.6);
+          filter: brightness(1.12);
+
+          .key-label {
+            color: rgba(250, 230, 190, 0.96);
+          }
+        }
+      }
+
+      &.active {
+        // active：键帽真的被敲下去，中心字片与金属铭牌同时染本按钮色系
+        .key-cap {
+          animation: key-press 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+          --cap-face:
+            radial-gradient(
+              circle at 32% 26%,
+              rgba(255, 246, 218, 0.3) 0%,
+              transparent 46%
+            ),
+            linear-gradient(
+              135deg,
+              rgb(var(--tint) / 0.96) 0%,
+              rgb(var(--tint) / 0.8) 44%,
+              rgb(var(--tint) / 0.52) 100%
+            ),
+            linear-gradient(160deg, #3a2410 0%, #1c1006 100%);
+
+          box-shadow:
+            inset 2px 3px 4px rgba(255, 255, 255, 0.32),
+            inset 0 5px 9px rgba(60, 34, 14, 0.6),
+            inset 0 -1px 0 rgba(255, 238, 196, 0.4),
+            0 5px 0 -1px rgb(var(--tint) / 0.42),
+            0 2px 3px rgba(0, 0, 0, 0.85),
+            0 0 18px rgba(var(--tint) / 0.4);
 
           &::before {
-            content: '';
-            position: absolute;
-            left: -1px;
-            top: 15%;
-            bottom: 15%;
-            width: 3px;
             background: linear-gradient(
-              180deg,
-              transparent 0%,
-              rgba(255, 100, 40, 0.5) 30%,
-              rgba(255, 120, 50, 0.7) 50%,
-              rgba(255, 100, 40, 0.5) 70%,
-              transparent 100%
+              132deg,
+              rgba(255, 255, 246, 0.4) 0%,
+              transparent 48%,
+              rgba(var(--tint) / 0.3) 100%
             );
-            border-radius: 2px;
-            box-shadow: 0 0 8px rgba(255, 100, 40, 0.3);
           }
 
+          .key-rim {
+            inset: 3px;
+            border-color: rgba(var(--tint) / 0.55);
+            box-shadow:
+              inset 0 3px 6px rgba(60, 34, 14, 0.42),
+              0 1px 0 rgba(255, 250, 235, 0.35);
+          }
+
+          .key-legend {
+            --legend-face: radial-gradient(
+              circle at 38% 30%,
+              rgb(var(--tint) / 0.95) 0%,
+              rgb(var(--tint) / 0.62) 62%,
+              rgba(30, 17, 7, 0.92) 100%
+            );
+
+            // 字模盖章：每个周期冲压一次，周期缩短让敲击更频繁
+            animation: slug-stamp 1.5s linear infinite;
+            box-shadow:
+              inset 0 2px 4px rgba(24, 13, 5, 0.55),
+              inset 0 -1px 0 rgba(255, 240, 210, 0.28),
+              0 1px 0 rgba(255, 250, 235, 0.4);
+            color: #241708;
+
+            // 墨圈波纹：一圈墨环从字片边缘扩散消失
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              border-radius: 50%;
+              border: 3px solid rgba(var(--tint) / 0.95);
+              box-shadow: 0 0 10px rgba(var(--tint) / 0.6);
+              opacity: 0;
+              pointer-events: none;
+              animation: ink-ripple 1.5s linear infinite;
+            }
+
+            svg,
+            .key-glyph {
+              filter: drop-shadow(0 1px 0 rgba(255, 248, 228, 0.4));
+            }
+          }
+        }
+
+        .key-well {
+          box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.8),
+            inset 2px 2px 3px rgba(255, 238, 196, 0.34),
+            0 0 16px rgba(var(--tint) / 0.35);
+        }
+
+        .key-caption .caption-face {
+          border-color: rgba(var(--tint) / 0.9);
+          background:
+            linear-gradient(
+              180deg,
+              rgba(var(--tint) / 0.52) 0%,
+              rgba(var(--tint) / 0.26) 100%
+            ),
+            linear-gradient(135deg, #4a3520 0%, #2c1f11 55%, #171008 100%);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 245, 215, 0.6),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+            0 2px 0 -1px #6b4f28,
+            0 0 12px rgba(var(--tint) / 0.5),
+            0 0 26px rgba(var(--tint) / 0.3);
+          overflow: hidden;
+
+          // 描边流光：一道彗尾光沿边框环持续巡游，只占边框环不碰文字
           &::after {
             content: '';
             position: absolute;
-            bottom: -1px;
-            left: 15%;
-            right: 15%;
-            height: 2px;
-            background: linear-gradient(
-              90deg,
-              transparent 0%,
-              rgba(240, 100, 40, 0.7) 20%,
-              rgba(255, 120, 50, 0.9) 50%,
-              rgba(240, 100, 40, 0.7) 80%,
-              transparent 100%
+            inset: -1px;
+            border-radius: inherit;
+            padding: 2px;
+            background: conic-gradient(
+              from var(--chase-angle),
+              transparent 0deg 258deg,
+              rgba(var(--tint) / 0.85) 288deg,
+              rgba(255, 252, 236, 1) 326deg,
+              rgba(var(--tint) / 0.9) 344deg,
+              rgba(var(--tint) / 0.4) 356deg,
+              transparent 360deg
             );
-            box-shadow: 0 0 8px rgba(240, 100, 40, 0.35);
+            -webkit-mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 7px rgba(var(--tint) / 0.85));
+            pointer-events: none;
+            animation: edge-chase 3.4s linear infinite;
           }
 
-          &:hover {
+          // 落章环闪：盖章瞬间整圈边框受击发亮，随墨定迅速冷却
+          &::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 3px;
             background: linear-gradient(
-              135deg,
-              rgba(180, 60, 22, 0.4) 0%,
-              rgba(150, 50, 18, 0.32) 50%,
-              rgba(120, 40, 12, 0.26) 100%
+              180deg,
+              rgba(var(--tint) / 1),
+              rgba(var(--tint) / 0.7)
             );
-            border-color: rgba(255, 110, 45, 0.5);
+            -webkit-mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask:
+              linear-gradient(#000 0 0) content-box,
+              linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(var(--tint) / 1));
+            opacity: 0;
+            pointer-events: none;
+            animation: ring-flash 1.5s linear infinite;
+          }
+
+          .caption-holes {
+            background:
+              radial-gradient(
+                circle 2px at 5px 50%,
+                rgba(10, 7, 3, 0.9) 0 60%,
+                rgba(var(--tint) / 0.7) 70%,
+                transparent 100%
+              ),
+              radial-gradient(
+                circle 2px at calc(100% - 5px) 50%,
+                rgba(10, 7, 3, 0.9) 0 60%,
+                rgba(var(--tint) / 0.7) 70%,
+                transparent 100%
+              );
+          }
+
+          .key-label {
+            color: rgb(var(--tint));
+            text-shadow:
+              0 0 10px rgba(var(--tint) / 0.5),
+              0 1px 0 rgba(0, 0, 0, 0.9);
+          }
+
+          .key-count {
+            background: linear-gradient(
+              180deg,
+              rgba(var(--tint) / 0.38),
+              rgba(var(--tint) / 0.2)
+            );
+            border-color: rgba(var(--tint) / 0.55);
+            color: rgba(255, 244, 224, 1);
           }
         }
       }
@@ -466,31 +691,49 @@
 }
 
 @media (max-width: 900px) {
-  .darkroom-nav {
-    padding: 0 16px;
+  .typewriter-deck {
+    .key-row {
+      gap: 10px;
+      padding: 4px 6px 2px;
+      overflow-x: auto;
+      justify-content: flex-start;
 
-    .film-strip {
-      &::before,
-      &::after {
-        height: 5px;
-      }
+      .type-key {
+        width: 100px;
 
-      .nav-track {
-        padding: 3px 16px;
-        gap: 3px;
-        justify-content: flex-start;
+        .key-cap {
+          width: 50px;
+          height: 50px;
+        }
 
-        .nav-tab {
-          padding: 6px 14px;
-          gap: 8px;
-          font-size: 14px;
+        .key-well {
+          width: 60px;
+          height: 60px;
+        }
 
-          .tab-icon {
-            width: 17px;
-            height: 17px;
-          }
+        .key-label {
+          font-size: 15px;
         }
       }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typewriter-deck .key-row .type-key {
+    .key-cap,
+    .key-cap .key-legend,
+    .key-cap .key-legend::after,
+    .key-cap .key-legend svg,
+    .key-cap .key-legend .key-glyph,
+    .key-caption .caption-holes,
+    .key-caption .caption-face::before,
+    .key-caption .caption-face::after {
+      animation: none;
+    }
+
+    .key-cap {
+      transition: none;
     }
   }
 }

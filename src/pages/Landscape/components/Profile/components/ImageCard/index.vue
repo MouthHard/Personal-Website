@@ -83,6 +83,17 @@
             <EyeIcon />
             {{ formatCount(getCounts().views) }}
           </div>
+
+          <button
+            v-if="removable"
+            type="button"
+            class="photo-delete"
+            aria-label="删除这个上传作品"
+            @click.stop="emit('remove')"
+          >
+            <TrashIcon :stroke-width="2.6" />
+            <span>删除</span>
+          </button>
         </div>
 
         <!-- 卡纸底部信息区 -->
@@ -134,7 +145,7 @@
 
 <script setup lang="ts">
   import { ref, computed } from 'vue';
-  import { showMessage, createSimpleInteractionItem } from '@/utils/landscape';
+  import { showMessage } from '@/utils/landscape';
   import type { ImageItem } from '@/typesOfPages/landscape';
   import { useFormatNumber } from '@/composables/landscape';
   import { useInteractionStore } from '@/stores/landscape';
@@ -142,6 +153,7 @@
   import ThumbUpIcon from '@/pages/Landscape/icons/common/ThumbUpIcon.vue';
   import BookmarkIcon from '@/pages/Landscape/icons/common/BookmarkIcon.vue';
   import ShareIcon from '@/pages/Landscape/icons/common/ShareIcon.vue';
+  import TrashIcon from '@/pages/Landscape/icons/common/TrashIcon.vue';
   import ShareMenu from '../../../common/ShareMenu/index.vue';
   import EyeIcon from '@/pages/Landscape/icons/common/EyeIcon.vue';
   import StarIcon from '@/pages/Landscape/icons/common/StarIcon.vue';
@@ -153,6 +165,11 @@
   const props = defineProps<{
     item: ImageItem;
     delay?: string;
+    removable?: boolean;
+  }>();
+
+  const emit = defineEmits<{
+    remove: [];
   }>();
 
   const { formatCount } = useFormatNumber();
@@ -178,18 +195,35 @@
 
   const getCounts = () => interactionStore.getCount(props.item.id);
 
+  /** 互动记录带上完整元数据（标签 / 日期 / 器材等），收藏、喜爱页可直接还原展示 */
+  const buildInteractionItem = () => {
+    const counts = getCounts();
+    return {
+      id: props.item.id,
+      type: 'image' as const,
+      title: props.item.title,
+      image: props.item.thumbnail || props.item.image || '',
+      location: props.item.location,
+      category: props.item.category,
+      timestamp: Date.now(),
+      likes: counts.likes,
+      views: counts.views,
+      loves: counts.loves,
+      favorites: counts.favorites,
+      shares: counts.shares,
+      author: props.item.author,
+      authorId: props.item.authorId,
+      authorAvatar: props.item.authorAvatar,
+      tags: [...(props.item.tags || [])],
+      tag2: props.item.tag2,
+      tag3: props.item.tag3,
+      date: props.item.date,
+      camera: props.item.camera,
+    };
+  };
+
   const toggleLike = () => {
-    const item = createSimpleInteractionItem(
-      props.item.id,
-      'image',
-      props.item.title,
-      {
-        image: props.item.thumbnail || props.item.image || '',
-        location: props.item.location,
-        category: props.item.category,
-      },
-    );
-    const isAdded = interactionStore.toggleLike(item);
+    const isAdded = interactionStore.toggleLike(buildInteractionItem());
     if (isAdded) {
       showMessage.like.success(props.item.title);
     } else {
@@ -198,23 +232,7 @@
   };
 
   const toggleLove = () => {
-    const item = {
-      id: props.item.id,
-      type: 'image' as const,
-      title: props.item.title,
-      image: props.item.thumbnail || props.item.image || '',
-      location: props.item.location,
-      category: props.item.category,
-      timestamp: Date.now(),
-      likes: props.item.likes,
-      views: props.item.views,
-      favorites: props.item.favorites,
-      shares: props.item.shares,
-      author: props.item.author,
-      authorId: props.item.authorId,
-      authorAvatar: props.item.authorAvatar,
-    };
-    const isAdded = interactionStore.toggleLove(item);
+    const isAdded = interactionStore.toggleLove(buildInteractionItem());
     if (isAdded) {
       showMessage.love.success(props.item.title, 'image');
     } else {
@@ -228,23 +246,7 @@
   };
 
   const toggleCollect = () => {
-    const item = {
-      id: props.item.id,
-      type: 'image' as const,
-      title: props.item.title,
-      image: props.item.thumbnail || props.item.image || '',
-      location: props.item.location,
-      category: props.item.category,
-      timestamp: Date.now(),
-      likes: props.item.likes,
-      views: props.item.views,
-      favorites: props.item.favorites,
-      shares: props.item.shares,
-      author: props.item.author,
-      authorId: props.item.authorId,
-      authorAvatar: props.item.authorAvatar,
-    };
-    const isAdded = interactionStore.toggleFavorite(item);
+    const isAdded = interactionStore.toggleFavorite(buildInteractionItem());
     if (isAdded) {
       showMessage.favorite.success(props.item.title, 'image');
     } else {

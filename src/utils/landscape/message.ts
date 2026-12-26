@@ -127,6 +127,13 @@ export const showMessage = {
     },
   },
 
+  success: (message: string) => {
+    showMessageWithHoverClose({
+      type: 'success',
+      message,
+    });
+  },
+
   error: (message: string) => {
     showMessageWithHoverClose({
       type: 'error',

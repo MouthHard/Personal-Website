@@ -147,28 +147,38 @@ export const travelModeMap: Record<
   self: {
     class: 'self-drive',
     icon: '🚗',
-    title: '自驾游',
+    title: '自驾漫游',
     subtitle: '自由探索',
+  },
+  rail: {
+    class: 'rail-train',
+    icon: '🚄',
+    title: '高铁火车',
+    subtitle: '准点省心',
+  },
+  free: {
+    class: 'free-walk',
+    icon: '🎒',
+    title: '自由行',
+    subtitle: '随心慢游',
   },
   group: {
     class: 'group-tour',
     icon: '👥',
-    title: '跟团游',
+    title: '跟团省心',
     subtitle: '省心省力',
   },
-  guide: { class: 'guided', icon: '🗺️', title: '向导游', subtitle: '深度体验' },
   hiking: {
     class: 'hiking',
     icon: '🥾',
-    title: '徒步游',
+    title: '徒步轻探险',
     subtitle: '亲近自然',
   },
 };
 
 /**
  * 把出行方式统一解析成 travelModeMap 的 key。
- * 后端 travelMode 字段既可能是 'self' 这类 key，也可能是「自驾房车」这类中文标签，
- * 直接拿中文去查表会查不到、导致模板落回通用文案，这里做一次归一。
+ * 数据中的 travelMode 是中文标签（如「自驾漫游」），模板与票根配色统一按 key 查表。
  */
 export const resolveTravelModeKey = (raw?: string): string => {
   if (!raw) return 'self';
@@ -176,9 +186,12 @@ export const resolveTravelModeKey = (raw?: string): string => {
   if (raw.includes('徒步') || raw.includes('登山') || raw.includes('骑行')) {
     return 'hiking';
   }
-  if (raw.includes('团')) return 'group';
-  if (raw.includes('向导')) return 'guide';
+  if (raw.includes('高铁') || raw.includes('火车') || raw.includes('铁路')) {
+    return 'rail';
+  }
   if (raw.includes('自驾')) return 'self';
+  if (raw.includes('自由行') || raw.includes('漫游')) return 'free';
+  if (raw.includes('团') || raw.includes('向导')) return 'group';
   return '';
 };
 
@@ -218,38 +231,31 @@ export const workTypeLabels: Record<string, string> = Object.fromEntries(
 ) as Record<string, string>;
 
 /**
- * 攻略筛选分类（v2）
+ * 攻略筛选分类（v3 · 旅游攻略向）
  *
  * 设计原则：
- * 1. 每个维度只表达一件事，互不重叠——季节只谈"何时去"，题材只谈"看什么"。
- * 2. 粒度服从内容量。全站仅 30 篇攻略，单维度控制在 4-6 项，
- *    低于 3 篇的取值不上线（侧栏另有 count>0 兜底过滤）。
- * 3. 覆盖优先。6 个题材桶完整吸收原先 45 个细分标签，不丢任何旧取值：
- *    山野地貌 ← 山岳/峡谷/冰川/溶洞/沙漠/草原/森林
- *    水域海岛 ← 海洋/海岸线/岛屿/湖泊/瀑布/湿地
- *    天象光影 ← 极光/星空/日出/日落/云海/彩虹/雾景/雷电/雪景/冬季雪景
- *    四季花木 ← 春季花海/樱花季/油菜花季/薰衣草季/夏季绿荫/秋季红叶/银杏季
- *    人文城事 ← 古迹遗址/宗教建筑/城堡宫殿/博物馆/都市风光/市集文化/节庆活动/乡村田园
- *    生态摄影 ← 野生动物/鸟类/哺乳动物/海洋生物/昆虫微距/大熊猫/企鹅
+ * 1. 每个维度只表达一件事——目的地谈"去哪"，出行方式谈"怎么走"，主题谈"玩什么"。
+ * 2. 24 篇攻略，单维度 4-6 项，侧栏按动态分面计数自动屏蔽零结果项。
+ * 3. 分类与 static-data 中的中文取值严格一致，由 guide*Map 做 id → 中文映射。
  */
 
-// 出行方式：按"动力来源"三分为自驾/人力/被组织，避免交通、组织、体力三条轴混排
+// 出行方式：按大众旅行实际决策方式划分，不再出现「摄影团」
 export const travelModes = [
-  { id: 'self-drive', label: '自驾房车', icon: '🚗', count: 0 },
-  { id: 'hike-bike', label: '徒步骑行', icon: '🥾', count: 0 },
-  { id: 'guided', label: '跟团向导', icon: '👥', count: 0 },
-  { id: 'photo-tour', label: '摄影团', icon: '📸', count: 0 },
-  { id: 'cruise-train', label: '邮轮火车', icon: '🚢', count: 0 },
+  { id: 'self-drive', label: '自驾漫游', icon: '🚗', count: 0 },
+  { id: 'rail-train', label: '高铁火车', icon: '🚄', count: 0 },
+  { id: 'free-walk', label: '自由行', icon: '🎒', count: 0 },
+  { id: 'guided', label: '跟团省心', icon: '👥', count: 0 },
+  { id: 'hike-trek', label: '徒步轻探险', icon: '🥾', count: 0 },
 ];
 
-// 风景题材：6 桶覆盖全部主流细分题材，顺序按"自然 → 天象 → 物候 → 人文 → 生态"递进
+// 旅行主题：风景 + 人文 + 季候，全部对应真实旅行体验
 export const sceneryThemes = [
-  { id: 'landform', label: '山野地貌', icon: '⛰️', count: 0 },
-  { id: 'water', label: '水域海岛', icon: '🌊', count: 0 },
-  { id: 'sky', label: '天象光影', icon: '🌌', count: 0 },
-  { id: 'season', label: '四季花木', icon: '🌸', count: 0 },
-  { id: 'culture', label: '人文城事', icon: '🏛️', count: 0 },
-  { id: 'wildlife', label: '生态摄影', icon: '🦅', count: 0 },
+  { id: 'mountain', label: '山野峡谷', icon: '⛰️', count: 0 },
+  { id: 'water', label: '湖泊海岛', icon: '🌊', count: 0 },
+  { id: 'plateau', label: '高原草原', icon: '🏔️', count: 0 },
+  { id: 'ancient', label: '古城古镇', icon: '🏮', count: 0 },
+  { id: 'city', label: '都市人文', icon: '🏙️', count: 0 },
+  { id: 'seasonal', label: '花海季候', icon: '🍁', count: 0 },
 ];
 
 // 目的地：只保留与内容量匹配的洲级粗分，中国不再与亚洲并列
@@ -274,16 +280,15 @@ export const durations = [
   { id: '1-3', label: '1-3天', icon: '📅', count: 0 },
   { id: '4-7', label: '4-7天', icon: '📅', count: 0 },
   { id: '8-14', label: '8-14天', icon: '📅', count: 0 },
-  { id: '15+', label: '15天以上', icon: '📅', count: 0 },
 ];
 
 // 筛选 id → 数据中的中文取值，三张表必须与 static-data 里的字段值严格一致
 export const guideModeMap: Record<string, string> = {
-  'self-drive': '自驾房车',
-  'hike-bike': '徒步骑行',
-  guided: '跟团向导',
-  'photo-tour': '摄影团',
-  'cruise-train': '邮轮火车',
+  'self-drive': '自驾漫游',
+  'rail-train': '高铁火车',
+  'free-walk': '自由行',
+  guided: '跟团省心',
+  'hike-trek': '徒步轻探险',
 };
 
 export const guideSeasonMap: Record<string, string> = {
@@ -298,16 +303,15 @@ export const guideDurationMap: Record<string, string> = {
   '1-3': '1-3天',
   '4-7': '4-7天',
   '8-14': '8-14天',
-  '15+': '15天以上',
 };
 
 export const guideThemeMap: Record<string, string> = {
-  landform: '山野地貌',
-  water: '水域海岛',
-  sky: '天象光影',
-  season: '四季花木',
-  culture: '人文城事',
-  wildlife: '生态摄影',
+  mountain: '山野峡谷',
+  water: '湖泊海岛',
+  plateau: '高原草原',
+  ancient: '古城古镇',
+  city: '都市人文',
+  seasonal: '花海季候',
 };
 
 export const cachedViews = [

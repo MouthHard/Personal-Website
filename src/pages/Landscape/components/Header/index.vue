@@ -9,19 +9,35 @@
 
     <nav class="category-nav">
       <router-link
-        v-for="nav in mainNavs"
+        v-for="(nav, index) in mainNavs"
         :key="nav.path"
         :to="nav.path"
         class="nav-item"
         :class="{ active: isActiveNav(nav.path) }"
+        @mousemove="handleNavMove"
+        @mouseleave="handleNavLeave"
       >
+        <span class="nav-index" aria-hidden="true">
+          {{ String(index + 1).padStart(2, '0') }}
+        </span>
+        <span class="nav-grain" aria-hidden="true" />
+        <span class="nav-glare" aria-hidden="true" />
         <div v-if="isActiveNav(nav.path)" class="active-indicator-left">
           <CameraIcon :stroke-width="2.5" />
         </div>
         <span class="nav-icon">
           <component :is="navIconMap[nav.path]" :stroke-width="2" />
         </span>
-        <span class="nav-text">{{ nav.name }}</span>
+        <span class="nav-text">
+          <span
+            v-for="(char, charIndex) in nav.name"
+            :key="charIndex"
+            class="nav-char"
+            :style="{ '--char-index': charIndex }"
+          >
+            {{ char }}
+          </span>
+        </span>
         <div v-if="isActiveNav(nav.path)" class="active-indicator-right">
           <SunAltIcon />
         </div>
@@ -96,6 +112,22 @@
 
   const isActiveNav = (path: string) => {
     return route.path === path || route.path.startsWith(path + '/');
+  };
+
+  // 视线跟随高光：把鼠标相对按钮的位置写入 CSS 变量，金属反光跟手移动
+  const handleNavMove = (event: MouseEvent) => {
+    const el = event.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    el.style.setProperty('--glare-x', `${x}%`);
+    el.style.setProperty('--glare-y', `${y}%`);
+  };
+
+  const handleNavLeave = (event: MouseEvent) => {
+    const el = event.currentTarget as HTMLElement;
+    el.style.removeProperty('--glare-x');
+    el.style.removeProperty('--glare-y');
   };
 
   const goToHome = () => {

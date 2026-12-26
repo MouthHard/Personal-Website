@@ -61,7 +61,7 @@ export const FILTER_GROUP_META: Record<
     soft: '250, 222, 174',
   },
   sceneryTheme: {
-    label: '风景题材',
+    label: '旅行主题',
     caption: 'WHAT TO SEE',
     accent: '129, 178, 240',
     deep: '32, 76, 138',

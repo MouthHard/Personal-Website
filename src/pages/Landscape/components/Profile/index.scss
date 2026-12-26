@@ -90,12 +90,273 @@
     }
   }
 
+  // 顶部区：左登机牌卡片 + 右铝镁合金器材箱
+  .profile-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: stretch;
+    gap: 30px;
+    max-width: none;
+    margin: 0 auto;
+    padding: 12px 22px 6px;
+
+    // 登机牌卡片：靠左，宽度自适应
+    .profile-hero {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0;
+    }
+
+    // 铝镁合金摄影器材箱：拉丝铝面板 + 金属包角 + 蝴蝶锁扣 + 提手
+    .gear-case {
+      --case-face: #8f9aa8;
+      --case-dark: #4a5560;
+
+      position: relative;
+      display: flex;
+      flex: 0 0 auto;
+
+      // 器材箱占据更大的行宽比例：窄屏保底 620px 防内容挤压，宽屏按 40% 让左侧登机牌自适应占满剩余
+      width: max(620px, 40%);
+      flex-direction: column;
+      justify-content: center;
+      padding: 13px 18px 9px;
+      border: 1px solid #55616e;
+      border-radius: 10px;
+      background:
+        // 拉丝铝细纹
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.055) 0,
+          rgba(255, 255, 255, 0.055) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        // 斜射阳光与背光
+        linear-gradient(
+            128deg,
+            rgba(255, 255, 255, 0.32) 0%,
+            rgba(255, 255, 255, 0.06) 30%,
+            transparent 52%,
+            rgba(0, 0, 0, 0.3) 100%
+          ),
+        linear-gradient(180deg, #b6c0cb 0%, #96a2ae 45%, #7c8894 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.42),
+        inset 2px 0 3px rgba(255, 255, 255, 0.18),
+        inset -2px 0 3px rgba(0, 0, 0, 0.24),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 4px 0 -1px #3d4652,
+        0 14px 26px -10px rgba(0, 0, 0, 0.85);
+
+      // 机加工亮暗带：顶缘受光、底缘落影，强化铝壳金属明暗
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.34) 0%,
+            rgba(255, 255, 255, 0.08) 8%,
+            transparent 18%,
+            transparent 82%,
+            rgba(0, 0, 0, 0.14) 92%,
+            rgba(0, 0, 0, 0.32) 100%
+          ),
+          radial-gradient(
+            ellipse 46% 34% at 50% 0%,
+            rgba(255, 255, 255, 0.2),
+            transparent 70%
+          );
+        pointer-events: none;
+      }
+
+      // 顶部提手：皮包金属提梁
+      .case-handle {
+        position: absolute;
+        top: -13px;
+        left: 50%;
+        width: 108px;
+        height: 15px;
+        border: 3px solid #3c454f;
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        background: linear-gradient(180deg, #59646f, #333c45);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          0 2px 3px rgba(0, 0, 0, 0.6);
+        transform: translateX(-50%);
+
+        &::after {
+          content: '';
+          position: absolute;
+          right: -8px;
+          bottom: -3px;
+          left: -8px;
+          height: 6px;
+          border-radius: 3px;
+          background: linear-gradient(180deg, #6b7683, #3a434d);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+      }
+
+      // 四角金属包角：L 型铆接护角
+      .case-corner {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border: 3px solid #39424c;
+        pointer-events: none;
+
+        &.tl {
+          top: -3px;
+          left: -3px;
+          border-right: none;
+          border-bottom: none;
+          border-radius: 10px 0 0;
+        }
+
+        &.tr {
+          top: -3px;
+          right: -3px;
+          border-bottom: none;
+          border-left: none;
+          border-radius: 0 10px 0 0;
+        }
+
+        &.bl {
+          bottom: -3px;
+          left: -3px;
+          border-top: none;
+          border-right: none;
+          border-radius: 0 0 0 10px;
+        }
+
+        &.br {
+          right: -3px;
+          bottom: -3px;
+          border-top: none;
+          border-left: none;
+          border-radius: 0 0 10px;
+        }
+
+        // 包角高光
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 1px;
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          border-radius: inherit;
+          pointer-events: none;
+        }
+      }
+
+      // 蝴蝶锁扣：左右两侧
+      .case-latch {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 22px;
+        border-radius: 3px;
+        background: linear-gradient(
+          180deg,
+          #cfd8e2 0%,
+          #8b96a3 45%,
+          #4d5865 100%
+        );
+        box-shadow:
+          0 2px 3px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        transform: translateY(-50%);
+
+        &.left {
+          left: -7px;
+        }
+
+        &.right {
+          right: -7px;
+        }
+
+        // 锁扣孔
+        &::after {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #222a33, #0c1116);
+          transform: translate(-50%, -50%);
+        }
+      }
+
+      // 海绵内衬：深色缓冲槽，托住键帽与镜头
+      .case-lining {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+
+        // 两行 tab 之间的纵向间隔：拉开第一行铭牌与第二行镜筒的距离
+        gap: 16px;
+        padding: 10px 14px;
+        border-radius: 7px;
+        background:
+          // 海绵颗粒压纹
+
+          radial-gradient(
+            circle 1px at 8px 8px,
+            rgba(255, 255, 255, 0.05) 0 60%,
+            transparent 100%
+          ),
+          linear-gradient(180deg, #232a33 0%, #171c23 60%, #10141a 100%);
+        background-size:
+          14px 14px,
+          100% 100%;
+        box-shadow:
+          inset 0 2px 6px rgba(0, 0, 0, 0.85),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+          0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+    }
+  }
+
+  // 器材箱保底 620px 后，1181–1360 区间登机牌会被压到破版，提前切换为上下堆叠
+  @media (max-width: 1360px) {
+    .profile-top {
+      flex-direction: column;
+
+      .gear-case {
+        flex: 1 1 auto;
+        width: auto;
+      }
+    }
+  }
+
+  @media (max-width: 980px) {
+    .profile-top {
+      gap: 16px;
+      padding: 10px 20px 2px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .profile-top {
+      padding: 10px 12px 0;
+    }
+  }
+
   // 作品展示区
   .gallery-section {
     position: relative;
     z-index: 1;
-    padding: 40px;
-    max-width: 1400px;
+    padding: 10px 22px 40px;
+    max-width: none;
     margin: 0 auto;
 
     .gallery-header {
