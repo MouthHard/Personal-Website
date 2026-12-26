@@ -22,6 +22,11 @@
 > - `static-data/*.json` 请求附加 `?v=__BUILD_TIME__`，规避 CDN 一年期缓存。
 > - `stats.html` 改为仅 `ANALYZE=true` 构建时生成（此前 `npm run build` 会生成 1.2MB 报告并随 EdgeOne 公开部署）。
 > - 提交信息 type 补充 `revert`；命令补充 PowerShell 写法（`rm -f`、`ls` 在 PowerShell 下不可用）。
+>
+> **2026-12-26 自迭代（实推经验）**：
+> - GitHub 的直连 IP 会轮换：本轮起初可用的 `20.205.243.166` 中途失效（CONNECT 超时），`140.82.112.3` / `140.82.113.3` / `140.82.114.3` / `20.27.177.113` / `20.200.245.247` / `4.237.22.34` / `20.26.156.215` / `20.233.83.145` 可用；CONNECT 代理应按候选 IP 列表自动重试并打印命中 IP，`fetch/push` 首次报 `schannel: failed to receive handshake` 时多为命中的上游 IP TLS 卡住，重试即可。
+> - 沙箱环境的 `HTTP_PROXY`/`HTTPS_PROXY` 指向本地代理，对 `github.com` 返回 504，必须用 `git -c http.proxy=http://127.0.0.1:<端口>` 覆盖。
+> - lint-staged 先 `prettier --write` 再 `stylelint --fix`：prettier 会把 `background` / `mask` 简写的 `位置 / 尺寸` 在 `/` 后折行，触发 `scss/operator-no-newline-after` 且 stylelint 无法自动修复；长渐变层应把渐变抽成 CSS 变量（如 `--notch-l`）或拆成独立属性，避免 `/` 落在行尾。
 
 ---
 
@@ -380,12 +385,15 @@ git ls-remote origin HEAD               # 快速探测连通性（成功会输�
 # 等待几十秒后重试，不要连续反复重试
 ```
 
-若 `git ls-remote` 卡住/超时：先查 `C:\Windows\System32\drivers\etc\hosts` 是否把 `github.com` 指向了失效 IP（历史上 `140.82.116.3` 曾失效）。此时不要改全局代理，用临时 CONNECT 代理绕开 hosts：
+若 `git ls-remote` 卡住/超时：先查 `C:\Windows\System32\drivers\etc\hosts` 是否把 `github.com` 指向了失效 IP（历史上 `140.82.116.3` 曾失效，2026-12-26 确认仍失效）。此时不要改全局代理，用临时 CONNECT 代理绕开 hosts：
 
 ```bash
-# 在项目外临时目录写 10 行 Node CONNECT 代理，指向可直连 IP（如 20.205.243.166:443）
+# 在项目外临时目录写 10 行 Node CONNECT 代理，轮询候选 IP（如 140.82.112.3、140.82.113.3、20.27.177.113、20.200.245.247、4.237.22.34 等；单个 IP 随时可能失效），
+# 代理与 git 同进程运行（代理起监听后 spawn git -c http.proxy=http://127.0.0.1:<端口>），用完删除临时目录
 git -c http.proxy=http://127.0.0.1:18080 ls-remote origin HEAD   # 验证后再用它 push
 ```
+
+> 2026-12-26 实测：沙箱环境自带的 `HTTP_PROXY`/`HTTPS_PROXY` 对 github.com 返回 504，需用 `-c http.proxy` 显式覆盖；先试 `fetch`，失败重试一次通常即可。
 
 网络恢复后可移除 hosts 里的失效条目；**不要**设置全局 `http.proxy`，避免影响其他仓库。
 
